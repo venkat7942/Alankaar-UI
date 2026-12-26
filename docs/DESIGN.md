@@ -303,6 +303,7 @@ Three kinds of choice look different on purpose: **tabs** are underlined and cha
 - **Marigold strip:** only facts that are true of every order. No promise about delivery days, returns or price.
 - **House pictures:** two museum pieces, free of rights, stand in until you add your own. Their caption says that they are not for sale. They are in `apps/web/public/shop`, with their source in `components/shop/pictures.ts`.
 - **Before the first publication:** the home page shows the newest products by itself. With no products it says that they are being added.
+- **Jewellery gallery** (`/gallery`): the owner's 115 free photos, eight of them on the first home page. They show museum pieces and other people's goods, so they never become products, and each keeps its photographer, licence and source.
 - **Grid:** two columns on a phone, four from 820 px.
 - **Product:** photos left and details right from 820 px. Title, price, stock, quantity and “Add to cart” are visible without scrolling on a laptop.
 - **Checkout:** 640 px column, totals always visible above the pay button, delivery time stated before payment.

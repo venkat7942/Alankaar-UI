@@ -3,6 +3,7 @@ import type { Answer } from "@alankara/shared/dto/answers";
 import type { SiteCard } from "@alankara/shared/dto/site";
 import { Cards } from "./Card";
 import Drawing from "./Drawing";
+import Gallery, { PICTURES } from "./Gallery";
 import Muggu, { diamond } from "./Muggu";
 import { EARRINGS, NECKLACE, type HousePicture } from "./pictures";
 
@@ -117,6 +118,18 @@ const Row = ({ title, href, products }: { title: string; href: string; products:
     <Cards products={products.slice(0, 4)} />
   </section>
 );
+/** Eight of the owner's photos, two of each main kind, and the way to all of them. */
+const LOVED = ["023", "054", "038", "020", "012", "046", "032", "019"];
+const Loved = () => (
+  <section className="s-in s-part">
+    <div className="row between">
+      <h2>Jewellery we love</h2>
+      <Link href="/gallery">See all {PICTURES.length} photos</Link>
+    </div>
+    <p>From museums and collections, not for sale here.</p>
+    <Gallery pictures={LOVED.flatMap((f) => PICTURES.filter((p) => p.file === f))} />
+  </section>
+);
 /** The home page, from the sections in the Website Manager. Until some are published, the newest goods fill it. */
 export default function Home({
   shop,
@@ -153,6 +166,7 @@ export default function Home({
           <Kinds shop={shop} title="Shop by category" />
         )}
         {newest.length > 0 && <Row title="New in the shop" href="/shop?sort=newest" products={newest} />}
+        <Loved />
         <section className="s-story">
           <div className="s-in">
             <Arch house={NECKLACE} />

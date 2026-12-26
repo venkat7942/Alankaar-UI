@@ -240,6 +240,17 @@ const shop = async () => {
     await p.goto(APP2);
     check("the empty website says so", await p.getByText(/first pieces are being added/).isVisible());
     await p.screenshot({ path: `${OUT}/a-home-empty.png`, fullPage: true });
+    await p.getByRole("link", { name: /See all 115 photos/ }).click();
+    await p.getByRole("heading", { name: "Jewellery gallery" }).waitFor();
+    check(
+      "the gallery shows all 115 photos, each with its source",
+      await p.locator(".s-gallery li").evaluateAll(async (all) => {
+        const photos = all.map((x) => x.querySelector("img")!);
+        await Promise.all(photos.map((i) => ((i.loading = "eager"), i.decode())));
+        return all.length === 115 && all.every((x) => x.querySelector('a[href^="https://commons.wikimedia.org/"]'));
+      }),
+    );
+    await p.screenshot({ path: `${OUT}/a-gallery.png`, fullPage: true });
     await catalog(p, APP2, check);
     await p.goto(APP2);
     check("without a published home page the newest goods are shown", (await p.locator(".s-card").count()) > 0);

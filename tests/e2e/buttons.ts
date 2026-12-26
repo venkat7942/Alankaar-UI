@@ -54,7 +54,7 @@ const PAGES = [
   "/audit",
 ];
 const RECORDS = ["products", "suppliers", "purchase-orders", "shipments", "bills", "orders", "collections"];
-const SHOP = ["/", "/shop", "/collections", "/search?q=saree", "/cart", "/wishlist", "/track"];
+const SHOP = ["/", "/shop", "/collections", "/search?q=saree", "/cart", "/wishlist", "/track", "/gallery"];
 /** Pressed in tests of their own. These would take minutes or end the session. */
 const ELSEWHERE = /^(Sign out|Generate demo data|Run business simulation|Remove sample data)$/;
 

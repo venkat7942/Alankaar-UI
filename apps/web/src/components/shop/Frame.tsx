@@ -43,6 +43,7 @@ export default function Frame({ shop: s, children }: { shop: Answer<"/site/shop"
                 {l.label}
               </Link>
             ))}
+            <Link href="/gallery">Jewellery gallery</Link>
           </nav>
           <nav aria-label="Contact and sign in">
             {s.email && <a href={`mailto:${s.email}`}>{s.email}</a>}

@@ -4,7 +4,7 @@
 
 All ten phases in `REQUIREMENTS.md`, and on the branch `design-system` everything in `commerce/`: the customer website with cart and guest checkout, products in eight steps, quick purchase, payment schedules, disputes, next steps, the assistant, sample data and the readiness check. What is left out is under "Not built".
 
-Tested on Postgres 17 with the real database files on 26 December 2026: 294 automated tests and 192 browser checks passed. Shopify, Books, Resend, Shippo, Supabase Auth, Supabase Storage and the AI model were played by a local test server. The verdict, every check and the defects are in `readiness/`.
+Tested on Postgres 17 with the real database files on 26 December 2026: 294 automated tests and 193 browser checks passed. Shopify, Books, Resend, Shippo, Supabase Auth, Supabase Storage and the AI model were played by a local test server. The verdict, every check and the defects are in `readiness/`.
 
 The screens and the API are separate apps. The browser checks run them as two servers, with no secret and no database address given to the screens. Other systems can use the API with a key (`CONNECTING.md`); this was tested with our own requests, not with a real ServiceNow or any other outside system.
 

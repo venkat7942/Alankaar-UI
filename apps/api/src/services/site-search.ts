@@ -23,7 +23,10 @@ export function purchasable(p: {
 }
 /** The price now. A sale counts between its dates only, and only when it is really lower. */
 export function priceNow(
-  v: Pick<Variant, "price_minor" | "sale_price_minor" | "sale_from" | "sale_to">,
+  v: Pick<Variant, "price_minor" | "sale_price_minor"> & {
+    sale_from: Date | string | null;
+    sale_to: Date | string | null;
+  },
   now = new Date(),
 ) {
   const sale =

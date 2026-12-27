@@ -99,6 +99,7 @@ const PEOPLE_ONLY = new Set([
   "POST /products/:id/publish-changes",
   "POST /products/:id/unpublish",
   "POST /products/:id/archive",
+  "POST /products/:id/pull",
 ]);
 export const keysMayUse = (r: Route) =>
   r.access !== "public" &&

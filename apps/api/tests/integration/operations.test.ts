@@ -615,7 +615,7 @@ describe("Shopify orders", () => {
     ).toEqual([3852]);
   });
   it("registers each webhook once", async () => {
-    expect((await shopify.registerWebhooks(w.boss)).added).toHaveLength(8);
+    expect((await shopify.registerWebhooks(w.boss)).added).toHaveLength(16);
     expect((await shopify.registerWebhooks(w.boss)).added).toHaveLength(0);
   });
 });

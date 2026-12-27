@@ -10,6 +10,8 @@ The screens and the API are separate apps. The browser checks run them as two se
 
 On the branch `goods-and-warehouse` (27 December 2026; 305 automated tests and 200 browser checks passed): duty by customs code, the import checklist, commercial invoice and packing list, barcode labels, shelf counts and the list to get the warehouse ready. Its database file `20261227000100_operations.sql` is **not applied** to the live or the test database yet. It has to be, before this code goes there.
 
+On the branch `shopify-two-way` (27 December 2026): products, prices, parcels and returns go both ways between Shopify and Alankara (`SHOPIFY.md`), and the plan for separate services is in `MICROSERVICES.md`. It needs no database file of its own. It does need the scope `write_returns` in the Shopify app. Tested with the simulated Shopify only.
+
 ## Verified against provider test environments
 
 None. The one outside check: every Shopify request, variables included, is validated against Shopify's published 2026-10 schema. That proves the shape of the requests, not how a store behaves.
@@ -56,7 +58,7 @@ No. `readiness/go-live-readiness.md` says NOT READY for real customers until the
 ## Not built
 
 - Sending our events to other systems. They have to ask the API
-- Import and export of products, and a screen to change many at once
+- Import and export of products as files, and a screen to change many at once
 - Stock-count sessions, a board of orders, a map of shipments, Outlook: agreed for later
 - Customer accounts, Stripe checkout, loyalty points, customer chat, sales opportunities (see `REQUIREMENTS.md`)
 - Carrier tracking updates. Delivery is marked by hand

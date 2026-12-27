@@ -626,7 +626,7 @@ try {
   await form(a, "Turn on order messages");
   check(
     "Shopify messages point here",
-    providers.webhooks.every((w) => w.uri === `${API}/api/v1/webhooks/shopify`) && providers.webhooks.length === 8,
+    providers.webhooks.every((w) => w.uri === `${API}/api/v1/webhooks/shopify`) && providers.webhooks.length === 16,
   );
   await go(a, "/admin/shopify");
   await form(a, "Publish");

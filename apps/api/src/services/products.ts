@@ -140,14 +140,14 @@ export function save(actor: Actor, id: string, input: ProductDraft) {
 const touch = (tx: Tx, id: string) => base.update(tx, "products", id, { updated_at: new Date() });
 
 const short = (v: string) => slugOf(v).replaceAll("-", "").toUpperCase().slice(0, 6);
-async function codeOf(tx: Tx, p: Product) {
+export async function codeOf(tx: Tx, p: Product) {
   if (p.code) return p.code;
   const line = lineage(await base.list(tx, "categories"), p.category_id);
   const code = await base.nextNumber(tx, line.find((c) => c.sku_prefix)?.sku_prefix || "ALK");
   await base.update(tx, "products", p.id, { code });
   return code;
 }
-async function freeSku(tx: Tx, wanted: string) {
+export async function freeSku(tx: Tx, wanted: string) {
   for (let n = 1; ; n++) {
     const sku = n === 1 ? wanted : `${wanted}-${n}`;
     if (!(await base.find(tx, "variants", { sku }))) return sku;

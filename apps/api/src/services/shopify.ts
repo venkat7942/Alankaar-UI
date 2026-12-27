@@ -1,5 +1,5 @@
 import { connected, env } from "@/config/env";
-import { shopify, verifyWebhook } from "@/integrations/shopify/adapter";
+import { shopify, verifyWebhook } from "@/integrations/shopify";
 import { downloadUrls } from "@/integrations/supabase-admin";
 import { ProviderError } from "@/integrations/types";
 import * as base from "@/repositories/base";
@@ -14,6 +14,7 @@ import { toDecimal } from "@/utilities/money";
 import { audit, defaultWarehouse, queue, recordFinancial, requireRole } from "./common";
 import { optionWords } from "./products";
 import { priceNow } from "./site-search";
+import { forgetProduct, importProduct, seenOf, tidy, type Seen } from "./shopify-products";
 import { completeRefund, syncChannelOrder } from "./orders";
 
 const mapping = (entity: string, internalId: string) =>
@@ -76,14 +77,22 @@ async function freeToSell(tx: Tx, variantId: string, warehouseId: string) {
   return Math.max(0, (await stock.availableTotal(tx, variantId, warehouseId)) - (v?.safety_stock ?? 0));
 }
 export async function publishNow(productId: string): Promise<string> {
+  // What was changed in Shopify comes in first, so sending ours cannot wipe it out unseen.
+  const before = await mapping("product", productId);
+  if (before) await importProduct(before.external_id, true);
   const d = await read(SYSTEM, async (tx) => {
     const p = (await base.find(tx, "products", { id: productId }))!;
     const live = await catalog.live(tx, "product", productId),
       site = live?.data as SiteVersion | undefined,
-      fields = site ? await catalog.fields(tx, "product") : [];
+      fields = await catalog.fields(tx, "product");
     // A product with published versions goes to Shopify as customers see it, never as its unfinished draft.
     const variants = (await base.list(tx, "variants", { product_id: productId, active: true }, "sku")).flatMap((v) => {
-      if (!site) return [v];
+      if (!site) {
+        const { price, was } = priceNow(v);
+        if (!price) throw new ProviderError(`Set a selling price for ${v.sku} first.`, false);
+        const attributes = optionWords(v.attributes as Record<string, string>, fields);
+        return [{ ...v, attributes, price_minor: price, was }];
+      }
       const shown = site.variants.find((x) => x.id === v.id);
       if (!shown?.price_minor) return [];
       return [
@@ -92,6 +101,7 @@ export async function publishNow(productId: string): Promise<string> {
           title: shown.title,
           attributes: optionWords(shown.options, fields),
           price_minor: priceNow(shown).price,
+          was: priceNow(shown).was,
           weight_g: shown.weight_g,
         },
       ];
@@ -129,6 +139,7 @@ export async function publishNow(productId: string): Promise<string> {
           3600,
         )
       : null;
+  const known = d.product?.data as { seen?: Seen; made_there?: boolean } | undefined;
   const result = await shopify.publish({
     externalId: d.product?.external_id ?? null,
     title: d.p.name,
@@ -143,6 +154,10 @@ export async function publishNow(productId: string): Promise<string> {
       urls && d.images.length
         ? d.images.filter((i) => urls[i.path]).map((i) => ({ url: urls[i.path]!, alt: i.alt || d.p.name }))
         : null,
+    keep: {
+      tags: known?.made_there === true,
+      description: known?.seen !== undefined && known.seen.description === tidy(d.p.description),
+    },
     variants: d.variants.map(({ v, link, available }) => ({
       id: v.id,
       externalId: link?.external_id ?? null,
@@ -151,12 +166,17 @@ export async function publishNow(productId: string): Promise<string> {
       attributes: v.attributes as Record<string, string>,
       title: v.title,
       price: toDecimal(v.price_minor!),
+      compareAt: v.was === null ? null : toDecimal(v.was),
       weightGrams: v.weight_g,
       available: Math.max(0, available),
     })),
   });
   await write(SYSTEM, async (tx) => {
-    await integration.saveMapping(tx, "shopify", "product", productId, result.productId, { images: fingerprint });
+    await integration.saveMapping(tx, "shopify", "product", productId, result.productId, {
+      images: fingerprint,
+      photos: "done",
+      seen: seenOf(result.product),
+    });
     for (const { v, link, available } of d.variants) {
       const made = result.variants.find((x) => x.sku === v.sku);
       if (!made) throw new ProviderError(`Shopify did not return the variant ${v.sku}.`, false);
@@ -182,6 +202,12 @@ export async function publishNow(productId: string): Promise<string> {
 async function pushInventory(variantId: string, key: string): Promise<string> {
   const item = await mapping("inventory_item", variantId);
   if (!item) return "not published";
+  // A product that came from Shopify has its stock there until the first units are counted in here.
+  if (
+    (item.data as { imported?: boolean }).imported &&
+    (await read(SYSTEM, (tx) => integration.neverStocked(tx, variantId)))
+  )
+    return "waiting for its first stock here";
   const warehouse = await read(SYSTEM, defaultWarehouse);
   const location = await mapping("location", warehouse.id);
   if (!location) throw new ProviderError("Link your warehouse to a Shopify location first.", false);
@@ -256,6 +282,19 @@ export async function deliver(row: base.Row<"outbox">): Promise<string> {
       }
       return link.external_id;
     }
+    case "return.create": {
+      const r = (await read(SYSTEM, (tx) => base.find(tx, "customer_returns", { id: p.return_id })))!;
+      if (r.external_id) return r.external_id;
+      const id = await shopify.createReturn(p.order_external_id!, r.number, r.reason, p.lines!);
+      await write(SYSTEM, (tx) => base.update(tx, "customer_returns", r.id, { external_id: id }));
+      return id;
+    }
+    case "return.move": {
+      const r = (await read(SYSTEM, (tx) => base.find(tx, "customer_returns", { id: p.return_id })))!;
+      if (!r.external_id) throw new ProviderError("Waiting until Shopify has this return.");
+      await shopify.moveReturn(r.external_id, p.to!, p.note ?? "");
+      return r.external_id;
+    }
     case "refund.create": {
       const { refund, order } = await write(SYSTEM, async (tx) => {
         let refund = await base.lock(tx, "refunds", p.refund_id!);
@@ -303,23 +342,32 @@ export async function acceptWebhook(raw: Buffer, headers: Headers): Promise<{ st
   const id = headers.get("x-shopify-webhook-id"),
     topic = headers.get("x-shopify-topic");
   if (!id || !topic) throw invalid("The message has no ID or topic.");
-  const body = JSON.parse(raw.toString("utf8")) as { id?: number; order_id?: number; admin_graphql_api_id?: string };
+  const body = JSON.parse(raw.toString("utf8")) as {
+    id?: number;
+    order_id?: number;
+    order?: { id?: number };
+    admin_graphql_api_id?: string;
+  };
   // Only references are kept. Customer details are read from Shopify when the message is handled.
   const row = await write(SYSTEM, (tx) =>
     base.insertOnce(tx, "webhook_inbox", {
       provider: "shopify",
       event_id: id,
       topic,
-      payload: { id: body.id ?? null, order_id: body.order_id ?? null, gid: body.admin_graphql_api_id ?? null },
+      payload: {
+        id: body.id ?? null,
+        order_id: body.order_id ?? body.order?.id ?? null,
+        gid: body.admin_graphql_api_id ?? null,
+      },
     }),
   );
   return { stored: Boolean(row) };
 }
 export async function handleWebhook(row: base.Row<"webhook_inbox">): Promise<"processed" | "ignored"> {
   const p = row.payload as { id: number | null; order_id: number | null; gid: string | null };
-  if (row.topic.startsWith("orders/") || row.topic === "refunds/create" || row.topic === "returns/request") {
+  if (/^(orders|refunds|returns|fulfillments)\//.test(row.topic)) {
     let orderId = row.topic.startsWith("orders/") ? p.id : p.order_id;
-    if (!orderId && row.topic === "returns/request") {
+    if (!orderId && row.topic.startsWith("returns/")) {
       await importRecent(1);
       return "processed";
     }
@@ -329,18 +377,13 @@ export async function handleWebhook(row: base.Row<"webhook_inbox">): Promise<"pr
     return "processed";
   }
   if (row.topic === "products/delete") {
-    await write(SYSTEM, async (tx) => {
-      const m = await base.find(tx, "integration_mappings", {
-        provider: "shopify",
-        entity: "product",
-        external_id: `gid://shopify/Product/${p.id}`,
-      });
-      if (m) {
-        await integration.dropMappings(tx, "shopify", m.internal_id);
-        await audit(tx, SYSTEM, "product.removed_in_shopify", "product", m.internal_id);
-      }
-    });
+    await forgetProduct(`gid://shopify/Product/${p.id}`);
     return "processed";
+  }
+  if (row.topic === "products/create" || row.topic === "products/update") {
+    if (!p.id) return "ignored";
+    const r = await importProduct(`gid://shopify/Product/${p.id}`);
+    return r.result === "skipped" ? "ignored" : "processed";
   }
   if (row.topic === "app/uninstalled") {
     await write(SYSTEM, (tx) => audit(tx, SYSTEM, "shopify.app_uninstalled", "integration", "shopify"));

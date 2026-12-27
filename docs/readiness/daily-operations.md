@@ -19,9 +19,16 @@ You never have to remember the order of the work. The dashboard says what waits,
 - [ ] Type the carrier and tracking number, press **Mark as shipped**. Stock goes down now, once.
 - [ ] When the carrier shows it delivered, press **Mark delivered**, then **Close order**.
 
+**Before goods leave India**
+
+- [ ] The customs broker answered: one line for each customs code in Settings, Duty. The shipment then shows the expected duty.
+- [ ] On the shipment, **Make the commercial invoice** and **Make the packing list**. The supplier sees the same two buttons. Check every line, sign, upload the signed copy.
+- [ ] **Record review**: tick each point you checked. The goods cannot be released before all are ticked.
+
 **When goods arrive**
 
 - [ ] **Receive goods**: count what is good, damaged and missing. Only good units become sellable.
+- [ ] **Print a label for every good piece**, stick them on, and put the pieces on their shelf.
 - [ ] Damaged or missing units: press **Open a dispute**, the suggested step.
 - [ ] Add freight and customs, then press **Finalize landed cost**. Set the price after that.
 
@@ -35,7 +42,7 @@ You never have to remember the order of the work. The dashboard says what waits,
 
 - [ ] Reports, Business readiness, **Run readiness check**. It changes nothing. Work through what failed with **Fix now**.
 - [ ] Settings, Business: today's exchange rate for INR.
-- [ ] Count one shelf and correct differences in Inventory, Stock.
+- [ ] Count one shelf: Inventory, Counts, **Count a shelf**. Look at the differences, then **Finish the count**.
 
 **Once a month**
 
@@ -50,6 +57,8 @@ You never have to remember the order of the work. The dashboard says what waits,
 | Change a product customers already see | Open it, **Edit**. Customers see the change after **Publish Changes**                      |
 | Take a product away                    | Product, More actions, **Unpublish**. Old orders keep it                                   |
 | Record a purchase made in a shop       | Dashboard, **Quick purchase**. Photo of the bill, lines, what you paid                     |
+| Get the warehouse ready                | Settings, Warehouses. The list says what is missing and opens the right page               |
+| Print barcode labels                   | Product (one kind), shipment (every good piece) or Settings, Warehouses (shelves)          |
 | Buy from a supplier                    | Dashboard, **Create purchase order**                                                       |
 | Record a payment                       | The purchase order or the bill. The app only writes it down, it never moves money          |
 | See if a product pays                  | Inventory, Pricing: cost, price, what is left after fees and shipping                      |

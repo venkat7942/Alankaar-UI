@@ -47,6 +47,16 @@ const list = [
   get("/me", "signed_in", "Who is signed in, with roles.", async (c) => c.actor),
   get("/options", "staff", "Everything a form can choose from.", (c) => reads.options(c.actor)),
   get("/settings", "staff", "Business profile, rules, rates, people and connections.", (c) => reads.settings(c.actor)),
+  get("/duty-rates", "staff", "Duty by customs code, as your customs broker confirmed it.", (c) =>
+    reads.dutyRates(c.actor),
+  ),
+  get("/warehouse-setup", "staff", "What the warehouse needs before the first goods arrive, and what is done.", (c) =>
+    reads.warehouseSetup(c.actor),
+  ),
+  get("/stock-counts", "staff", "List counts of shelves.", (c) => reads.stockCounts(c.actor, page(c))),
+  get("/stock-counts/:id", "staff", "One count with its products and differences.", (c) =>
+    reads.stockCount(c.actor, id(c)),
+  ),
   get(
     "/dashboard",
     "staff",

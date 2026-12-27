@@ -1,15 +1,21 @@
 import ActionForm from "@/components/ActionForm";
 import { choices } from "@/components/options";
+import WarehouseSetup from "@/components/WarehouseSetup";
 import { addressFields, addressText, Head, Table } from "@/components/ui";
 import { api } from "@/client/api";
 import { staffPage } from "@/client/session";
 export const metadata = { title: "Warehouses" };
 export default async function Warehouses() {
-  await staffPage();
-  const [d, { bins, warehouses }] = await Promise.all([api.get("/settings"), choices()]);
+  const actor = await staffPage();
+  const [d, { bins, warehouses }, setup] = await Promise.all([
+    api.get("/settings"),
+    choices(),
+    api.get("/warehouse-setup"),
+  ]);
   return (
     <div className="stack">
       <Head title="Warehouses" />
+      <WarehouseSetup steps={setup} mayTick={actor.roles.includes("admin")} />
       <Table
         rows={d.warehouses}
         id={(w) => w.id}
@@ -33,6 +39,14 @@ export default async function Warehouses() {
                 .filter((b) => b.warehouse_id === w.id)
                 .map((b) => b.label.replace(`${w.code} `, ""))
                 .join(", "),
+          },
+          {
+            label: "",
+            cell: (w) => (
+              <a href={`/api/v1/inventory/labels?warehouse=${w.id}`} target="_blank" rel="noopener">
+                Print shelf labels
+              </a>
+            ),
           },
         ]}
       />

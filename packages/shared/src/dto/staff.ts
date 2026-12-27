@@ -72,6 +72,7 @@ export const me = z.object({
   roles: many(z.enum(ROLES)),
   supplierId: sn,
 });
+const stockCount = rows.stock_counts.extend({ bin: s, products: n, counted: n, differences: n });
 export const staffAnswers = {
   "/options": z.object({
     suppliers: many(z.object({ id: s, name: s, status: s })),
@@ -88,6 +89,13 @@ export const staffAnswers = {
     warehouses: many(rows.warehouses),
     people: many(z.object({ user_id: s, email: s, full_name: s, active: b, roles: many(z.enum(ROLES)) })),
     connected: z.object({ shopify: b, checkout: b, books: b, shipping: b, email: b, ai: b }),
+  }),
+  "/duty-rates": many(rows.duty_rates),
+  "/warehouse-setup": many(z.object({ key: s, label: s, help: s, href: s, done: b, by_hand: b })),
+  "/stock-counts": list(stockCount),
+  "/stock-counts/:id": stockCount.extend({
+    lines: many(rows.stock_count_lines.extend({ sku: s, name: s, title: s, product_id: s })),
+    history,
   }),
   "/dashboard": z.object({
     figures: z.record(s, n),
@@ -190,6 +198,12 @@ export const staffAnswers = {
     run: rows.landed_cost_runs.nullable(),
     run_lines: many(landedLine),
     compliance: rows.shipment_compliance.nullable(),
+    duty: z.object({
+      lines: many(
+        z.object({ po_line_id: s, description: s, hs_code: s, value_minor: n, duty_bp: n.nullable(), duty_minor: n }),
+      ),
+      total_minor: n,
+    }),
     lines: many(rows.shipment_lines.extend({ description: s, order_number: s, purchase_order_id: s, variant_id: s })),
     receipts: many(rows.receipt_lines.extend({ number: s, description: s, created_at: stamp })),
     costs: many(rows.shipment_costs),

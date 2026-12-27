@@ -1,3 +1,4 @@
+import { IMPORT_CHECK_KEYS } from "@alankara/shared/utilities/importing";
 import postgres from "postgres";
 import { database } from "@/repositories/db";
 import { loadActor } from "@/services/admin";
@@ -123,7 +124,7 @@ export async function world(name: string) {
     await doc(h.id, "packing_list");
     await shipments.move(s, h.id, "dispatched", "");
     await shipments.move(s, h.id, "in_transit", "");
-    await shipments.reviewCompliance(boss, h.id, { status: "cleared", notes: "ok" });
+    await shipments.reviewCompliance(boss, h.id, { status: "cleared", notes: "ok", checks: IMPORT_CHECK_KEYS });
     await shipments.move(boss, h.id, "customs_clearance", "");
     await shipments.move(boss, h.id, "released", "");
     await shipments.move(boss, h.id, "delivered", "");

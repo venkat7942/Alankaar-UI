@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { READY_BY_HAND } from "../utilities/importing";
 const bp = z.number().int().min(0).max(10000);
 const minor = z.number().int().min(0);
 export const settingsSchema = z.object({
@@ -18,6 +19,8 @@ export const settingsSchema = z.object({
   soldOut: z.enum(["show", "hide"]).default("show"),
   /** Days in which a customer may ask for a return. Empty: the website offers no return form. */
   returnDays: z.number().int().min(1).max(365).nullable().default(null),
+  /** What you ticked yourself while getting the warehouse ready. */
+  warehouseReady: z.array(z.enum(READY_BY_HAND)).default([]),
   assistantDays: z.number().int().min(1).max(3650).default(90),
   assistantMonthlyTokens: z.number().int().min(1000).nullable().default(null),
 });

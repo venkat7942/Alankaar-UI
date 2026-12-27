@@ -211,7 +211,7 @@ export async function interactions(p: Page, app: string, check: Check, tag = Str
   }
   check("K: a new order from a supplier's list starts with that supplier", made);
   await p.goto(`${app}/admin/products/${id}`);
-  await p.locator("main section table tbody a").first().click();
+  await p.locator('main section table tbody a[href^="/admin/"]').first().click();
   await p.waitForFunction((from) => !location.pathname.endsWith(from), id);
   check("K: a record in a related list opens", !(await p.getByText("This page is not here").isVisible()));
 

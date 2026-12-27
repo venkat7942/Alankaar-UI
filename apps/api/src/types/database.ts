@@ -247,6 +247,15 @@ export interface Tables {
     created_at: Date;
     updated_at: Date;
   };
+  duty_rates: {
+    id: string;
+    hs_code: string;
+    duty_bp: number;
+    note: string;
+    confirmed_on: string;
+    updated_by: string | null;
+    updated_at: Date;
+  };
   exchange_rates: {
     id: string;
     currency: string;
@@ -824,6 +833,7 @@ export interface Tables {
     notes: string;
     reviewed_by: string | null;
     reviewed_at: Date | null;
+    checks: string[];
   };
   shipment_costs: {
     id: string;
@@ -931,6 +941,23 @@ export interface Tables {
     status: string;
     label: string;
     tone: string;
+  };
+  stock_count_lines: {
+    id: string;
+    count_id: string;
+    variant_id: string;
+    expected: number;
+    counted: number | null;
+  };
+  stock_counts: {
+    id: string;
+    number: string;
+    status: string;
+    bin_id: string;
+    note: string;
+    created_by: string | null;
+    created_at: Date;
+    posted_at: Date | null;
   };
   supplier_bill_lines: {
     id: string;

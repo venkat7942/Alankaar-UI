@@ -1,3 +1,4 @@
+import { IMPORT_CHECK_KEYS } from "@alankara/shared/utilities/importing";
 import { connected } from "@/config/env";
 import { ask, inBatch, write } from "@/repositories/db";
 import * as repo from "@/repositories/demo";
@@ -285,7 +286,11 @@ async function work(u: Unit, o: DemoOptions, batch: string, s: State, c: acts.Cr
       if (!made.shipment_id) return;
       await acts.depart(c, made.shipment_id);
       if (u.until !== "counted") return;
-      await shipments.reviewCompliance(c.owner, made.shipment_id, { status: "cleared", notes: "Sample check" });
+      await shipments.reviewCompliance(c.owner, made.shipment_id, {
+        status: "cleared",
+        notes: "Sample check",
+        checks: IMPORT_CHECK_KEYS,
+      });
       await shipments.move(c.helper, made.shipment_id, "delivered", "");
       await acts.count(c, made.shipment_id, s.bin!);
       await acts.freight(c, made.shipment_id, 60, "other");

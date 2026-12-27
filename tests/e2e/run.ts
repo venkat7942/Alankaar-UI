@@ -12,6 +12,7 @@ import postgres from "postgres";
 import { chromium, type Page } from "playwright";
 import { freshDatabase } from "../../apps/api/tests/support/database";
 import { Providers, SECRET, SHOP } from "../../apps/api/tests/support/providers";
+import { IMPORT_CHECKS } from "../../packages/shared/src/utilities/importing";
 import { buying } from "./buying";
 import { buttons } from "./buttons";
 import { catalog } from "./catalog";
@@ -498,11 +499,23 @@ try {
   const shipId = s.url().split("/").pop()!;
   await upload(s, "Commercial invoice", "ci.pdf", "application/pdf", Buffer.from("%PDF-1"));
   await upload(s, "Packing list", "pl.pdf", "application/pdf", Buffer.from("%PDF-1"));
+  for (const [name, path] of [
+    ["commercial invoice", "commercial-invoice"],
+    ["packing list", "packing-list"],
+  ]) {
+    const paper = await s.request.get(`${APP}/api/v1/shipments/${shipId}/${path}`);
+    check(`the supplier prints the ${name}`, (await paper.body()).subarray(0, 5).toString() === "%PDF-");
+    writeFileSync(`${OUT}/${path}.pdf`, await paper.body());
+  }
   await form(s, "Mark dispatched");
   await form(s, "Mark in transit");
   await s.screenshot({ path: `${OUT}/m-shipment.png`, fullPage: true });
   await go(a, `/admin/shipments/${shipId}`);
-  await form(a, "Record review", { Result: "Cleared", "What was checked": "Wooden toys" });
+  await form(a, "Record review", {
+    Result: "Cleared",
+    "What was checked": "Wooden toys",
+    ...Object.fromEntries(Object.values(IMPORT_CHECKS).map((x) => [x, true])),
+  });
   await form(a, "In customs");
   await form(a, "Released by customs");
   await form(a, "Mark delivered");
@@ -518,6 +531,51 @@ try {
     "landed cost is final",
     (await sql`select status, total_minor from landed_cost_runs where status = 'final'`).length === 1,
   );
+  // The warehouse: labels, one count of the shelf, duty from the broker, and the list of what is still missing.
+  const labels = await a.request.get(`${APP}/api/v1/inventory/labels?shipment=${shipId}`);
+  check("labels are printed for the good pieces", (await labels.body()).subarray(0, 5).toString() === "%PDF-");
+  writeFileSync(`${OUT}/labels.pdf`, await labels.body());
+  const shelves = await a.request.get(
+    `${APP}/api/v1/inventory/labels?warehouse=${(await sql`select id from warehouses`)[0]!.id}`,
+  );
+  check("shelf labels are printed", shelves.ok());
+  writeFileSync(`${OUT}/shelf-labels.pdf`, await shelves.body());
+  await go(a, "/admin/inventory/counts");
+  await form(a, "Count a shelf", {}, "Start counting");
+  await a.waitForURL(/counts\/[0-9a-f-]{36}/);
+  await a
+    .getByLabel(/^Counted/)
+    .first()
+    .fill("93");
+  await a.getByRole("button", { name: "Save the numbers" }).click();
+  await a.getByText("-2", { exact: true }).waitFor();
+  await go(a, a.url().replace(APP, ""), "a-count");
+  check(
+    "a count changes nothing before it is finished",
+    (await sql`select on_hand from variant_stock`)[0]!.on_hand === 95,
+  );
+  await a
+    .getByLabel(/^Counted/)
+    .first()
+    .fill("95");
+  await a.getByRole("button", { name: "Save the numbers" }).click();
+  await a.getByText("-2", { exact: true }).waitFor({ state: "detached" });
+  await form(a, "Finish the count");
+  check("a finished count is closed", (await sql`select status from stock_counts`)[0]!.status === "posted");
+  await go(a, "/admin/settings/duty");
+  await form(
+    a,
+    "Set the duty for a code",
+    { "Customs code": "9503.00", "Duty, percent of the value": "10", "Who confirmed it": "Sample broker" },
+    "Save duty",
+  );
+  await go(a, "/admin/settings/duty", "a-duty");
+  check("a duty rate is kept", (await sql`select hs_code, duty_bp from duty_rates`)[0]!.duty_bp === 1000);
+  await go(a, "/admin/settings/warehouses");
+  await a.getByRole("button", { name: "It is ready" }).first().click();
+  await a.getByRole("button", { name: "Not ready" }).waitFor();
+  check("a step done by hand can be ticked", true);
+  await go(a, "/admin/settings/warehouses", "a-warehouse");
   const [bill] = await sql`select id, status from supplier_bills`;
   check("the bill for 100 is on hold", bill!.status === "on_hold");
   await go(a, `/admin/bills/${bill!.id}`);

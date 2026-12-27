@@ -248,6 +248,15 @@ export const rows = {
     created_at: stamp,
     updated_at: stamp,
   }),
+  duty_rates: z.object({
+    id: z.string(),
+    hs_code: z.string(),
+    duty_bp: z.number(),
+    note: z.string(),
+    confirmed_on: z.string(),
+    updated_by: z.string().nullable(),
+    updated_at: stamp,
+  }),
   exchange_rates: z.object({
     id: z.string(),
     currency: z.string(),
@@ -823,6 +832,7 @@ export const rows = {
     notes: z.string(),
     reviewed_by: z.string().nullable(),
     reviewed_at: stamp.nullable(),
+    checks: z.array(z.string()),
   }),
   shipment_costs: z.object({
     id: z.string(),
@@ -930,6 +940,23 @@ export const rows = {
     status: z.string(),
     label: z.string(),
     tone: z.string(),
+  }),
+  stock_count_lines: z.object({
+    id: z.string(),
+    count_id: z.string(),
+    variant_id: z.string(),
+    expected: z.number(),
+    counted: z.number().nullable(),
+  }),
+  stock_counts: z.object({
+    id: z.string(),
+    number: z.string(),
+    status: z.string(),
+    bin_id: z.string(),
+    note: z.string(),
+    created_by: z.string().nullable(),
+    created_at: stamp,
+    posted_at: stamp.nullable(),
   }),
   supplier_bill_lines: z.object({
     id: z.string(),

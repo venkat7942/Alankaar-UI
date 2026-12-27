@@ -8,6 +8,8 @@ Tested on Postgres 17 with the real database files on 26 December 2026: 294 auto
 
 The screens and the API are separate apps. The browser checks run them as two servers, with no secret and no database address given to the screens. Other systems can use the API with a key (`CONNECTING.md`); this was tested with our own requests, not with a real ServiceNow or any other outside system.
 
+On the branch `goods-and-warehouse` (27 December 2026; 305 automated tests and 200 browser checks passed): duty by customs code, the import checklist, commercial invoice and packing list, barcode labels, shelf counts and the list to get the warehouse ready. Its database file `20261227000100_operations.sql` is **not applied** to the live or the test database yet. It has to be, before this code goes there.
+
 ## Verified against provider test environments
 
 None. The one outside check: every Shopify request, variables included, is validated against Shopify's published 2026-10 schema. That proves the shape of the requests, not how a store behaves.

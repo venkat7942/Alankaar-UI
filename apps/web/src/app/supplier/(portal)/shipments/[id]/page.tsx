@@ -2,6 +2,7 @@ import ActionForm, { type Field } from "@/components/ActionForm";
 import { today } from "@alankara/shared/utilities/dates";
 import { shipmentHeader } from "@/components/shipmentFields";
 import { day, Documents, Facts, Head, kinds, money, Section, Steps, Table, words } from "@/components/ui";
+import Papers from "@/components/Papers";
 import Upload from "@/components/Upload";
 import { api } from "@/client/api";
 import { supplierPage } from "@/client/session";
@@ -83,6 +84,7 @@ export default async function Shipment({ params }: { params: Promise<{ id: strin
       </Section>
       <div className="cols">
         <Section title="Documents">
+          <Papers id={id} />
           <Documents rows={d.documents} mine={h.status === "preparing" ? actor.userId : null} />
           <Upload
             ownerType="shipment"

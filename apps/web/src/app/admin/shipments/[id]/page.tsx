@@ -5,10 +5,12 @@ import { today } from "@alankara/shared/utilities/dates";
 import { detailFacts } from "@/components/details";
 import Disputes, { OpenDispute } from "@/components/Disputes";
 import GuidePanel from "@/components/GuidePanel";
+import Papers from "@/components/Papers";
 import RecordBar from "@/components/RecordBar";
 import RelatedList, { Jump } from "@/components/RelatedList";
 import { shipmentHeader } from "@/components/shipmentFields";
 import { INCOTERMS, type Incoterm } from "@alankara/shared/utilities/buying";
+import { IMPORT_CHECK_KEYS, IMPORT_CHECKS, type ImportCheck } from "@alankara/shared/utilities/importing";
 import type { Values } from "@alankara/shared/utilities/fields";
 import {
   day,
@@ -96,7 +98,18 @@ export default async function Shipment({
           ],
           required: true,
         },
-        { name: "notes", label: "What was checked", type: "textarea" },
+        {
+          name: "checks",
+          label: "All of these have to be ticked before the goods are cleared",
+          type: "checks",
+          options: options(
+            IMPORT_CHECK_KEYS,
+            (k) => k,
+            (k) => IMPORT_CHECKS[k],
+          ),
+          value: d.compliance?.checks,
+        },
+        { name: "notes", label: "What was checked", type: "textarea", value: d.compliance?.notes },
       ]}
     />
   );
@@ -235,6 +248,13 @@ export default async function Shipment({
             { label: "Missing", right: true, cell: (r) => r.missing },
           ]}
         />
+        {d.receipts.some((r) => r.accepted > 0) && (
+          <div className="row">
+            <a className="btn plain" href={`/api/v1/inventory/labels?shipment=${id}`} target="_blank" rel="noopener">
+              Print a label for every good piece
+            </a>
+          </div>
+        )}
       </section>,
     ],
     costs: [
@@ -420,6 +440,9 @@ export default async function Shipment({
                     type: "checkbox",
                     full: true,
                   },
+                  ...(d.duty.total_minor > 0 && !d.costs.some((c) => c.type === "customs")
+                    ? [{ name: "no_duty", label: "No duty was charged", type: "checkbox" as const, full: true }]
+                    : []),
                 ]}
               />
             )}
@@ -533,6 +556,7 @@ export default async function Shipment({
         <h2>
           Documents <span className="soft num">({d.documents.length})</span>
         </h2>
+        <Papers id={id} />
         <Documents rows={d.documents} mine={actor.userId} />
         <Upload
           ownerType="shipment"
@@ -590,7 +614,37 @@ export default async function Shipment({
           <Status value={d.compliance?.status ?? "pending"} />
         </p>
         {d.compliance?.notes && <p className="pre">{d.compliance.notes}</p>}
+        {(d.compliance?.checks.length ?? 0) > 0 && (
+          <ul>
+            {d.compliance!.checks.map((k) => (
+              <li key={k}>{IMPORT_CHECKS[k as ImportCheck]}</li>
+            ))}
+          </ul>
+        )}
         {!done && review("plain")}
+      </section>
+      <section className="stack" id="duty">
+        <h2>Expected duty</h2>
+        <Table
+          rows={d.duty.lines}
+          id={(l) => l.po_line_id}
+          empty=""
+          columns={[
+            { label: "Product", cell: (l) => l.description },
+            { label: "Customs code", cell: (l) => l.hs_code || <span className="error">Missing on the product</span> },
+            { label: "Value", right: true, cell: (l) => usd(l.value_minor) },
+            { label: "Duty", right: true, cell: (l) => (l.duty_bp === null ? "Not known" : `${l.duty_bp / 100}%`) },
+            { label: "Expected", right: true, cell: (l) => (l.duty_bp === null ? "" : usd(l.duty_minor)) },
+          ]}
+        />
+        <p>
+          {d.duty.lines.some((l) => l.duty_bp === null) ? "Known so far: " : "Together: "}
+          <span className="strong">{usd(d.duty.total_minor)}</span>.{" "}
+          <Link href="/admin/settings/duty">Duty from your broker</Link>
+        </p>
+        <p className="soft">
+          An estimate. When the real bill comes, add it under Costs as Customs, and it takes the place of this one.
+        </p>
       </section>
       <Jump lists={shown.map(([k, [t, n]]) => [k, t, n])} />
       {shown.map(([k, [, , body]]) => (

@@ -66,7 +66,23 @@ export default async function Product({
               </>
             ),
           },
-          { label: "Barcode", cell: (v) => v.barcode },
+          {
+            label: "Barcode",
+            cell: (v) => (
+              <>
+                {v.barcode}
+                {v.barcode && <br />}
+                <a
+                  href={`/api/v1/inventory/labels?variant=${v.id}`}
+                  target="_blank"
+                  rel="noopener"
+                  aria-label={`Print a label for ${v.sku}`}
+                >
+                  Print label
+                </a>
+              </>
+            ),
+          },
           { label: "On hand", right: true, cell: (v) => v.on_hand },
           { label: "Held", right: true, cell: (v) => v.reserved },
           { label: "For sale", right: true, cell: (v) => v.free },

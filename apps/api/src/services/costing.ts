@@ -7,6 +7,7 @@ import type { Actor } from "@alankara/shared/types/actor";
 import { conflict, invalid } from "@/utilities/errors";
 import { allocate, toUsdMinor, unitCost, withTax } from "@/utilities/money";
 import { audit, business, queue, recordFinancial, requireRole } from "./common";
+import { dutyOf } from "./duty";
 import { analyse, suggestPrice } from "./pricing-math";
 
 type Computed = {
@@ -80,7 +81,11 @@ export function computeLanded(
   }
   return out;
 }
-export function runLandedCost(actor: Actor, shipmentId: string, input: { finalize: boolean; absorb_losses: boolean }) {
+export function runLandedCost(
+  actor: Actor,
+  shipmentId: string,
+  input: { finalize: boolean; absorb_losses: boolean; no_duty?: boolean },
+) {
   requireRole(actor, "finance", "procurement");
   return write(actor, async (tx) => {
     const shipment = await base.lock(tx, "shipments", shipmentId);
@@ -88,8 +93,26 @@ export function runLandedCost(actor: Actor, shipmentId: string, input: { finaliz
       throw conflict("Landed cost is already final for this shipment.");
     if (input.finalize && shipment.status !== "inspected")
       throw conflict("Finish receiving the whole shipment before you finalize its cost.");
-    const costs = await base.list(tx, "shipment_costs", { shipment_id: shipmentId, voided: false }, "created_at");
     const rows = await purchasing.shipmentLots(tx, shipmentId);
+    const paid = await base.list(tx, "shipment_costs", { shipment_id: shipmentId, voided: false }, "created_at"),
+      duty = await dutyOf(tx, shipmentId),
+      owed = duty.total_minor > 0 && !input.no_duty && !paid.some((c) => c.type === "customs");
+    if (owed && input.finalize)
+      throw conflict("Add the duty you paid as a customs cost first, or tick that no duty was charged.");
+    // Until the real bill is here, an estimate counts the duty that the broker's rates give.
+    const shares = Object.fromEntries(duty.lines.map((l) => [l.po_line_id, l.duty_minor])),
+      costs: Parameters<typeof computeLanded>[1] = owed
+        ? [
+            ...paid,
+            {
+              id: "duty",
+              type: "expected_duty",
+              base_minor: duty.total_minor,
+              allocation: rows.some((r) => r.accepted > 0 && shares[r.po_line_id]) ? "manual" : "value",
+              manual_shares: shares,
+            },
+          ]
+        : paid;
     const lines = computeLanded(rows, costs, input.absorb_losses);
     const sum = (k: "purchase_minor" | "expenses_minor" | "total_minor") => lines.reduce((n, l) => n + l[k], 0);
     await purchasing.supersedeEstimates(tx, shipmentId);

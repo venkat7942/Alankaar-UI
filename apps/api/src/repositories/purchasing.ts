@@ -44,8 +44,13 @@ export async function unbilledOrOpen(tx: Tx, poId: string): Promise<boolean> {
   >`select exists (select 1 from po_lines l join purchase_orders o on o.id = l.purchase_order_id where l.purchase_order_id = ${poId} and l.accepted > l.billed and o.kind <> 'replacement') or exists (select 1 from supplier_bills where purchase_order_id = ${poId} and status not in ('paid','rejected')) as open`;
   return row!.open;
 }
-export async function setCompliance(tx: Tx, shipmentId: string, status: string, notes: string, by: string | null) {
-  await tx`insert into shipment_compliance (shipment_id, status, notes, reviewed_by, reviewed_at) values (${shipmentId}, ${status}, ${notes}, ${by}, now()) on conflict (shipment_id) do update set status = excluded.status, notes = excluded.notes, reviewed_by = excluded.reviewed_by, reviewed_at = now()`;
+export async function setCompliance(
+  tx: Tx,
+  shipmentId: string,
+  { status, notes, checks }: { status: string; notes: string; checks: string[] },
+  by: string | null,
+) {
+  await tx`insert into shipment_compliance (shipment_id, status, notes, checks, reviewed_by, reviewed_at) values (${shipmentId}, ${status}, ${notes}, ${checks}, ${by}, now()) on conflict (shipment_id) do update set status = excluded.status, notes = excluded.notes, checks = excluded.checks, reviewed_by = excluded.reviewed_by, reviewed_at = now()`;
 }
 /** Units on this order line that other live bills already claim. */
 export async function billedElsewhere(tx: Tx, poLineId: string, billId: string) {
@@ -186,5 +191,29 @@ export async function termsInShipment(tx: Tx, shipmentId: string) {
     ...(await tx<
       { number: string; incoterm: string }[]
     >`select distinct o.number, o.incoterm from shipment_lines l join po_lines p on p.id = l.po_line_id join purchase_orders o on o.id = p.purchase_order_id where l.shipment_id = ${shipmentId} and o.incoterm <> '' order by o.number`),
+  ];
+}
+/** The goods of a shipment as customs sees them. */
+export async function dutiable(tx: Tx, shipmentId: string) {
+  return [
+    ...(await tx<
+      {
+        po_line_id: string;
+        description: string;
+        supplier_sku: string;
+        category: string;
+        hs_code: string;
+        origin_country: string;
+        quantity: number;
+        unit_cost_minor: number;
+        currency: string;
+        fx_rate: string;
+        incoterm: string;
+        kind: string;
+        order_number: string;
+      }[]
+    >`select p.id as po_line_id, p.description, p.supplier_sku, d.category, d.hs_code, d.origin_country, l.quantity, p.unit_cost_minor, o.currency, o.fx_rate, o.incoterm, o.kind, o.number as order_number
+    from shipment_lines l join po_lines p on p.id = l.po_line_id join purchase_orders o on o.id = p.purchase_order_id join variants v on v.id = p.variant_id join products d on d.id = v.product_id
+    where l.shipment_id = ${shipmentId} order by o.number, p.description, p.id`),
   ];
 }

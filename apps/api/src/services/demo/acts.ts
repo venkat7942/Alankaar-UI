@@ -1,3 +1,4 @@
+import { IMPORT_CHECK_KEYS } from "@alankara/shared/utilities/importing";
 import { latestRate } from "@/repositories/common";
 import { message, paidOrder } from "@/integrations/checkout/practice";
 import { putFile } from "@/integrations/supabase-admin";
@@ -312,7 +313,11 @@ export async function depart(c: Crew, shipmentId: string) {
   await shipments.move(c.helper, shipmentId, "in_transit", "");
 }
 export async function arrive(c: Crew, shipmentId: string) {
-  await shipments.reviewCompliance(c.owner, shipmentId, { status: "cleared", notes: "Sample check" });
+  await shipments.reviewCompliance(c.owner, shipmentId, {
+    status: "cleared",
+    notes: "Sample check",
+    checks: IMPORT_CHECK_KEYS,
+  });
   for (const st of ["customs_clearance", "released", "delivered"]) await shipments.move(c.helper, shipmentId, st, "");
 }
 export type Counted = { accepted: number; damaged?: number; rejected?: number; missing?: number; note?: string };
@@ -351,7 +356,7 @@ export const freight = (c: Crew, shipmentId: string, dollars: number, type = "fr
     }),
   );
 export const landed = (c: Crew, shipmentId: string) =>
-  costing.runLandedCost(c.owner, shipmentId, { finalize: true, absorb_losses: false });
+  costing.runLandedCost(c.owner, shipmentId, { finalize: true, absorb_losses: false, no_duty: true });
 export async function billFor(c: Crew, poId: string, day: string) {
   const po = await need(row("purchase_orders", { id: poId }), "The order");
   return bills.submit(

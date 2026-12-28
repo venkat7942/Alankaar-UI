@@ -3,6 +3,7 @@ import type { SiteCard } from "@alankara/shared/dto/site";
 import { formatMoney } from "@alankara/shared/utilities/money";
 import AddButton from "./AddButton";
 import Pending from "./Pending";
+import QuickView from "./QuickView";
 import WishButton from "./WishButton";
 
 export const usd = (n: number) => formatMoney(n, "USD");
@@ -53,16 +54,14 @@ export default function Card({ p, first }: { p: SiteCard; first?: boolean }) {
         {[
           p.badge,
           !p.image && "photography pending",
-          p.buy !== "ok"
-            ? STATES[p.buy]
-            : p.left !== null
-              ? `Only ${p.left} left`
-              : p.colors.length > 1 && `${p.colors.length} colors`,
+          p.buy !== "ok" ? STATES[p.buy] : p.left !== null ? `Only ${p.left} left` : "In stock",
+          p.colors.length > 1 && `${p.colors.length} colors`,
         ]
           .filter(Boolean)
           .join(" · ")}
       </span>
       {p.buy === "ok" && <AddButton p={p} />}
+      <QuickView slug={p.slug} name={p.name} />
       <WishButton id={p.id} name={p.name} />
     </li>
   );

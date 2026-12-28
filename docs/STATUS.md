@@ -16,6 +16,8 @@ On the branch `shopify-two-way` (27 December 2026): products, prices, parcels an
 
 On the branch `jewellery-gallery`, joined with the three branches above (28 December 2026; 343 automated tests and 203 browser checks passed): the page `/gallery` with 115 free photos, in the royal look.
 
+On the branch `royal-heritage-redesign` (28 December 2026; 343 automated tests and 219 browser checks passed): the website in maroon and antique gold, with the moving hero, the new home page, categories and quick view (`DESIGN.md`, Storefront). It needs no database file. Not built: a list for the newsletter, which needs a table and the owner's yes; until then the section opens an email, or says that sign-up starts soon.
+
 ## Verified against provider test environments
 
 None. The one outside check: every Shopify request, variables included, is validated against Shopify's published 2026-10 schema. That proves the shape of the requests, not how a store behaves.

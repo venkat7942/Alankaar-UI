@@ -27,10 +27,14 @@ export default function Header({ name, links }: { name: string; links: Go[] }) {
           <Link href="/search">
             <span aria-hidden>⌕ </span>Search
           </Link>
+          <Link href="/track">Orders</Link>
           <Link href="/wishlist">
             <span aria-hidden>♡ </span>Wishlist ({wishlist.length})
           </Link>
           <Link href="/cart">Bag ({count})</Link>
+          <span className="s-land" title="We ship within the United States. Prices are in US dollars.">
+            US · USD $
+          </span>
         </nav>
       </div>
       {links.length > 0 && (

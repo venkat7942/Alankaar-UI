@@ -34,13 +34,13 @@ const COLLECTIONS = [
   {
     name: "Wedding Edit",
     slug: "wedding-edit",
-    holds: ["temple-jewellery", "traditional-sarees"],
+    holds: ["harams", "necklaces-chokers", "women"],
     photo: "imperial-emerald-necklace",
   },
   {
     name: "Pooja Essentials",
     slug: "pooja-essentials",
-    holds: ["ritual-brassware", "pooja-samagri", "dhoop-fragrance", "camphor", "kumkum-turmeric"],
+    holds: ["brass-deepams", "home-temple", "pooja-samagri"],
     photo: "pooja-room",
   },
   { name: "Festive Gifts", slug: "festive-gifts", holds: ["festive-gifts"], photo: "" },
@@ -49,8 +49,12 @@ const COLLECTIONS = [
 /** The sub-categories open below their category by themselves. */
 const MENU = [
   { label: "Home", link: "/" },
+  { label: "Temple Jewellery", link: "/shop/temple-jewellery" },
   { label: "Traditional Wear", link: "/shop/all-traditional-wear" },
   { label: "Divine Essentials", link: "/shop/divine-essentials" },
+  { label: "Royal Watches", link: "/shop/royal-watches" },
+  { label: "Bracelets & Bangles", link: "/shop/bracelets-bangles" },
+  { label: "Festive Gifts", link: "/shop/festive-gifts" },
   { label: "Clearance", link: "/collections/clearance" },
   { label: "Shop All", link: "/shop" },
 ];

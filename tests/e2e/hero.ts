@@ -1,0 +1,107 @@
+/** The slides at the top of the home page: they move sideways, start again, stop when asked and work without a mouse. */
+import type { Page } from "playwright";
+import type { Check } from "./catalog";
+
+export async function hero(p: Page, app: string, check: Check) {
+  const c = await p
+      .context()
+      .browser()!
+      .newContext({ viewport: { width: 1280, height: 900 } }),
+    g = await c.newPage(),
+    box = g.getByRole("region", { name: "Our collections" }),
+    now = () => g.locator(".s-slide.on").getAttribute("aria-label"),
+    at = (n: number) => g.locator(`.s-slide.on[aria-label^="${n} of 5"]`).waitFor({ timeout: 9000 }),
+    left = (n: number) =>
+      g
+        .locator(".s-slide")
+        .nth(n)
+        .evaluate((x) => Math.round(x.getBoundingClientRect().left)),
+    top = (n: number) =>
+      g
+        .locator(".s-slide")
+        .nth(n)
+        .evaluate((x) => Math.round(x.getBoundingClientRect().top)),
+    settled = () => g.waitForTimeout(1900);
+  await g.goto(app);
+  check(
+    "hero: five slides stand side by side",
+    (await g.locator(".s-slide").count()) === 5 && (await top(0)) === (await top(1)),
+  );
+  check("hero: the next slide waits at the right", (await left(0)) === 0 && (await left(1)) >= 1200, await left(1));
+  await box.getByRole("button", { name: "Next slide" }).click();
+  await g.waitForTimeout(350);
+  const [out, into] = [await left(0), await left(1)];
+  check("hero: the old slide leaves to the left while the new one comes in", out < 0 && into > 0 && into < 1280, [
+    out,
+    into,
+  ]);
+  await at(2);
+  for (let n = 3; n <= 5; n++) {
+    await box.getByRole("button", { name: "Next slide" }).click();
+    await at(n);
+  }
+  await settled();
+  await box.getByRole("button", { name: "Next slide" }).click();
+  await g.waitForTimeout(350);
+  check("hero: after the last slide the first one comes from the right", (await left(0)) > 0 && (await left(4)) < 0);
+  await at(1);
+  await settled();
+  // The pointer is on the arrows, so nothing may move. Away from the hero the next slide comes by itself.
+  await g.waitForTimeout(5500);
+  check("hero: it waits while the pointer is over it", (await now())?.startsWith("1 of 5"), await now());
+  await g.mouse.move(640, 5);
+  await at(2);
+  check("hero: the next slide comes by itself", true);
+  await box.getByRole("button", { name: "Pause the slides" }).click();
+  await g.mouse.move(640, 5);
+  await g.waitForTimeout(8000);
+  check("hero: the pause button stops it", (await now())?.startsWith("2 of 5"), await now());
+  await box.getByRole("button", { name: "Play the slides" }).focus();
+  await g.keyboard.press("ArrowRight");
+  await at(3);
+  await g.keyboard.press("ArrowLeft");
+  await at(2);
+  check("hero: the arrow keys work", true);
+  check(
+    "hero: only the slide in view can be reached",
+    await g.locator(".s-slide").evaluateAll((all) => all.filter((x) => !(x as HTMLElement).inert).length === 1),
+  );
+  check(
+    "hero: every button leads to a page",
+    await g.locator(".s-slide a").evaluateAll(async (all) => {
+      const found = await Promise.all((all as HTMLAnchorElement[]).map((a) => fetch(a.href).then((r) => r.ok)));
+      return found.length === 5 && found.every(Boolean);
+    }),
+  );
+  await c.close();
+  // A phone: a swipe. And a device that asked for less movement.
+  const phone = await p
+      .context()
+      .browser()!
+      .newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true }),
+    m = await phone.newPage();
+  await m.goto(app);
+  await m.locator(".s-slide.on .btn").waitFor();
+  check(
+    "hero: heading and button are in view on a phone",
+    await m.locator(".s-slide.on .btn").evaluate((x) => x.getBoundingClientRect().bottom <= innerHeight),
+  );
+  const touch = await phone.newCDPSession(m),
+    finger = (type: "touchStart" | "touchMove" | "touchEnd", x: number) =>
+      touch.send("Input.dispatchTouchEvent", { type, touchPoints: type === "touchEnd" ? [] : [{ x, y: 380 }] });
+  await finger("touchStart", 330);
+  for (let x = 300; x >= 60; x -= 30) await finger("touchMove", x);
+  await finger("touchEnd", 60);
+  await m.locator('.s-slide.on[aria-label^="2 of 5"]').waitFor({ timeout: 5000 });
+  check("hero: a swipe brings the next slide", true);
+  await phone.close();
+  const calm = await p.context().browser()!.newContext({ reducedMotion: "reduce" }),
+    q = await calm.newPage();
+  await q.goto(app);
+  await q.waitForTimeout(8000);
+  check(
+    "hero: it stands still for people who asked for less movement",
+    (await q.locator(".s-slide.on").getAttribute("aria-label"))?.startsWith("1 of 5"),
+  );
+  await calm.close();
+}

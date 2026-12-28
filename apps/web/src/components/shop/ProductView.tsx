@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import type { SiteProduct } from "@alankara/shared/dto/site";
 import { STATES, usd } from "./Card";
 import Pending from "./Pending";
@@ -12,6 +12,8 @@ const COUNTRIES = typeof Intl === "undefined" ? null : new Intl.DisplayNames(["e
 /** One product: photos, choices and the buttons. In a preview the buttons say why they do nothing. */
 export default function ProductView({ p, pages, preview }: { p: SiteProduct; pages: string[]; preview?: boolean }) {
   const router = useRouter(),
+    // Two products can be open at once, one of them in a quick view.
+    group = useId(),
     open = p.variants.find((v) => v.buy === "ok") ?? p.variants[0],
     [chosen, setChosen] = useState<Record<string, string>>(open?.options ?? {}),
     [quantity, setQuantity] = useState(1),
@@ -85,7 +87,7 @@ export default function ProductView({ p, pages, preview }: { p: SiteProduct; pag
         )}
       </div>
       <div className="s-buy">
-        <p className="s-eyebrow">Alankara Heritage</p>
+        <p className="s-eyebrow">Heritage piece</p>
         <h1>{p.name}</h1>
         <p className="s-cost" aria-live="polite">
           {v?.price_minor != null && (
@@ -123,7 +125,7 @@ export default function ProductView({ p, pages, preview }: { p: SiteProduct; pag
                 <label key={c.value} className={out ? "out" : ""}>
                   <input
                     type="radio"
-                    name={o.key}
+                    name={`${group}${o.key}`}
                     checked={chosen[o.key] === c.value}
                     onChange={() => choose(o.key, c.value)}
                   />

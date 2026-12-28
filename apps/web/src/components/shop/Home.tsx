@@ -3,6 +3,7 @@ import type { Answer } from "@alankara/shared/dto/answers";
 import type { SiteCard } from "@alankara/shared/dto/site";
 import { HOUSE_HOME } from "@alankara/shared/utilities/house";
 import { Cards } from "./Card";
+import Gallery, { PICTURES } from "./Gallery";
 import Pending from "./Pending";
 import { EARRINGS } from "./pictures";
 
@@ -145,6 +146,20 @@ function Occasions({ s, shop, first }: Part) {
     </section>
   );
 }
+/** Eight of the owner's photos, two of each main kind, and the way to all of them. */
+const LOVED = ["023", "054", "038", "020", "012", "046", "032", "019"];
+const Loved = () => (
+  <section className="s-in s-part">
+    <div className="s-center">
+      <h2>Jewellery we love</h2>
+      <p className="s-muted">From museums and collections, not for sale here.</p>
+    </div>
+    <Gallery pictures={LOVED.flatMap((f) => PICTURES.filter((p) => p.file === f))} />
+    <p className="s-center">
+      <Link href="/gallery">See all {PICTURES.length} photos</Link>
+    </p>
+  </section>
+);
 const PARTS = {
   banner: Hero,
   categories: Kinds,
@@ -183,6 +198,7 @@ export default function Home({
         const View = PARTS[s.kind];
         return <View key={s.id} s={s} shop={shop} first={opens && !i} />;
       })}
+      {!sections.length && <Loved />}
     </>
   );
 }

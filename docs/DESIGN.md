@@ -306,6 +306,7 @@ The website follows the owner's own design page (28 December 2026). It has its o
 - **Arch:** the hero and the categories. Product photos stay square-cornered, so the goods are seen whole.
 - **No photo yet:** “Photography pending” in the frame. Never a picture of something else. A category or collection without its own picture shows the first photo of its products.
 - **House picture:** one museum piece, free of rights, stands in the hero until there is a photo. Its caption says that it is not for sale. It is in `apps/web/public/shop`, with its source in `components/shop/pictures.ts`.
+- **Jewellery gallery** (`/gallery`): the owner's 115 free photos, eight of them on the home page until one is published. They show museum pieces and other people's goods, so they never become products, and each keeps its photographer, licence and source.
 - **Practice shop:** the last line of every page says that products and prices are samples.
 - **Grid:** two columns on a phone, four from 700 px, three beside the filters. A card has “Add to bag”, or “Choose options” when there is a size or color to choose.
 - **List:** search and Sort in one row above the products, the filters always at the left side from 900 px. Below that a Filter button opens them.

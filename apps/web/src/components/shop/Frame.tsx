@@ -52,6 +52,7 @@ export default function Frame({ shop: s, children }: { shop: Answer<"/site/shop"
         <p className="pre">{s.footer.text || "Rooted in heritage. Adorned with elegance."}</p>
         <nav aria-label="Shop and help">
           <Link href="/collections">Collections</Link>
+          <Link href="/gallery">Jewellery gallery</Link>
           <Link href="/cart">Shopping Bag</Link>
           {s.footer.links.map((l) => (
             <Link key={l.link + l.label} href={l.link}>

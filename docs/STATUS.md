@@ -14,6 +14,8 @@ On the branch `royal-website` (28 December 2026; 310 automated tests and 202 bro
 
 On the branch `shopify-two-way` (27 December 2026): products, prices, parcels and returns go both ways between Shopify and Alankara (`SHOPIFY.md`), and the plan for separate services is in `MICROSERVICES.md`. It needs no database file of its own. It does need the scope `write_returns` in the Shopify app. Tested with the simulated Shopify only.
 
+On the branch `jewellery-gallery`, joined with the three branches above (28 December 2026; 343 automated tests and 203 browser checks passed): the page `/gallery` with 115 free photos, in the royal look.
+
 ## Verified against provider test environments
 
 None. The one outside check: every Shopify request, variables included, is validated against Shopify's published 2026-10 schema. That proves the shape of the requests, not how a store behaves.

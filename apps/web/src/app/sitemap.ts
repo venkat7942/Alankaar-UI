@@ -6,6 +6,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   if (s.practice) return [];
   return [
     { url },
+    { url: `${url}/gallery` },
     ...rows.categories.map((x) => ({ url: `${url}/shop/${x}` })),
     ...rows.collections.map((x) => ({ url: `${url}/collections/${x}` })),
     ...rows.products.map((x) => ({ url: `${url}/products/${x.slug}`, lastModified: x.updated })),

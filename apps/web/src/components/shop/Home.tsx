@@ -63,14 +63,21 @@ function Hero({ s, shop, first }: Part) {
   );
 }
 function Kinds({ s, shop, first }: Part) {
-  const mains = shop.categories.filter((c) => !c.parent_id && c.products > 0);
-  if (!mains.length) return null;
+  // The sub-categories stand for their category, so each tile leads to one kind of goods.
+  const full = shop.categories.filter((c) => c.products > 0),
+    kinds = full
+      .filter((c) => !c.parent_id)
+      .flatMap((c) => {
+        const inside = full.filter((x) => x.parent_id === c.id);
+        return inside.length ? inside : [c];
+      });
+  if (!kinds.length) return null;
   return (
     <section className="s-in s-part s-center">
       <Heading s={s} first={first} />
       {s.text && <p className="s-muted">{s.text}</p>}
       <ul className="s-kinds">
-        {mains.map((c) => (
+        {kinds.map((c) => (
           <li key={c.id}>
             <Link href={`/shop/${c.slug}`}>
               <span className="s-photo">{c.image ? <img src={c.image} alt="" loading="lazy" /> : <Pending />}</span>

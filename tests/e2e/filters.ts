@@ -18,10 +18,16 @@ export async function filters(p: Page, app: string, check: Check) {
     promised = async (label: ReturnType<typeof group>) =>
       Number(await label.locator("label").first().locator(".num").innerText());
   await g.goto(`${app}/shop`);
-  // The panel is closed until it is asked for, and a filter that is on opens it.
   const show = () => g.getByRole("button", { name: /^Filter/ }).click();
-  check("the filters wait behind their button", !(await side.isVisible()));
-  await show();
+  const main = g.getByRole("navigation", { name: "Shop", exact: true }).locator("details").first();
+  await main.locator("summary").click();
+  const inside = await main.getByRole("link").count();
+  await g.keyboard.press("Escape");
+  check(
+    "a category in the menu opens its sub-categories, and Escape closes them",
+    inside > 1 && !(await main.getByRole("link").first().isVisible()),
+    inside,
+  );
   const all = await total(),
     color = group("Color"),
     colors = await color.locator("label").count(),
@@ -95,7 +101,6 @@ export async function filters(p: Page, app: string, check: Check) {
   await g.keyboard.press("Enter");
   await asked((q) => q.get("q") === "SaReE");
   const found = await total();
-  await show();
   await group("Color").getByRole("checkbox").first().check();
   await asked((q) => q.get("q") === "SaReE" && !!q.get("f.color"));
   await settled();
@@ -119,6 +124,7 @@ export async function filters(p: Page, app: string, check: Check) {
 
   await g.setViewportSize({ width: 390, height: 844 });
   await g.goto(`${app}/shop`);
+  check("on a phone the filters wait behind their button", !(await side.isVisible()));
   await show();
   await color.getByRole("checkbox").first().check();
   await asked((q) => !!q.get("f.color"));

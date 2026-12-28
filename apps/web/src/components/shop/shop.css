@@ -224,7 +224,7 @@
   padding: 1.35rem 5% 0.8rem;
 }
 .s-mine,
-.s-nav {
+.s-nav .s-links {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
@@ -236,7 +236,8 @@
   border-block: 1px solid #94714e;
 }
 .s-mine > *,
-.s-nav a {
+.s-nav .s-links > a,
+.s-nav summary {
   display: inline-flex;
   align-items: center;
   gap: 0.3rem;
@@ -252,6 +253,8 @@
 }
 .s-mine a:hover,
 .s-nav a:hover,
+.s-nav summary:hover,
+.s-nav .here,
 .s-nav [aria-current] {
   text-decoration: underline;
   text-decoration-color: var(--zari);
@@ -266,8 +269,57 @@
     display: none !important;
   }
   .s-nav {
-    display: flex;
+    display: block;
   }
+}
+.s-links summary {
+  list-style: none;
+}
+.s-links summary::-webkit-details-marker {
+  display: none;
+}
+.s-links summary::after {
+  content: "";
+  width: 0.4em;
+  height: 0.4em;
+  margin: -0.25em 0.2em 0 0.25em;
+  border: solid var(--zari);
+  border-width: 0 1.5px 1.5px 0;
+  rotate: 45deg;
+}
+.s-links [open] > summary::after {
+  margin-top: 0.2em;
+  rotate: 225deg;
+}
+.s-nav details {
+  position: relative;
+}
+.s-nav details > div {
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  translate: -50% 0;
+  z-index: 15;
+  display: grid;
+  width: 15.5rem;
+  max-height: 60vh;
+  overflow-y: auto;
+  padding: 0.4rem;
+  background: #321847;
+  border: 1px solid var(--edge);
+  box-shadow: 0 12px 25px rgb(15 6 26 / 0.55);
+}
+.s-nav details > div a {
+  padding: 0.7rem 0.95rem;
+  font-size: 0.95rem;
+  text-decoration: none;
+}
+.s-nav details > div a:hover {
+  background: var(--button);
+}
+.s-nav details > div a:first-child {
+  border-bottom: 1px solid var(--line);
+  font-weight: 700;
 }
 .s-drawer {
   margin: 0 auto 0 0;
@@ -290,7 +342,13 @@
   display: grid;
   margin-top: 1rem;
 }
-.s-drawer nav a {
+.s-drawer details > div {
+  padding-left: 1.2rem;
+}
+.s-drawer nav summary {
+  cursor: pointer;
+}
+.s-drawer nav :is(a, summary) {
   display: flex;
   align-items: center;
   min-height: 48px;
@@ -691,6 +749,32 @@
   .s-tools > :not(form) {
     flex: none;
     width: auto;
+  }
+}
+.s-list {
+  display: grid;
+  gap: 1.4rem;
+}
+.s-list > aside:not(.open) {
+  display: none;
+}
+@container (min-width: 900px) {
+  .s-list {
+    grid-template-columns: 15rem minmax(0, 1fr);
+    align-items: start;
+    gap: 1.4rem 2rem;
+  }
+  .s-list .s-tools {
+    grid-column: 1 / -1;
+  }
+  .s-list > aside:not(.open) {
+    display: block;
+  }
+  .s-list .s-toggle {
+    display: none;
+  }
+  .s-list .s-cards {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
 .s-found {

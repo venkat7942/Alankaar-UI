@@ -300,15 +300,15 @@ The website follows the owner's own design page (28 December 2026). It has its o
 
 - **Colors:** ground `#28143e` with a violet glow from the top and a fine gold line pattern, header `#321847`, sections a clear purple over the pattern, text `#f7e8d2`, quiet text `#e2c698`, gold `#cba66c` for the one main button of a section, `#5b3470` with a gold edge for every other button. Fields are ivory with dark text.
 - **Type:** Georgia for headings, names and text. Small lines, prices and buttons are Arial, and buttons and the lines above headings are spaced capitals.
-- **Header:** the lotus, the name and “India's Timeless Elegance” left; Search, Wishlist and Bag with their numbers right; the menu between two gold lines below. On a phone the name is centered and the menu opens from the side.
+- **Header:** the lotus, the name and “India's Timeless Elegance” left; Search, Wishlist and Bag with their numbers right; the menu between two gold lines below. A category in the menu that has sub-categories opens them below itself, “All …” first. On a phone the name is centered and the menu opens from the side.
 - **Moving line:** the promise of the house runs above the header, with a button that stops it. It stands still for people who asked their device for less movement. An announcement, when there is one, replaces it and never moves.
 - **Home:** hero, collections in arches, a dark band with a photo, favourites, occasions. `packages/shared/src/utilities/house.ts` holds these texts. The website shows them until a home page is published, and leaves out every part that would lead to nothing. With no products it says that they are being added.
 - **Arch:** the hero and the categories. Product photos stay square-cornered, so the goods are seen whole.
 - **No photo yet:** “Photography pending” in the frame. Never a picture of something else. A category or collection without its own picture shows the first photo of its products.
 - **House picture:** one museum piece, free of rights, stands in the hero until there is a photo. Its caption says that it is not for sale. It is in `apps/web/public/shop`, with its source in `components/shop/pictures.ts`.
 - **Practice shop:** the last line of every page says that products and prices are samples.
-- **Grid:** two columns on a phone, four from 700 px. A card has “Add to bag”, or “Choose options” when there is a size or color to choose.
-- **List:** search, Filter and Sort in one row above the products. The filters open below that row, and are open when one is on.
+- **Grid:** two columns on a phone, four from 700 px, three beside the filters. A card has “Add to bag”, or “Choose options” when there is a size or color to choose.
+- **List:** search and Sort in one row above the products, the filters always at the left side from 900 px. Below that a Filter button opens them.
 - **Product:** photo left and details right from 820 px. Title, price, stock, quantity and “Add to shopping bag” are visible without scrolling on a laptop.
 - **Checkout:** 640 px column, totals always visible above the pay button, delivery time stated before payment.
 - **After payment:** order number, expected shipping time and a tracking link.

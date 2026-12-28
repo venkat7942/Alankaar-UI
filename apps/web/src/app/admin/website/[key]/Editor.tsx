@@ -452,8 +452,8 @@ export default function Editor({
                     )}
                     {s.kind === "categories" && (
                       <p className="soft">
-                        Shows main categories that have products, in the order of{" "}
-                        <Link href="/admin/categories">Categories</Link>.
+                        Shows the categories that have products, with sub-categories in place of their main category, in
+                        the order of <Link href="/admin/categories">Categories</Link>.
                       </p>
                     )}
                   </div>

@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, expect, it, vi } from "vitest";
 import { env } from "@/config/env";
 import * as starter from "@/services/starter";
-import { STARTER } from "@/services/starter/list";
+import { CATEGORIES, PRODUCTS } from "@/services/starter/list";
 import { world, type World } from "../support/setup";
 import { shopTools } from "../support/shop";
 
@@ -20,32 +20,32 @@ beforeAll(async () => {
 afterAll(() => w?.stop());
 
 it("the list is complete, and every number belongs to one product", () => {
-  const numbers = STARTER.flatMap((c) => c.products.map((_, i) => c.first + i));
-  expect(numbers).toEqual(Array.from({ length: 244 }, (_, i) => i));
-  expect(STARTER).toHaveLength(16);
+  expect(PRODUCTS.map((p) => p.number)).toEqual(Array.from({ length: 29 }, (_, i) => i + 1));
+  const known = CATEGORIES.map((c) => c.slug);
+  expect(PRODUCTS.filter((p) => !known.includes(p.category))).toEqual([]);
 });
 it("only an administrator may add it", async () => {
   expect((await call({ ...w.boss, roles: ["sales"] }, "POST", "/catalog/starter")).status).toBe(403);
   expect((await call(null, "GET", "/catalog/starter")).status).toBe(401);
 });
 it("a real shop gets drafts: no stock, no import check, nothing for customers", async () => {
-  // A few products, then an interruption, then the owner corrects one of them.
-  await starter.carry(w.boss, 300);
+  // One product, then an interruption, then the owner corrects one of them.
+  await starter.carry(w.boss, 0);
   const { done, total, publishes } = await boss("GET", "/catalog/starter");
-  expect([done > 0, done < total, total, publishes]).toEqual([true, true, 244, false]);
+  expect([done > 0, done < total, total, publishes]).toEqual([true, true, 29, false]);
   await w.sql`update products set name = 'My own name' where code = 'AL-001'`;
   await all();
   await all();
-  expect(await boss("GET", "/catalog/starter")).toMatchObject({ status: "ready", done: 244 });
-  expect(await count("products where code like 'AL-%'")).toBe(244);
+  expect(await boss("GET", "/catalog/starter")).toMatchObject({ status: "ready", done: 29 });
+  expect(await count("products where code like 'AL-%'")).toBe(29);
   expect(
     await count("products where code like 'AL-%' and (web_status <> 'draft' or compliance_status <> 'pending')"),
   ).toBe(0);
   expect(await count("inventory_movements")).toBe(0);
   expect(await count("products where name = 'My own name'")).toBe(1);
   const [v] =
-    await w.sql`select v.price_minor from variants v join products p on p.id = v.product_id where p.code = 'AL-002'`;
-  expect(Number(v!.price_minor)).toBe(9100);
+    await w.sql`select v.price_minor, v.sale_price_minor from variants v join products p on p.id = v.product_id where p.code = 'AL-002'`;
+  expect([Number(v!.price_minor), Number(v!.sale_price_minor)]).toEqual([9400, 7500]);
   expect((await call(null, "GET", "/site/catalog")).data.total).toBe(0);
   expect(await count("publications where entity_type = 'site'")).toBe(0);
 });
@@ -55,12 +55,21 @@ it("a practice shop sells them as samples", async () => {
   const shop = (await call(null, "GET", "/site/shop")).data,
     list = (await call(null, "GET", "/site/catalog?category=temple-jewellery")).data,
     home = (await call(null, "GET", "/site/home")).data.sections;
-  expect((await call(null, "GET", "/site/catalog")).data.total).toBe(244);
-  expect(shop.navigation.map((l: { label: string }) => l.label).slice(0, 3)).toEqual([
+  expect((await call(null, "GET", "/site/catalog")).data.total).toBe(29);
+  expect(shop.navigation.map((l: { label: string }) => l.label)).toEqual([
     "Home",
-    "Temple Jewellery",
-    "Traditional Sarees",
+    "Traditional Wear",
+    "Divine Essentials",
+    "Clearance",
+    "Shop All",
   ]);
+  const wear = shop.categories.find((c: { slug: string }) => c.slug === "all-traditional-wear");
+  expect(wear.products).toBe(6);
+  expect(
+    shop.categories.filter((c: { parent_id: string }) => c.parent_id === wear.id).map((c: { name: string }) => c.name),
+  ).toEqual(["Men", "Boys", "Girls", "Traditional Sarees"]);
+  const sale = (await call(null, "GET", "/site/catalog?collection=clearance")).data;
+  expect(sale.total).toBe(5);
   expect(shop.collections.slice(0, 3).map((c: { name: string }) => c.name)).toEqual([
     "Wedding Edit",
     "Pooja Essentials",

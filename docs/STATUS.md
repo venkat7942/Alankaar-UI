@@ -10,7 +10,7 @@ The screens and the API are separate apps. The browser checks run them as two se
 
 On the branch `goods-and-warehouse` (27 December 2026; 305 automated tests and 200 browser checks passed): duty by customs code, the import checklist, commercial invoice and packing list, barcode labels, shelf counts and the list to get the warehouse ready. Its database file `20261227000100_operations.sql` was applied to the live database on 28 December 2026. The test database does not have it yet.
 
-On the branch `royal-website` (28 December 2026; 310 automated tests and 201 browser checks passed): the website in the look of the owner's design page, and the starter list of 244 products in 16 categories (**Inventory, Catalog, Add the starter list**). A practice shop gets them as samples on sale, a real one as drafts with example prices. The nine photos of that page are not in the repository, because the right to publish them is not confirmed (`apps/api/starter-photos/README.md`).
+On the branch `royal-website` (28 December 2026; 310 automated tests and 202 browser checks passed): the website in the look of the owner's design page, and the starter list of 29 products in a menu with sub-categories (**Inventory, Catalog, Add the starter list**). A practice shop gets them as samples on sale, a real one as drafts with example prices. The photos of that page are not in the repository, because the right to publish them is not confirmed (`apps/api/starter-photos/README.md`).
 
 ## Verified against provider test environments
 

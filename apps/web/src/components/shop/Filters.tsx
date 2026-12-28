@@ -36,8 +36,8 @@ export default function Filters({
     // Ticks show at once; the list follows when it has loaded.
     [asked, setAsked] = useState(query),
     [known, setKnown] = useState(query),
-    // Open from the start when a filter is on, so nobody wonders why products are missing.
-    [open, setOpen] = useState(chips.length > 0),
+    // On a computer the filters always stand at the side. On a phone they open below the button.
+    [open, setOpen] = useState(false),
     panel = useId(),
     q = new URLSearchParams(asked);
   if (known !== query) {
@@ -130,7 +130,7 @@ export default function Filters({
     </div>
   );
   return (
-    <div className="s-found" aria-busy={busy}>
+    <div className="s-list">
       <div className="s-tools">
         <form
           role="search"
@@ -151,7 +151,13 @@ export default function Filters({
           />
           <button className="btn">Search</button>
         </form>
-        <button type="button" className="btn" aria-expanded={open} aria-controls={panel} onClick={() => setOpen(!open)}>
+        <button
+          type="button"
+          className="btn s-toggle"
+          aria-expanded={open}
+          aria-controls={panel}
+          onClick={() => setOpen(!open)}
+        >
           Filter{chips.length ? ` (${chips.length})` : ""}
         </button>
         <select
@@ -166,27 +172,29 @@ export default function Filters({
           ))}
         </select>
       </div>
-      <aside id={panel} aria-label="Filters" hidden={!open}>
+      <aside id={panel} aria-label="Filters" className={open ? "open" : undefined}>
         {body}
       </aside>
-      <p role="status" className="s-muted">
-        <b>
-          {total} {total === 1 ? "product" : "products"}
-        </b>
-      </p>
-      {chips.length > 0 && (
-        <div className="s-chips">
-          {chips.map((c) => (
-            <Link key={c.label} href={c.href} scroll={false} aria-label={`Remove ${c.label}`}>
-              {c.label} <span aria-hidden>✕</span>
+      <div className="s-found" aria-busy={busy}>
+        <p role="status" className="s-muted">
+          <b>
+            {total} {total === 1 ? "product" : "products"}
+          </b>
+        </p>
+        {chips.length > 0 && (
+          <div className="s-chips">
+            {chips.map((c) => (
+              <Link key={c.label} href={c.href} scroll={false} aria-label={`Remove ${c.label}`}>
+                {c.label} <span aria-hidden>✕</span>
+              </Link>
+            ))}
+            <Link href={clear} scroll={false} className="s-clear">
+              Clear all
             </Link>
-          ))}
-          <Link href={clear} scroll={false} className="s-clear">
-            Clear all
-          </Link>
-        </div>
-      )}
-      {children}
+          </div>
+        )}
+        {children}
+      </div>
     </div>
   );
 }

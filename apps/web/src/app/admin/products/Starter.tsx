@@ -12,8 +12,7 @@ export default function Starter({ state: s }: { state: State }) {
   return (
     <section className="box stack" aria-label="Your starter list">
       <p>
-        <b>Your starter list has {s.total} products in 16 categories.</b>{" "}
-        {s.done > 0 && `${s.done} of them are here already. `}
+        <b>Your starter list has {s.total} products.</b> {s.done > 0 && `${s.done} of them are here already. `}
         {s.publishes
           ? "This is a practice shop, so they go on sale as samples."
           : "They come in as drafts with example prices. Customers see nothing until you check and publish each one."}

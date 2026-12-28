@@ -46,3 +46,24 @@ export const HOUSE_HOME: HomeSection[] = [
   }),
 ];
 export const HOUSE_LINE = "Never Miss India, Wherever You Are. ✦ Bringing Indian Heritage to Your Doorstep.";
+/** The categories of the house. The menu names them until the owner publishes a menu, also while one is still empty. */
+export type HouseCategory = { name: string; slug: string; parent?: string };
+/** Main categories come before the ones inside them. */
+export const HOUSE_CATEGORIES: HouseCategory[] = [
+  { name: "Temple Jewellery", slug: "temple-jewellery" },
+  { name: "Traditional Wear", slug: "all-traditional-wear" },
+  { name: "Men", slug: "men", parent: "all-traditional-wear" },
+  { name: "Boys", slug: "boys", parent: "all-traditional-wear" },
+  { name: "Girls", slug: "girls", parent: "all-traditional-wear" },
+  { name: "Traditional Sarees", slug: "traditional-sarees", parent: "all-traditional-wear" },
+  { name: "Divine Essentials", slug: "divine-essentials" },
+  { name: "Lamps, Thalis & Bells", slug: "ritual-brassware", parent: "divine-essentials" },
+  { name: "Karungali Mala", slug: "karungali-mala", parent: "divine-essentials" },
+  { name: "Pooja Samagri", slug: "pooja-samagri", parent: "divine-essentials" },
+  { name: "Dhoop & Fragrance", slug: "dhoop-fragrance", parent: "divine-essentials" },
+  { name: "Camphor", slug: "camphor", parent: "divine-essentials" },
+  { name: "Kumkum & Turmeric", slug: "kumkum-turmeric", parent: "divine-essentials" },
+  { name: "Royal Watches", slug: "royal-watches" },
+  { name: "Bracelets & Bangles", slug: "bracelets-bangles" },
+  { name: "Festive Gifts", slug: "festive-gifts" },
+];

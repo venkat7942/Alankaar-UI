@@ -241,6 +241,26 @@ const shop = async () => {
     await p.goto(APP2);
     check("the empty website says so", await p.getByText(/first pieces are being added/).isVisible());
     await p.screenshot({ path: `${OUT}/a-home-empty.png`, fullPage: true });
+    const nav = p.getByRole("navigation", { name: "Shop", exact: true });
+    await nav.locator("summary", { hasText: "Divine Essentials" }).click();
+    check(
+      "the empty website has its menu, and a category opens",
+      await nav.getByRole("link", { name: "Pooja Samagri" }).isVisible(),
+    );
+    await p.screenshot({ path: `${OUT}/a-menu-empty.png` });
+    const ways = [
+      ...new Set(await p.locator(".shop a[href^='/']").evaluateAll((all) => all.map((x) => x.getAttribute("href")!))),
+    ];
+    const lost: string[] = [];
+    for (const way of ways) if ((await p.request.get(APP2 + way)).status() !== 200) lost.push(way);
+    check(`each of the ${ways.length} links of the empty website opens${lost.length ? `: ${lost}` : ""}`, !lost.length);
+    await nav.getByRole("link", { name: "Pooja Samagri" }).click();
+    await p.getByRole("heading", { name: "Pooja Samagri" }).waitFor();
+    check(
+      "a category without goods says Coming soon",
+      await p.getByText("Coming soon", { exact: true }).first().isVisible(),
+    );
+    await p.goto(APP2);
     await p.getByRole("link", { name: /See all 115 photos/ }).click();
     await p.getByRole("heading", { name: "Jewellery gallery" }).waitFor();
     check(

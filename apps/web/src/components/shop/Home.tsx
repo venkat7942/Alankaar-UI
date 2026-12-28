@@ -4,12 +4,14 @@ import type { SiteCard } from "@alankara/shared/dto/site";
 import { HOUSE_HOME } from "@alankara/shared/utilities/house";
 import { Cards } from "./Card";
 import Gallery, { PICTURES } from "./Gallery";
+import Kinds from "./Kinds";
+import { kindsOf } from "./goods";
 import Pending from "./Pending";
 import { EARRINGS } from "./pictures";
 
 type Shop = Answer<"/site/shop">;
 type Section = Answer<"/site/home">["sections"][number];
-type Part = { s: Section; shop: Shop; first?: boolean };
+type Part = { s: Section; shop: Shop; first?: boolean; /** Also what is still empty. */ soon?: boolean };
 
 /** What a link of this website leads to, when that is a category or a collection with something in it. */
 const behind = (shop: Shop, link: string) => {
@@ -63,30 +65,14 @@ function Hero({ s, shop, first }: Part) {
     </section>
   );
 }
-function Kinds({ s, shop, first }: Part) {
-  // The sub-categories stand for their category, so each tile leads to one kind of goods.
-  const full = shop.categories.filter((c) => c.products > 0),
-    kinds = full
-      .filter((c) => !c.parent_id)
-      .flatMap((c) => {
-        const inside = full.filter((x) => x.parent_id === c.id);
-        return inside.length ? inside : [c];
-      });
+function Categories({ s, shop, first, soon = false }: Part) {
+  const kinds = kindsOf(shop, soon);
   if (!kinds.length) return null;
   return (
     <section className="s-in s-part s-center">
       <Heading s={s} first={first} />
       {s.text && <p className="s-muted">{s.text}</p>}
-      <ul className="s-kinds">
-        {kinds.map((c) => (
-          <li key={c.id}>
-            <Link href={`/shop/${c.slug}`}>
-              <span className="s-photo">{c.image ? <img src={c.image} alt="" loading="lazy" /> : <Pending />}</span>
-              <span className="s-kind">{c.name}</span>
-            </Link>
-          </li>
-        ))}
-      </ul>
+      <Kinds kinds={kinds} />
     </section>
   );
 }
@@ -162,7 +148,7 @@ const Loved = () => (
 );
 const PARTS = {
   banner: Hero,
-  categories: Kinds,
+  categories: Categories,
   text: Band,
   collection: Row,
   featured: Row,
@@ -175,7 +161,7 @@ const house = (shop: Shop, products: SiteCard[]): Section[] =>
     if (s.kind === "text" && !behind(shop, s.link)) return [];
     if (s.kind !== "banner") return [{ ...s, products: [] }];
     if (!products.length)
-      return [{ ...s, products, button: "", text: "Our first pieces are being added now. Please come back soon." }];
+      return [{ ...s, products, link: "/shop", text: `${s.text}\nOur first pieces are being added now.` }];
     return [{ ...s, products, link: behind(shop, s.link) ? s.link : "/shop" }];
   });
 /** The home page, from the sections in the Website Manager. */
@@ -196,7 +182,7 @@ export default function Home({
       {!opens && <h1 className="s-unseen">{shop.name}</h1>}
       {shown.map((s, i) => {
         const View = PARTS[s.kind];
-        return <View key={s.id} s={s} shop={shop} first={opens && !i} />;
+        return <View key={s.id} s={s} shop={shop} first={opens && !i} soon={!sections.length} />;
       })}
       {!sections.length && <Loved />}
     </>

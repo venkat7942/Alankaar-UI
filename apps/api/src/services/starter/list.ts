@@ -1,3 +1,5 @@
+import { HOUSE_CATEGORIES } from "@alankara/shared/utilities/house";
+
 /**
  * The owner's product list (Shopify-products.csv, 28 December 2026): 29 products in the categories and sub-categories of
  * the menu. The prices are examples and nothing here is in stock, so a shop with real records gets them as drafts. A
@@ -11,24 +13,25 @@ export type StarterCategory = {
   /** A usual weight, for practice only. */ grams: number;
 };
 /** Main categories come before the ones inside them. */
-export const CATEGORIES: StarterCategory[] = [
-  { name: "Temple Jewellery", slug: "temple-jewellery", prefix: "TJ", grams: 120 },
-  { name: "Traditional Wear", slug: "all-traditional-wear", prefix: "TW", grams: 0 },
-  { name: "Men", slug: "men", prefix: "MW", parent: "all-traditional-wear", grams: 600 },
-  { name: "Boys", slug: "boys", prefix: "BW", parent: "all-traditional-wear", grams: 350 },
-  { name: "Girls", slug: "girls", prefix: "GW", parent: "all-traditional-wear", grams: 400 },
-  { name: "Traditional Sarees", slug: "traditional-sarees", prefix: "TS", parent: "all-traditional-wear", grams: 800 },
-  { name: "Divine Essentials", slug: "divine-essentials", prefix: "DE", grams: 0 },
-  { name: "Lamps, Thalis & Bells", slug: "ritual-brassware", prefix: "RB", parent: "divine-essentials", grams: 500 },
-  { name: "Karungali Mala", slug: "karungali-mala", prefix: "KM", parent: "divine-essentials", grams: 60 },
-  { name: "Pooja Samagri", slug: "pooja-samagri", prefix: "PS", parent: "divine-essentials", grams: 300 },
-  { name: "Dhoop & Fragrance", slug: "dhoop-fragrance", prefix: "DF", parent: "divine-essentials", grams: 200 },
-  { name: "Camphor", slug: "camphor", prefix: "CM", parent: "divine-essentials", grams: 100 },
-  { name: "Kumkum & Turmeric", slug: "kumkum-turmeric", prefix: "KT", parent: "divine-essentials", grams: 100 },
-  { name: "Royal Watches", slug: "royal-watches", prefix: "RW", grams: 120 },
-  { name: "Bracelets & Bangles", slug: "bracelets-bangles", prefix: "BB", grams: 90 },
-  { name: "Festive Gifts", slug: "festive-gifts", prefix: "FG", grams: 900 },
-];
+const MORE: Record<string, Pick<StarterCategory, "prefix" | "grams">> = {
+  "temple-jewellery": { prefix: "TJ", grams: 120 },
+  "all-traditional-wear": { prefix: "TW", grams: 0 },
+  men: { prefix: "MW", grams: 600 },
+  boys: { prefix: "BW", grams: 350 },
+  girls: { prefix: "GW", grams: 400 },
+  "traditional-sarees": { prefix: "TS", grams: 800 },
+  "divine-essentials": { prefix: "DE", grams: 0 },
+  "ritual-brassware": { prefix: "RB", grams: 500 },
+  "karungali-mala": { prefix: "KM", grams: 60 },
+  "pooja-samagri": { prefix: "PS", grams: 300 },
+  "dhoop-fragrance": { prefix: "DF", grams: 200 },
+  camphor: { prefix: "CM", grams: 100 },
+  "kumkum-turmeric": { prefix: "KT", grams: 100 },
+  "royal-watches": { prefix: "RW", grams: 120 },
+  "bracelets-bangles": { prefix: "BB", grams: 90 },
+  "festive-gifts": { prefix: "FG", grams: 900 },
+};
+export const CATEGORIES: StarterCategory[] = HOUSE_CATEGORIES.map((c) => ({ ...c, ...MORE[c.slug]! }));
 /** Prices in whole dollars. `was`: the regular price of a product in the clearance. */
 export type StarterProduct = {
   number: number;

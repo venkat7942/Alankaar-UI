@@ -198,7 +198,13 @@ export async function makeProduct(c: Crew, p: SampleProduct, seed: number, o: Pr
       const swatch = colors.find((x) => x.value === color)?.swatch ?? "",
         label = colors.find((x) => x.value === color)?.label ?? color;
       images.push({
-        document_id: await addPhoto(c, id, await draw(p.shape, swatch, seed + i), `${p.code} ${label}.jpg`),
+        document_id: await addPhoto(
+          c.owner,
+          "product",
+          id,
+          await draw(p.shape, swatch, seed + i),
+          `${p.code} ${label}.jpg`,
+        ),
         alt: `Drawing of ${p.name}, ${label.toLowerCase()}`,
         variant_id: ordered.find((v) => (v.attributes as { color?: string }).color === color)!.id,
       });
@@ -220,20 +226,26 @@ export async function makeProduct(c: Crew, p: SampleProduct, seed: number, o: Pr
   };
 }
 const sorted = (o: object) => Object.entries(o).sort(([a], [b]) => a.localeCompare(b));
-export async function addPhoto(c: Crew, productId: string, body: Buffer, filename: string) {
+export async function addPhoto(
+  actor: Actor,
+  owner_type: "product" | "site",
+  owner_id: string,
+  body: Buffer,
+  filename: string,
+) {
   const path = `internal/${crypto.randomUUID()}.jpg`;
   await putFile(path, body, "image/jpeg");
-  const d = await write(c.owner, (tx) =>
+  const d = await write(actor, (tx) =>
     base.insert(tx, "documents", {
-      owner_type: "product",
-      owner_id: productId,
+      owner_type,
+      owner_id,
       kind: "photo",
       filename,
       mime: "image/jpeg",
       size_bytes: body.length,
       path,
       uploaded: true,
-      uploaded_by: c.owner.userId,
+      uploaded_by: actor.userId,
     }),
   );
   return d.id;

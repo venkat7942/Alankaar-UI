@@ -18,6 +18,10 @@ export async function filters(p: Page, app: string, check: Check) {
     promised = async (label: ReturnType<typeof group>) =>
       Number(await label.locator("label").first().locator(".num").innerText());
   await g.goto(`${app}/shop`);
+  // The panel is closed until it is asked for, and a filter that is on opens it.
+  const show = () => g.getByRole("button", { name: /^Filter/ }).click();
+  check("the filters wait behind their button", !(await side.isVisible()));
+  await show();
   const all = await total(),
     color = group("Color"),
     colors = await color.locator("label").count(),
@@ -91,6 +95,7 @@ export async function filters(p: Page, app: string, check: Check) {
   await g.keyboard.press("Enter");
   await asked((q) => q.get("q") === "SaReE");
   const found = await total();
+  await show();
   await group("Color").getByRole("checkbox").first().check();
   await asked((q) => q.get("q") === "SaReE" && !!q.get("f.color"));
   await settled();
@@ -114,10 +119,11 @@ export async function filters(p: Page, app: string, check: Check) {
 
   await g.setViewportSize({ width: 390, height: 844 });
   await g.goto(`${app}/shop`);
-  await g.getByRole("button", { name: "Filter", exact: true }).click();
-  const drawer = g.getByRole("dialog", { name: "Filters" });
-  await group("Color", drawer).getByRole("checkbox").first().check();
-  await drawer.getByRole("button", { name: `Show ${first}` }).click();
-  check("a phone filters in a panel over the page", !(await drawer.isVisible()) && (await total()) === first);
+  await show();
+  await color.getByRole("checkbox").first().check();
+  await asked((q) => !!q.get("f.color"));
+  await settled();
+  await show();
+  check("a phone filters in the same panel and closes it", !(await side.isVisible()) && (await total()) === first);
   await guest.close();
 }

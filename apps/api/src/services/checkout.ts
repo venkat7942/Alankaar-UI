@@ -107,7 +107,7 @@ export async function start(input: CheckoutInput, visitor: Visitor) {
     now = priced(c, input.lines);
   if (!now.checkout) throw new AppError(409, "no_checkout", "This shop cannot take payments yet.");
   const wrong = [
-    ...(now.gone.length ? ["Something in your cart is no longer on the website. It was taken out."] : []),
+    ...(now.gone.length ? ["Something in your bag is no longer on the website. It was taken out."] : []),
     ...now.lines.map((l) => problem(l, input.lines.find((x) => x.variant_id === l.variant_id)!.price_minor)),
   ].filter(Boolean);
   if (wrong.length) throw changed(wrong);
@@ -206,9 +206,9 @@ export async function practicePay(id: string, input: PracticePayment, visitor: V
     const row = await base.lock(tx, "checkouts", id, "Checkout");
     if (row.provider !== "practice") throw notFound("That checkout");
     if (row.status === "paid") return { status: "paid" as const, message: "" };
-    if (!alive(row)) throw conflict("This checkout has closed. Go back to your cart and start again.");
+    if (!alive(row)) throw conflict("This checkout has closed. Go back to your bag and start again.");
     if (input.result === "declined") {
-      const error = "The practice card was declined. No money was taken. Your cart is still here.";
+      const error = "The practice card was declined. No money was taken. Your bag is still here.";
       await base.update(tx, "checkouts", id, { status: "failed", error });
       return { status: "failed" as const, message: error };
     }
@@ -219,7 +219,7 @@ export async function practicePay(id: string, input: PracticePayment, visitor: V
       await stock.lockStock(tx, l.variant_id, warehouse.id);
     const now = priced(await load(tx), kept),
       wrong = [
-        ...(now.gone.length ? ["Something in your cart is no longer on the website."] : []),
+        ...(now.gone.length ? ["Something in your bag is no longer on the website."] : []),
         ...now.lines.map((l) => problem(l, kept.find((k) => k.variant_id === l.variant_id)!.unit_price_minor)),
       ].filter(Boolean);
     if (wrong.length) throw changed([...wrong, "Nothing was charged."]);

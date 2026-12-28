@@ -19,12 +19,19 @@ export async function buying(p: Page, app: string, check: Check, tag = String(Da
   // A guest on a phone: no account, no sign-in.
   await g.goto(`${app}/products/${slug}`);
   await g.getByLabel("Quantity").selectOption("2");
-  await g.getByRole("button", { name: "Add to cart" }).click();
-  await g.getByText("In your cart: 2.").waitFor();
-  await g.getByRole("link", { name: "Cart (2)" }).click();
+  await g.getByRole("button", { name: "Add to shopping bag" }).click();
+  await g.getByText("In your bag: 2.").waitFor();
+  await g.getByRole("link", { name: "Bag (2)" }).click();
   await g.waitForURL(/\/cart$/);
   await g.reload();
-  check("the cart survives a reload", await g.getByLabel(/^Quantity/).inputValue(), "2");
+  check(
+    "the bag survives a reload",
+    await g
+      .getByRole("group", { name: /^Quantity/ })
+      .locator(".num")
+      .innerText(),
+    "2",
+  );
   await g.getByRole("button", { name: "Go to checkout" }).click();
   await g.waitForURL(/checkout\/practice\//);
   const steps = g.getByRole("navigation", { name: "Checkout steps" }),
@@ -65,7 +72,7 @@ export async function buying(p: Page, app: string, check: Check, tag = String(Da
   const number = await g.locator(".s-lead b").innerText();
   check("a guest pays and gets an order number", /^SO-\d+/.test(number), number);
   check("two fewer are for sale", (await left()) === before - 2, [before, await left()]);
-  check("the cart is empty after the order", await g.getByRole("link", { name: "Cart", exact: true }).isVisible());
+  check("the bag is empty after the order", await g.getByRole("link", { name: "Bag (0)", exact: true }).isVisible());
   await g.getByRole("button", { name: "Track your order" }).click();
   await g.waitForURL(/\/track\/.+/);
   await g.getByRole("heading", { name: "We have your order" }).waitFor();

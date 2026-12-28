@@ -4,9 +4,9 @@ import Listing from "@/components/shop/Listing";
 import type { Search } from "@/components/ui";
 type Props = { searchParams: Promise<Search> };
 export async function generateMetadata({ searchParams }: Props): Promise<Metadata> {
-  return listMeta("/shop", queryOf(await searchParams), "Everything", "");
+  return listMeta("/shop", queryOf(await searchParams), "Shop All Treasures", "");
 }
 export default async function AllProducts({ searchParams }: Props) {
   const query = queryOf(await searchParams);
-  return <Listing path="/shop" query={query} data={await list(query)} title="Everything" />;
+  return <Listing path="/shop" query={query} data={await list(query)} title="Shop All Treasures" />;
 }

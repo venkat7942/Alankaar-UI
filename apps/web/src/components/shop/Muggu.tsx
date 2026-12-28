@@ -15,7 +15,6 @@ export const diamond = (half: number): Dot[] => {
   for (let y = -half; y <= half; y++) for (let x = -half + Math.abs(y); x <= half - Math.abs(y); x++) dots.push([x, y]);
   return dots;
 };
-export const strip = (length: number): Dot[] => Array.from({ length }, (_, x) => [x, 0]);
 export function threads(dots: Dot[]) {
   const has = new Set(dots.map(([x, y]) => `${x},${y}`)),
     done = new Set<string>(),

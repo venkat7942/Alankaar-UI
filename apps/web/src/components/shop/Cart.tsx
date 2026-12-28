@@ -6,6 +6,7 @@ import type { Answer } from "@alankara/shared/dto/answers";
 import type { CartAnswer, SiteLine } from "@alankara/shared/dto/site";
 import { send } from "@/client/send";
 import { STATES, usd } from "./Card";
+import Pending from "./Pending";
 import { setCart, setOpened, useSaved, type Line } from "./saved";
 
 /** Asks the server what the cart costs now. The browser knows only what and how many. */
@@ -25,7 +26,7 @@ export default function Cart() {
       if (!on) return;
       setAnswer({ asked, cart: r.ok ? r.data : null, error: r.message });
       if (r.ok && r.data.gone.length) {
-        setNotes(["Something in your cart is no longer on the website. It was taken out."]);
+        setNotes(["Something in your bag is no longer on the website. It was taken out."]);
         setCart(lines.filter((l) => !r.data.gone.includes(l.variant_id)));
       }
     });
@@ -47,11 +48,11 @@ export default function Cart() {
         {notes.map((n) => (
           <p key={n}>{n}</p>
         ))}
-        <p>Your cart is empty.</p>
+        <p>Your bag is empty.</p>
         <Link href="/shop">See everything we have</Link>
       </div>
     );
-  if (!answer) return <p role="status">Loading your cart</p>;
+  if (!answer) return <p role="status">Loading your bag</p>;
   if (!answer.cart)
     return (
       <div className="s-none">
@@ -136,7 +137,7 @@ function Row({ l, change }: { l: SiteLine; change: (quantity: number) => void })
   return (
     <li>
       <Link href={`/products/${l.slug}`} className="s-photo" tabIndex={-1} aria-hidden>
-        {l.image && <img src={l.image.small} alt="" width={l.image.width} height={l.image.height} />}
+        {l.image ? <img src={l.image.small} alt="" width={l.image.width} height={l.image.height} /> : <Pending />}
       </Link>
       <div>
         <Link href={`/products/${l.slug}`} className="strong">
@@ -154,20 +155,20 @@ function Row({ l, change }: { l: SiteLine; change: (quantity: number) => void })
         </p>
         {wrong && <p className="error">{wrong}</p>}
         <div className="row">
-          {l.most > 0 && (
-            <label className="s-qty">
-              <span>
-                Quantity<span className="s-unseen"> of {l.name}</span>
-              </span>
-              <select value={l.quantity} onChange={(e) => change(Number(e.target.value))}>
-                {Array.from({ length: Math.max(l.most, l.quantity) }, (_, i) => (
-                  <option key={i} disabled={i + 1 > l.most}>
-                    {i + 1}
-                  </option>
-                ))}
-              </select>
-            </label>
-          )}
+          <div className="s-count" role="group" aria-label={`Quantity of ${l.name}`}>
+            <button type="button" aria-label={`One less ${l.name}`} onClick={() => change(l.quantity - 1)}>
+              −
+            </button>
+            <span className="num">{l.quantity}</span>
+            <button
+              type="button"
+              aria-label={`One more ${l.name}`}
+              disabled={l.quantity >= l.most}
+              onClick={() => change(l.quantity + 1)}
+            >
+              +
+            </button>
+          </div>
           <button type="button" className="link" onClick={() => change(0)}>
             Remove<span className="s-unseen"> {l.name}</span>
           </button>

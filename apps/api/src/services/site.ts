@@ -103,6 +103,7 @@ export const optionText = (c: Pick<Catalog, "fields">, options: Record<string, s
 /** "Only n left" at the limit from Settings, or always when the owner shows exact numbers. */
 const leftOf = (shop: Shop, free: number) =>
   free > 0 && (shop.exact_stock || free <= (shop.low_stock_at ?? 3)) ? free : null;
+const mostOf = (free: number) => Math.min(free, 20);
 const best = (i: Item) =>
   i.variants.find((v) => v.buy === "ok")?.buy ??
   i.variants[0]?.buy ??
@@ -132,6 +133,7 @@ function cardOf(c: Pick<Catalog, "shop" | "fields">, i: Item): SiteCard {
       swatch: color?.choices.find((x) => x.value === v)?.swatch ?? "",
     })),
     variant_id: i.variants.length === 1 ? i.variants[0]!.id : null,
+    most: i.variants.length === 1 ? mostOf(i.variants[0]!.free) : 0,
   };
 }
 type Content = Map<string, { key: string; data: Record<string, never>; published_at: Date }>;
@@ -152,7 +154,17 @@ export function shopOf(c: Catalog, content: Content, assistant: boolean) {
   const pages = [...content.keys()].filter((k) => "body" in content.get(k)!.data && content.get(k)!.data["body"]);
   // A link to a page that is not published would lead nowhere, so it is left out.
   const works = (l: { link: string }) => !l.link.startsWith("/pages/") || pages.includes(l.link.slice(7));
-  const counts = (slug: string) => c.items.filter((i) => i.categories.includes(slug)).length;
+  /** Its own picture, or else the photo of the first product in it that has one. */
+  const cover = (path: string, inside: Item[]) => {
+    const photo = inside.find((i) => i.data.images.length)?.data.images[0];
+    return wide(path) || (photo ? picture(photo).medium : "");
+  };
+  const ordered = arrange(c.items),
+    group = <T extends { image_path: string }>(x: T, inside: Item[]) => ({
+      ...x,
+      image: cover(x.image_path, inside),
+      products: inside.length,
+    });
   return {
     name: c.shop.name,
     email: c.shop.email,
@@ -168,12 +180,13 @@ export function shopOf(c: Catalog, content: Content, assistant: boolean) {
       social: part<{ social: { label: string; link: string }[] }>(content, "footer").social ?? [],
     },
     pages,
-    categories: c.categories.map((x) => ({ ...x, image: wide(x.image_path), products: counts(x.slug) })),
-    collections: c.collections.map((x) => ({
-      ...x,
-      image: wide(x.image_path),
-      products: c.items.filter((i) => i.collections.includes(x.slug)).length,
-    })),
+    categories: c.categories.map((x) =>
+      group(
+        x,
+        ordered.filter((i) => i.categories.includes(x.slug)),
+      ),
+    ),
+    collections: c.collections.map((x) => group(x, inCollection(c, x.slug))),
   };
 }
 export function sectionsOf(c: Catalog, raw: unknown[], pic = wide) {
@@ -309,7 +322,7 @@ function pageOf(c: Catalog, i: Item, url?: (path: string) => string): SiteProduc
       was_minor: v.was,
       buy: v.buy,
       left: d.mode === "sell" ? leftOf(c.shop, v.free) : null,
-      most: Math.min(v.free, 20),
+      most: mostOf(v.free),
     })),
     collections: c.collections.filter((x) => i.collections.includes(x.slug)),
     related: [...others, ...near].slice(0, 4).map((x) => cardOf(c, x)),

@@ -77,10 +77,11 @@ export default function Listing({
           </Link>
         ))}
       </nav>
-      <h1>
-        {title} {d.title_local && <span lang="te">{d.title_local}</span>}
-      </h1>
-      {d.description && <p className="s-lead pre">{d.description}</p>}
+      <div className="s-center">
+        <p className="s-eyebrow">The Alankara Collection</p>
+        <h1>{title}</h1>
+        {d.description && <p className="s-muted pre">{d.description}</p>}
+      </div>
       {d.subcategories.length > 0 && (
         <nav aria-label="Categories" className="s-subs">
           {d.subcategories.map((c) => (

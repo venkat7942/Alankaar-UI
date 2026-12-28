@@ -32,7 +32,7 @@ export default function Kept({
   if (what === "seen")
     return cards.length ? (
       <section className="s-in s-part">
-        <h2>{title}</h2>
+        <h2 className="s-center">{title}</h2>
         <Cards products={cards} />
       </section>
     ) : null;

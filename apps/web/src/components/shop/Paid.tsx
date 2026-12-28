@@ -85,7 +85,7 @@ export default function Paid({ first, email }: { first: Checkout; email: string 
             : "This page changes by itself as soon as the payment company tells us. It usually takes a few seconds."}
         </p>
         <p>
-          Did you not pay? <Link href="/cart">Your cart is still here.</Link>
+          Did you not pay? <Link href="/cart">Your bag is still here.</Link>
         </p>
         {email && (
           <p>
@@ -97,9 +97,9 @@ export default function Paid({ first, email }: { first: Checkout; email: string 
   return (
     <div className="s-none">
       <h1>{c.status === "failed" ? "The payment did not go through" : "This checkout has closed"}</h1>
-      <p>{c.error || "No money was taken. Your cart is still here."}</p>
+      <p>{c.error || "No money was taken. Your bag is still here."}</p>
       <Link href="/cart" className="btn">
-        Go back to your cart
+        Go back to your bag
       </Link>
     </div>
   );

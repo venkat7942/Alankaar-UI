@@ -288,7 +288,7 @@ export default function PracticeForm({ c }: { c: Answer<"/site/checkouts/:id"> }
           ))}
         </ul>
         <Sums subtotal={c.subtotal_minor} shipping={c.shipping} />
-        <Link href="/cart">Change your cart</Link>
+        <Link href="/cart">Change your bag</Link>
       </section>
     </div>
   );

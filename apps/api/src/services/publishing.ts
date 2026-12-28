@@ -40,7 +40,13 @@ async function toShopify(tx: Tx, productId: string) {
  * Approves the draft and makes it what customers see. The history keeps both events. Without `mode` it publishes the
  * changes of a product that is already on the website.
  */
-export async function publish(actor: Actor, id: string, input: { mode?: "sell" | "coming_soon"; note: string }) {
+export async function publish(
+  actor: Actor,
+  id: string,
+  input: { mode?: "sell" | "coming_soon"; note: string },
+  /** Only for samples of a practice shop. The website then says that the photo is still to come. */
+  { withoutPhoto = false } = {},
+) {
   requireRole(actor, "sales");
   const photos = await read(actor, async (tx) => {
     const p = await base.find(tx, "products", { id });
@@ -54,7 +60,9 @@ export async function publish(actor: Actor, id: string, input: { mode?: "sell" |
     if (input.mode && input.mode !== p.site_mode) p = await base.update(tx, "products", id, { site_mode: input.mode });
     for (const m of made) await catalog.savePublicCopy(tx, id, m);
     const f = await facts(tx, id);
-    const open = f.review.checks.filter((c) => c.severity === "blocker" && !c.ok);
+    const open = f.review.checks.filter(
+      (c) => c.severity === "blocker" && !c.ok && !(withoutPhoto && c.key === "photos"),
+    );
     if (open.length)
       throw new AppError(
         422,

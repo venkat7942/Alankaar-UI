@@ -81,6 +81,15 @@ export const editorShape = z.object({
   changes: many(z.object({ label: s, before: s, after: s })),
 });
 export const catalogAnswers = {
+  /** The owner's first product list: how much of it is here. `publishes`: a practice shop shows it to customers. */
+  "/catalog/starter": z.object({
+    status: z.enum(["running", "ready"]),
+    done: z.number(),
+    total: z.number(),
+    doing: z.string(),
+    error: z.string(),
+    publishes: z.boolean(),
+  }),
   "/config/:entity": z.object({
     fields: many(fieldShape),
     layouts: many(z.object({ entity: s, kind: s, config: z.object({ items: many(layoutItem).default([]) }) })),

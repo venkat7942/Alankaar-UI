@@ -29,6 +29,7 @@ const KINDS: Record<HomeSection["kind"], string> = {
   banner: "Banner",
   categories: "Main categories",
   collection: "A collection",
+  collections: "Featured collections",
   featured: "Featured products",
   text: "Text",
 };
@@ -370,6 +371,23 @@ export default function Editor({
                         max={120}
                         required
                       />
+                      <Text
+                        label="Small line above"
+                        name={`sections.${i}.eyebrow`}
+                        value={s.eyebrow ?? ""}
+                        change={(v) => section(i, { eyebrow: v })}
+                        max={80}
+                      />
+                      {s.kind === "categories" && (
+                        <Text
+                          label="Text"
+                          name={`sections.${i}.text`}
+                          long
+                          value={s.text ?? ""}
+                          change={(v) => section(i, { text: v })}
+                          max={600}
+                        />
+                      )}
                       {s.kind === "collection" && (
                         <Pick
                           label="Collection"
@@ -426,6 +444,12 @@ export default function Editor({
                         <Link href="/admin/products?website=published">Open products</Link>
                       </p>
                     )}
+                    {s.kind === "collections" && (
+                      <p className="soft">
+                        Shows the first three collections that are marked as featured and have products.{" "}
+                        <Link href="/admin/collections">Open collections</Link>
+                      </p>
+                    )}
                     {s.kind === "categories" && (
                       <p className="soft">
                         Shows main categories that have products, in the order of{" "}
@@ -454,6 +478,7 @@ export default function Editor({
                       id,
                       kind: v as HomeSection["kind"],
                       title: "",
+                      eyebrow: "",
                       text: "",
                       button: "",
                       link: "",

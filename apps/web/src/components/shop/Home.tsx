@@ -1,104 +1,80 @@
 import Link from "next/link";
 import type { Answer } from "@alankara/shared/dto/answers";
 import type { SiteCard } from "@alankara/shared/dto/site";
+import { HOUSE_HOME } from "@alankara/shared/utilities/house";
 import { Cards } from "./Card";
-import Drawing from "./Drawing";
-import Muggu, { diamond } from "./Muggu";
-import { EARRINGS, NECKLACE, type HousePicture } from "./pictures";
+import Pending from "./Pending";
+import { EARRINGS } from "./pictures";
 
 type Shop = Answer<"/site/shop">;
 type Section = Answer<"/site/home">["sections"][number];
-type Go = { label: string; link: string };
-/** A photo in an arch, like a lamp niche beside a door. */
-function Arch({ image, house, first }: { image?: string; house: HousePicture; first?: boolean }) {
+type Part = { s: Section; shop: Shop; first?: boolean };
+
+/** What a link of this website leads to, when that is a category or a collection with something in it. */
+const behind = (shop: Shop, link: string) => {
+  const [, kind, slug] = link.split("/");
+  return (kind === "shop" ? shop.categories : kind === "collections" ? shop.collections : []).find(
+    (x) => x.slug === slug && x.products > 0,
+  );
+};
+function Heading({ s, first }: { s: Section; first?: boolean }) {
+  const Title = first ? "h1" : "h2";
   return (
-    <figure className="s-arch">
-      <span>
+    <>
+      {s.eyebrow && <p className="s-eyebrow">{s.eyebrow}</p>}
+      <Title>{s.title}</Title>
+    </>
+  );
+}
+const Go = ({ s }: { s: Section }) =>
+  s.button && s.link ? (
+    <Link className="btn s-gold" href={s.link}>
+      {s.button}
+    </Link>
+  ) : null;
+function Hero({ s, shop, first }: Part) {
+  const image = s.image || behind(shop, s.link)?.image;
+  return (
+    <section className="s-hero">
+      <div className="s-words">
+        <Heading s={s} first={first} />
+        {s.text && <p className="pre">{s.text}</p>}
+        <Go s={s} />
+      </div>
+      <figure>
         {image ? (
           <img src={image} alt="" fetchPriority={first ? "high" : undefined} />
         ) : (
-          <img
-            src={`/shop/${house.name}-960.webp`}
-            srcSet={`/shop/${house.name}-560.webp 560w, /shop/${house.name}-960.webp 960w`}
-            sizes="(min-width: 760px) 26rem, 80vw"
-            alt={house.alt}
-            width={house.width}
-            height={house.height}
-            loading={first ? "eager" : "lazy"}
-            fetchPriority={first ? "high" : undefined}
-          />
+          <>
+            <img
+              src={`/shop/${EARRINGS.name}-960.webp`}
+              srcSet={`/shop/${EARRINGS.name}-560.webp 560w, /shop/${EARRINGS.name}-960.webp 960w`}
+              sizes="(min-width: 700px) 54vw, 100vw"
+              alt={EARRINGS.alt}
+              width={EARRINGS.width}
+              height={EARRINGS.height}
+              fetchPriority={first ? "high" : undefined}
+            />
+            <figcaption>{EARRINGS.caption}</figcaption>
+          </>
         )}
-      </span>
-      {!image && <figcaption>{house.caption}</figcaption>}
-    </figure>
-  );
-}
-function Hero({
-  title,
-  text,
-  image,
-  links,
-  first,
-}: {
-  title: string;
-  text: string;
-  image: string;
-  links: Go[];
-  first: boolean;
-}) {
-  const Title = first ? "h1" : "h2";
-  return (
-    <section className="s-hero">
-      <div className="s-in">
-        <div className="s-words">
-          <Title>{title}</Title>
-          {text && <p>{text}</p>}
-          <div className="row">
-            {links.map((l, i) => (
-              <Link key={l.link + l.label} className={`btn ${i ? "s-line" : "s-light"}`} href={l.link}>
-                {l.label}
-              </Link>
-            ))}
-          </div>
-        </div>
-        <div className="s-art">
-          {image || first ? <Arch image={image} house={EARRINGS} first={first} /> : <Muggu dots={diamond(3)} />}
-        </div>
-      </div>
+      </figure>
     </section>
   );
 }
-/** Only what is true of every order. Nothing here is a promise about delivery days, returns or price. */
-const Facts = () => (
-  <section className="s-facts-band" aria-label="How we work">
-    <ul className="s-in">
-      <li>
-        <b>From workshops in India</b> bought there by us
-      </li>
-      <li>
-        <b>Sent from the United States</b> out of our own stock
-      </li>
-      <li>
-        <b>No account needed</b> to order or to <Link href="/track">track an order</Link>
-      </li>
-    </ul>
-  </section>
-);
-function Kinds({ shop, title }: { shop: Shop; title: string }) {
+function Kinds({ s, shop, first }: Part) {
   const mains = shop.categories.filter((c) => !c.parent_id && c.products > 0);
   if (!mains.length) return null;
   return (
-    <section className="s-in s-part">
-      <h2>{title}</h2>
+    <section className="s-in s-part s-center">
+      <Heading s={s} first={first} />
+      {s.text && <p className="s-muted">{s.text}</p>}
       <ul className="s-kinds">
         {mains.map((c) => (
           <li key={c.id}>
             <Link href={`/shop/${c.slug}`}>
-              <span className="s-draw">
-                {c.image ? <img src={c.image} alt="" loading="lazy" /> : <Drawing slug={c.slug} />}
-              </span>
+              <span className="s-photo">{c.image ? <img src={c.image} alt="" loading="lazy" /> : <Pending />}</span>
               <span className="s-kind">{c.name}</span>
-              <span lang="te">{c.name_local}</span>
             </Link>
           </li>
         ))}
@@ -106,123 +82,100 @@ function Kinds({ shop, title }: { shop: Shop; title: string }) {
     </section>
   );
 }
-const Row = ({ title, href, products }: { title: string; href: string; products: SiteCard[] }) => (
+function Band({ s, shop, first }: Part) {
+  const image = s.image || behind(shop, s.link)?.image;
+  if (!image)
+    return (
+      <section className="s-in s-part s-center">
+        <Heading s={s} first={first} />
+        {s.text && <p className="pre s-say">{s.text}</p>}
+        <Go s={s} />
+      </section>
+    );
+  return (
+    <section className="s-dark">
+      <div>
+        <Heading s={s} first={first} />
+        {s.text && <p className="pre">{s.text}</p>}
+        <Go s={s} />
+      </div>
+      <img src={image} alt="" loading={first ? undefined : "lazy"} />
+    </section>
+  );
+}
+const Row = ({ s, first }: Part) => (
   <section className="s-in s-part">
-    <div className="row between">
-      <h2>{title}</h2>
-      <Link href={href}>
-        See all<span className="s-unseen"> of {title}</span>
-      </Link>
+    <div className="s-center">
+      <Heading s={s} first={first} />
     </div>
-    <Cards products={products.slice(0, 4)} />
+    <Cards products={s.products.slice(0, 4)} />
+    {s.kind === "collection" && (
+      <p className="s-center">
+        <Link href={`/collections/${s.collection}`}>
+          See all<span className="s-unseen"> of {s.title}</span>
+        </Link>
+      </p>
+    )}
   </section>
 );
-/** The home page, from the sections in the Website Manager. Until some are published, the newest goods fill it. */
+function Occasions({ s, shop, first }: Part) {
+  const rows = shop.collections.filter((c) => c.featured && c.products > 0).slice(0, 3);
+  if (!rows.length) return null;
+  return (
+    <section className="s-in s-part s-center">
+      <Heading s={s} first={first} />
+      <ul className="s-edits">
+        {rows.map((c) => (
+          <li key={c.id}>
+            <Link href={`/collections/${c.slug}`}>
+              {c.image ? <img src={c.image} alt="" loading="lazy" /> : <Pending />}
+              <span className="s-kind">{c.name}</span>
+              Explore collection →
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+const PARTS = {
+  banner: Hero,
+  categories: Kinds,
+  text: Band,
+  collection: Row,
+  featured: Row,
+  collections: Occasions,
+};
+/** The home page of the house, for a shop that has published none: only what leads somewhere, with real products. */
+const house = (shop: Shop, products: SiteCard[]): Section[] =>
+  HOUSE_HOME.flatMap((s): Section[] => {
+    if (s.kind === "featured") return products.length ? [{ ...s, products }] : [];
+    if (s.kind === "text" && !behind(shop, s.link)) return [];
+    if (s.kind !== "banner") return [{ ...s, products: [] }];
+    if (!products.length)
+      return [{ ...s, products, button: "", text: "Our first pieces are being added now. Please come back soon." }];
+    return [{ ...s, products, link: behind(shop, s.link) ? s.link : "/shop" }];
+  });
+/** The home page, from the sections in the Website Manager. */
 export default function Home({
   shop,
   sections,
-  newest = [],
+  products = [],
 }: {
   shop: Shop;
   sections: Section[];
-  newest?: SiteCard[];
+  products?: SiteCard[];
 }) {
-  if (!sections.length)
-    return (
-      <>
-        <Hero
-          first
-          title="Drawn by hand, worn for years"
-          text={
-            newest.length
-              ? "Sarees, jewellery, home and pooja pieces from the workshops of India."
-              : "Sarees, jewellery, home and pooja pieces from the workshops of India. Our first pieces are being added now. Please come back soon."
-          }
-          image=""
-          links={
-            newest.length
-              ? [
-                  { label: "See everything", link: "/shop" },
-                  { label: "See what is new", link: "/shop?sort=newest" },
-                ]
-              : []
-          }
-        />
-        <Facts />
-        {shop.categories.filter((c) => !c.parent_id && c.products > 0).length > 1 && (
-          <Kinds shop={shop} title="Shop by category" />
-        )}
-        {newest.length > 0 && <Row title="New in the shop" href="/shop?sort=newest" products={newest} />}
-        <section className="s-story">
-          <div className="s-in">
-            <Arch house={NECKLACE} />
-            <div>
-              <h2>Rubies, pearls and gold from Thanjavur</h2>
-              <p>
-                This necklace was made in Tamil Nadu in the 1800s, and jewellers there still work in the same forms. It
-                belongs to a museum. The pieces we sell come from workshops of today.
-              </p>
-            </div>
-          </div>
-        </section>
-      </>
-    );
-  return sections.flatMap((s, i) => {
-    if (s.kind === "banner")
-      return [
-        <Hero
-          key={s.id}
-          first={!i}
-          title={s.title}
-          text={s.text}
-          image={s.image}
-          links={s.button && s.link ? [{ label: s.button, link: s.link }] : []}
-        />,
-        ...(i ? [] : [<Facts key="facts" />]),
-      ];
-    // A page has one main heading. When no banner opens it, the name of the shop is that heading.
-    const name = i
-      ? []
-      : [
-          <h1 key="name" className="s-unseen">
-            {shop.name}
-          </h1>,
-        ];
-    if (s.kind === "categories") return [...name, <Kinds key={s.id} shop={shop} title={s.title} />];
-    if (s.kind === "text")
-      return [
-        ...name,
-        s.image ? (
-          <section key={s.id} className="s-story">
-            <div className="s-in">
-              <Arch image={s.image} house={NECKLACE} />
-              <div>
-                <h2>{s.title}</h2>
-                {s.text && <p className="pre">{s.text}</p>}
-                {s.button && s.link && (
-                  <Link className="btn s-light" href={s.link}>
-                    {s.button}
-                  </Link>
-                )}
-              </div>
-            </div>
-          </section>
-        ) : (
-          <section key={s.id} className="s-in s-part s-say">
-            <h2>{s.title}</h2>
-            {s.text && <p className="pre">{s.text}</p>}
-            {s.button && s.link && <Link href={s.link}>{s.button}</Link>}
-          </section>
-        ),
-      ];
-    return [
-      ...name,
-      <Row
-        key={s.id}
-        title={s.title}
-        href={s.kind === "collection" ? `/collections/${s.collection}` : "/shop"}
-        products={s.products}
-      />,
-    ];
-  });
+  const shown = sections.length ? sections : house(shop, products),
+    // A page has one main heading. When a section without words opens it, the name of the shop is that heading.
+    opens = shown[0]?.kind === "banner" || shown[0]?.kind === "text";
+  return (
+    <>
+      {!opens && <h1 className="s-unseen">{shop.name}</h1>}
+      {shown.map((s, i) => {
+        const View = PARTS[s.kind];
+        return <View key={s.id} s={s} shop={shop} first={opens && !i} />;
+      })}
+    </>
+  );
 }

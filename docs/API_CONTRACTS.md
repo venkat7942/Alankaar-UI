@@ -1232,6 +1232,18 @@ This description, as an OpenAPI file.
 
 Access: Any staff. Key: any valid key.
 
+## GET /catalog/starter
+
+How much of the starter list is here.
+
+Access: admin. Key: scope `catalog:read`.
+
+## POST /catalog/starter
+
+Add the next products of the starter list: samples in a practice shop, drafts in a real one.
+
+Access: admin. Key: scope `catalog:write`.
+
 ## GET /config/statuses
 
 Status words and colors, with every status that exists.

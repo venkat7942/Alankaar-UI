@@ -299,7 +299,11 @@ Three kinds of choice look different on purpose: **tabs** are underlined and cha
 The website follows the owner's own design page (28 December 2026). It has its own colors and type, set under `.shop` in `components/shop/shop.css`. The admin and the supplier portal keep theirs. It is in English only.
 
 - **Colors:** ground `#28143e` with a violet glow from the top and a fine gold line pattern, header `#321847`, sections a clear purple over the pattern, text `#f7e8d2`, quiet text `#e2c698`, gold `#cba66c` for the one main button of a section, `#5b3470` with a gold edge for every other button. Fields are ivory with dark text.
-- **Type:** Georgia for headings, names and text. Small lines, prices and buttons are Arial, and buttons and the lines above headings are spaced capitals.
+- **Type:** four free fonts, the same files on the website and in the Shopify theme (branch `shopify-theme`). All are under the SIL Open Font License, so a shop may use them.
+  - **Amita**, letters in the Devanagari style: the name and the headings, never below 1.3rem.
+  - **Great Vibes**, a flowing script: only the line above a heading, never below 1.7rem and never in capitals.
+  - **Tiro Telugu**: text, names of goods and the large price. Easy to read.
+  - **Anek Telugu**: small lines, prices on cards and buttons. Buttons are spaced capitals.
 - **Header:** the lotus, the name and “India's Timeless Elegance” left; Search, Wishlist and Bag with their numbers right; the menu between two gold lines below. A category in the menu that has sub-categories opens them below itself, “All …” first. On a phone the name is centered and the menu opens from the side.
 - **Moving line:** the promise of the house runs above the header, with a button that stops it. It stands still for people who asked their device for less movement. An announcement, when there is one, replaces it and never moves.
 - **Home:** hero, collections in arches, a dark band with a photo, favourites, occasions. `packages/shared/src/utilities/house.ts` holds these texts. The website shows them until a home page is published, and leaves out every part that would lead to nothing. With no products it says that they are being added.

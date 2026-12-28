@@ -1,6 +1,8 @@
 import type { Metadata, Viewport } from "next";
 import "@fontsource/tiro-telugu/400.css";
 import "@fontsource-variable/anek-telugu";
+import "@fontsource/amita/400.css";
+import "@fontsource/great-vibes/400.css";
 import "./globals.css";
 export const metadata: Metadata = {
   title: { default: "Alankara", template: "%s | Alankara" },

@@ -1,0 +1,172 @@
+{
+  "sections": {
+    "hero": {
+      "type": "royal-hero",
+      "settings": {
+        "eyebrow": "The Maharani Collection",
+        "title": "Born of Royalty.",
+        "text": "<p>Timeless ornaments. Regal silks.</p><p>The richness of Indian heritage, for every generation.</p>",
+        "button": "Discover the collection",
+        "collection": "temple-jewellery",
+        "caption": ""
+      }
+    },
+    "collections": {
+      "type": "royal-collections",
+      "blocks": {
+        "kind-1": {
+          "type": "collection",
+          "settings": {
+            "collection": "temple-jewellery",
+            "title": ""
+          }
+        },
+        "kind-2": {
+          "type": "collection",
+          "settings": {
+            "collection": "traditional-sarees",
+            "title": ""
+          }
+        },
+        "kind-3": {
+          "type": "collection",
+          "settings": {
+            "collection": "men",
+            "title": ""
+          }
+        },
+        "kind-4": {
+          "type": "collection",
+          "settings": {
+            "collection": "boys",
+            "title": ""
+          }
+        },
+        "kind-5": {
+          "type": "collection",
+          "settings": {
+            "collection": "girls",
+            "title": ""
+          }
+        },
+        "kind-6": {
+          "type": "collection",
+          "settings": {
+            "collection": "ritual-brassware",
+            "title": ""
+          }
+        },
+        "kind-7": {
+          "type": "collection",
+          "settings": {
+            "collection": "karungali-mala",
+            "title": ""
+          }
+        },
+        "kind-8": {
+          "type": "collection",
+          "settings": {
+            "collection": "pooja-samagri",
+            "title": ""
+          }
+        },
+        "kind-9": {
+          "type": "collection",
+          "settings": {
+            "collection": "dhoop-fragrance",
+            "title": ""
+          }
+        },
+        "kind-10": {
+          "type": "collection",
+          "settings": {
+            "collection": "camphor",
+            "title": ""
+          }
+        },
+        "kind-11": {
+          "type": "collection",
+          "settings": {
+            "collection": "kumkum-turmeric",
+            "title": ""
+          }
+        },
+        "kind-12": {
+          "type": "collection",
+          "settings": {
+            "collection": "royal-watches",
+            "title": ""
+          }
+        },
+        "kind-13": {
+          "type": "collection",
+          "settings": {
+            "collection": "bracelets-bangles",
+            "title": ""
+          }
+        },
+        "kind-14": {
+          "type": "collection",
+          "settings": {
+            "collection": "festive-gifts",
+            "title": ""
+          }
+        }
+      },
+      "block_order": [
+        "kind-1",
+        "kind-2",
+        "kind-3",
+        "kind-4",
+        "kind-5",
+        "kind-6",
+        "kind-7",
+        "kind-8",
+        "kind-9",
+        "kind-10",
+        "kind-11",
+        "kind-12",
+        "kind-13",
+        "kind-14"
+      ],
+      "settings": {
+        "eyebrow": "Curated for every tradition",
+        "title": "Explore Our Collections",
+        "text": "<p>A celebration of craftsmanship, culture and timeless beauty. Women · Men · Boys · Girls · Unisex</p>"
+      }
+    },
+    "sarees": {
+      "type": "royal-band",
+      "settings": {
+        "eyebrow": "The heritage edit",
+        "title": "Woven for Royalty",
+        "text": "<p>Traditional silk and intricate zari, inspired by India's royal wardrobes.</p>",
+        "button": "Explore Sarees",
+        "collection": "traditional-sarees"
+      }
+    },
+    "favourites": {
+      "type": "royal-products",
+      "settings": {
+        "eyebrow": "Treasures of Alankara",
+        "title": "Royal Favourites",
+        "collection": "",
+        "count": 4
+      }
+    },
+    "occasions": {
+      "type": "royal-occasions",
+      "settings": {
+        "eyebrow": "For life's beautiful moments",
+        "title": "Celebrate Every Occasion"
+      }
+    }
+  },
+  "order": [
+    "hero",
+    "collections",
+    "sarees",
+    "favourites",
+    "occasions"
+  ]
+}

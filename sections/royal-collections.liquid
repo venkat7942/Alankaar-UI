@@ -1,0 +1,79 @@
+{%- liquid
+  assign chosen = 0
+  for block in section.blocks
+    if block.settings.collection != blank
+      assign chosen = chosen | plus: 1
+    endif
+  endfor
+-%}
+{%- capture tiles -%}
+  {%- if chosen > 0 -%}
+    {%- for block in section.blocks -%}
+      {%- assign item = block.settings.collection -%}
+      {%- if item != blank -%}
+        <li {{ block.shopify_attributes }}>
+          <a href="{{ item.url }}">
+            <span class="royal-frame">
+              {%- assign picture = block.settings.image | default: item.featured_image -%}
+              {%- render 'royal-picture', image: picture, sizes: '(min-width: 750px) 25vw, 50vw', alt: '' -%}
+            </span>
+            <span class="royal-kind">{{ block.settings.title | default: item.title | escape }}</span>
+          </a>
+        </li>
+      {%- endif -%}
+    {%- endfor -%}
+  {%- else -%}
+    {%- assign shown = 0 -%}
+    {%- for item in collections -%}
+      {%- if item.handle != 'frontpage' and item.all_products_count > 0 and shown < 8 -%}
+        {%- assign shown = shown | plus: 1 -%}
+        <li>
+          <a href="{{ item.url }}">
+            <span class="royal-frame">
+              {%- render 'royal-picture', image: item.featured_image, sizes: '(min-width: 750px) 25vw, 50vw', alt: '' -%}
+            </span>
+            <span class="royal-kind">{{ item.title | escape }}</span>
+          </a>
+        </li>
+      {%- endif -%}
+    {%- endfor -%}
+  {%- endif -%}
+{%- endcapture -%}
+{%- if tiles != blank -%}
+  <div class="royal-part page-width royal-center">
+    {%- render 'royal-heading', eyebrow: section.settings.eyebrow, title: section.settings.title -%}
+    {%- if section.settings.text != blank -%}
+      <div class="royal-muted">{{ section.settings.text }}</div>
+    {%- endif -%}
+    <ul class="royal-kinds" role="list">
+      {{ tiles }}
+    </ul>
+  </div>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Royal collections",
+  "tag": "section",
+  "max_blocks": 24,
+  "settings": [
+    { "type": "text", "id": "eyebrow", "label": "Small line above", "default": "Curated for every tradition" },
+    { "type": "text", "id": "title", "label": "Heading", "default": "Explore Our Collections" },
+    { "type": "richtext", "id": "text", "label": "Text" },
+    { "type": "paragraph", "content": "Without a chosen collection, the first eight of your shop that hold products are shown." }
+  ],
+  "blocks": [
+    {
+      "type": "collection",
+      "name": "Collection",
+      "settings": [
+        { "type": "collection", "id": "collection", "label": "Collection" },
+        { "type": "text", "id": "title", "label": "Other name" },
+        { "type": "image_picker", "id": "image", "label": "Other picture", "info": "Upright, 4 to 5." }
+      ]
+    }
+  ],
+  "presets": [{ "name": "Royal collections" }],
+  "disabled_on": { "groups": ["header", "footer"] }
+}
+{% endschema %}

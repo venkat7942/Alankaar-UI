@@ -1,0 +1,50 @@
+{{ 'component-card.css' | asset_url | stylesheet_tag }}
+{{ 'component-price.css' | asset_url | stylesheet_tag }}
+{{ 'quick-add.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'quick-add.js' | asset_url }}" defer="defer"></script>
+<script src="{{ 'product-form.js' | asset_url }}" defer="defer"></script>
+
+{%- liquid
+  assign item = section.settings.collection
+  if item == blank
+    assign item = collections.all
+  endif
+-%}
+{%- if item.products.size > 0 -%}
+  <div class="royal-part page-width">
+    <div class="royal-center">
+      {%- render 'royal-heading', eyebrow: section.settings.eyebrow, title: section.settings.title -%}
+    </div>
+    <ul class="grid product-grid grid--2-col-tablet-down grid--4-col-desktop royal-cards" role="list">
+      {%- for product in item.products limit: section.settings.count -%}
+        <li class="grid__item">
+          {% render 'card-product',
+            card_product: product,
+            media_aspect_ratio: 'portrait',
+            show_secondary_image: true,
+            show_quick_add: true,
+            section_id: section.id
+          %}
+        </li>
+      {%- endfor -%}
+    </ul>
+    <p class="royal-center royal-all">
+      <a href="{{ item.url }}">{{ 'royal.see_all' | t }}<span class="visually-hidden"> {{ item.title | escape }}</span></a>
+    </p>
+  </div>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Royal favourites",
+  "tag": "section",
+  "settings": [
+    { "type": "text", "id": "eyebrow", "label": "Small line above", "default": "Treasures of Alankara" },
+    { "type": "text", "id": "title", "label": "Heading", "default": "Royal Favourites" },
+    { "type": "collection", "id": "collection", "label": "Collection", "info": "Without one, the products of the whole shop are shown." },
+    { "type": "range", "id": "count", "label": "How many", "min": 4, "max": 16, "step": 4, "default": 4 }
+  ],
+  "presets": [{ "name": "Royal favourites" }],
+  "disabled_on": { "groups": ["header", "footer"] }
+}
+{% endschema %}

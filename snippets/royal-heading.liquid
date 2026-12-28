@@ -1,0 +1,21 @@
+{% comment %}
+  The small line and the heading of a home page section.
+
+  Accepts:
+  - eyebrow: {String} (optional)
+  - title: {String}
+  - main: {Boolean} True for the one main heading of the page
+
+  Usage:
+  {% render 'royal-heading', eyebrow: section.settings.eyebrow, title: section.settings.title %}
+{% endcomment %}
+{%- if eyebrow != blank -%}
+  <p class="royal-eyebrow">{{ eyebrow | escape }}</p>
+{%- endif -%}
+{%- if title != blank -%}
+  {%- if main -%}
+    <h1 class="royal-title">{{ title | escape }}</h1>
+  {%- else -%}
+    <h2 class="royal-title">{{ title | escape }}</h2>
+  {%- endif -%}
+{%- endif -%}

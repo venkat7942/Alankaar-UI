@@ -1,0 +1,90 @@
+{{ 'component-list-payment.css' | asset_url | stylesheet_tag }}
+{{ 'component-list-social.css' | asset_url | stylesheet_tag }}
+{{ 'component-newsletter.css' | asset_url | stylesheet_tag }}
+{%- liquid
+  assign has_social = false
+  if settings.social_facebook_link != blank or settings.social_instagram_link != blank or settings.social_youtube_link != blank or settings.social_tiktok_link != blank or settings.social_twitter_link != blank or settings.social_pinterest_link != blank or settings.social_snapchat_link != blank or settings.social_tumblr_link != blank or settings.social_vimeo_link != blank
+    assign has_social = true
+  endif
+-%}
+<footer class="royal-footer">
+  <a href="{{ routes.root_url }}" class="royal-brand">{%- render 'royal-brand' -%}</a>
+  {%- if section.settings.text != blank -%}
+    <p>{{ section.settings.text | escape }}</p>
+  {%- endif -%}
+  {%- if section.settings.newsletter -%}
+    <div class="royal-footer__news">
+      {%- if section.settings.newsletter_heading != blank -%}
+        <h2>{{ section.settings.newsletter_heading | escape }}</h2>
+      {%- endif -%}
+      {%- form 'customer', id: 'ContactFooter', class: 'newsletter-form' -%}
+        <input type="hidden" name="contact[tags]" value="newsletter">
+        <label for="NewsletterForm--{{ section.id }}">{{ 'newsletter.label' | t }}</label>
+        <div>
+          <input
+            id="NewsletterForm--{{ section.id }}"
+            type="email"
+            name="contact[email]"
+            value="{{ form.email }}"
+            autocomplete="email"
+            autocapitalize="off"
+            autocorrect="off"
+            required
+            {% if form.errors %}
+              aria-invalid="true" aria-describedby="ContactFooter-error"
+            {% endif %}
+          >
+          <button type="submit" class="button" name="commit">{{ 'newsletter.button_label' | t }}</button>
+        </div>
+        {%- if form.errors -%}
+          <p id="ContactFooter-error" role="alert">{{ form.errors.translated_fields.email | capitalize }} {{ form.errors.messages.email }}</p>
+        {%- endif -%}
+        {%- if form.posted_successfully? -%}
+          <p role="status">{{ 'newsletter.success' | t }}</p>
+        {%- endif -%}
+      {%- endform -%}
+    </div>
+  {%- endif -%}
+  <nav aria-label="{{ 'royal.shop_and_help' | t }}">
+    <ul role="list">
+      {%- for link in section.settings.menu.links -%}
+        <li><a href="{{ link.url }}">{{ link.title | escape }}</a></li>
+      {%- endfor -%}
+      <li><a href="{{ routes.collections_url }}">{{ 'royal.collections' | t }}</a></li>
+      <li><a href="{{ routes.cart_url }}">{{ 'royal.shopping_bag' | t }}</a></li>
+      {%- for policy in shop.policies -%}
+        <li><a href="{{ policy.url }}">{{ policy.title | escape }}</a></li>
+      {%- endfor -%}
+      {%- if section.settings.staff_link != blank -%}
+        <li><a href="{{ section.settings.staff_link }}">{{ 'royal.staff' | t }}</a></li>
+      {%- endif -%}
+    </ul>
+  </nav>
+  {%- if has_social -%}
+    {%- render 'social-icons' -%}
+  {%- endif -%}
+  {%- if section.settings.payment -%}
+    <ul class="list list-payment" role="list" aria-label="{{ 'sections.footer.payment' | t }}">
+      {%- for type in shop.enabled_payment_types -%}
+        <li class="list-payment__item">{{ type | payment_type_svg_tag: class: 'icon icon--full-color' }}</li>
+      {%- endfor -%}
+    </ul>
+  {%- endif -%}
+  <small>&copy; {{ 'now' | date: '%Y' }} {{ settings.brand_name | default: shop.name | escape }} {{ powered_by_link }}</small>
+</footer>
+
+{% schema %}
+{
+  "name": "Royal footer",
+  "enabled_on": { "groups": ["footer"] },
+  "settings": [
+    { "type": "text", "id": "text", "label": "Line below the name", "default": "Rooted in heritage. Adorned with elegance." },
+    { "type": "link_list", "id": "menu", "label": "Menu", "default": "footer" },
+    { "type": "url", "id": "staff_link", "label": "Sign-in for staff and suppliers", "info": "The address of your Alankara app." },
+    { "type": "checkbox", "id": "newsletter", "label": "Show the newsletter form", "default": false },
+    { "type": "text", "id": "newsletter_heading", "label": "Newsletter heading", "default": "News from Alankara" },
+    { "type": "checkbox", "id": "payment", "label": "Show the payment icons", "default": true }
+  ],
+  "presets": [{ "name": "Royal footer" }]
+}
+{% endschema %}

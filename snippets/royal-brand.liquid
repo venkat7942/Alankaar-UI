@@ -1,0 +1,25 @@
+{% comment %}
+  The name of the shop with the lotus, or the logo picture from Theme settings.
+
+  Accepts:
+  - tagline: {String} Small line below the name (optional)
+
+  Usage:
+  {% render 'royal-brand', tagline: section.settings.tagline %}
+{% endcomment %}
+{%- if settings.logo != blank -%}
+  {%- assign logo_alt = settings.logo.alt | default: shop.name | escape -%}
+  {%- assign logo_height = settings.logo_width | divided_by: settings.logo.aspect_ratio -%}
+  {%- assign logo_large = settings.logo_width | times: 2 -%}
+  {{
+    settings.logo
+    | image_url: width: logo_large
+    | image_tag: class: 'royal-brand__logo', width: settings.logo_width, height: logo_height, alt: logo_alt
+  }}
+{%- else -%}
+  {%- render 'royal-lotus' -%}
+  <span class="royal-brand__name">{{ settings.brand_name | default: shop.name | escape }}</span>
+{%- endif -%}
+{%- if tagline != blank -%}
+  <span class="royal-brand__tagline">{{ tagline | escape }}</span>
+{%- endif -%}

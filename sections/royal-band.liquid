@@ -1,0 +1,47 @@
+{%- liquid
+  assign item = section.settings.collection
+  assign picture = section.settings.image
+  if picture == blank and item != blank
+    assign picture = item.featured_image
+  endif
+  assign link = section.settings.link
+  if link == blank and item != blank
+    assign link = item.url
+  endif
+-%}
+{%- if link != blank or request.design_mode -%}
+  <div class="royal-band{% if picture == blank %} royal-band--words royal-center{% endif %}">
+    <div>
+      {%- render 'royal-heading', eyebrow: section.settings.eyebrow, title: section.settings.title -%}
+      {{ section.settings.text }}
+      {%- if section.settings.button != blank -%}
+        <a class="button royal-gold" href="{{ link }}">{{ section.settings.button | escape }}</a>
+      {%- endif -%}
+    </div>
+    {%- if picture != blank -%}
+      {{
+        picture
+        | image_url: width: 1500
+        | image_tag: loading: 'lazy', sizes: '(min-width: 750px) 45vw, 100vw', widths: '360, 540, 720, 960, 1200, 1500'
+      }}
+    {%- endif -%}
+  </div>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Royal band",
+  "tag": "section",
+  "settings": [
+    { "type": "text", "id": "eyebrow", "label": "Small line above", "default": "The heritage edit" },
+    { "type": "text", "id": "title", "label": "Heading", "default": "Woven for Royalty" },
+    { "type": "richtext", "id": "text", "label": "Text", "default": "<p>Traditional silk and intricate zari, inspired by India's royal wardrobes.</p>" },
+    { "type": "text", "id": "button", "label": "Button", "default": "Explore Sarees" },
+    { "type": "collection", "id": "collection", "label": "Collection", "info": "Visitors see this band only when it leads somewhere." },
+    { "type": "url", "id": "link", "label": "Other link for the button" },
+    { "type": "image_picker", "id": "image", "label": "Picture" }
+  ],
+  "presets": [{ "name": "Royal band" }],
+  "disabled_on": { "groups": ["header", "footer"] }
+}
+{% endschema %}

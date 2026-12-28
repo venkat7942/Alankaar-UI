@@ -12,6 +12,8 @@ On the branch `goods-and-warehouse` (27 December 2026; 305 automated tests and 2
 
 On the branch `royal-website` (28 December 2026; 310 automated tests and 202 browser checks passed): the website in the look of the owner's design page, and the starter list of 29 products in a menu with sub-categories (**Inventory, Catalog, Add the starter list**). A practice shop gets them as samples on sale, a real one as drafts with example prices. The photos of that page are not in the repository, because the right to publish them is not confirmed (`apps/api/starter-photos/README.md`).
 
+On the branch `shopify-two-way` (27 December 2026): products, prices, parcels and returns go both ways between Shopify and Alankara (`SHOPIFY.md`), and the plan for separate services is in `MICROSERVICES.md`. It needs no database file of its own. It does need the scope `write_returns` in the Shopify app. Tested with the simulated Shopify only.
+
 ## Verified against provider test environments
 
 None. The one outside check: every Shopify request, variables included, is validated against Shopify's published 2026-10 schema. That proves the shape of the requests, not how a store behaves.
@@ -58,7 +60,7 @@ No. `readiness/go-live-readiness.md` says NOT READY for real customers until the
 ## Not built
 
 - Sending our events to other systems. They have to ask the API
-- Import and export of products, and a screen to change many at once
+- Import and export of products as files, and a screen to change many at once
 - Stock-count sessions, a board of orders, a map of shipments, Outlook: agreed for later
 - Customer accounts, Stripe checkout, loyalty points, customer chat, sales opportunities (see `REQUIREMENTS.md`)
 - Carrier tracking updates. Delivery is marked by hand

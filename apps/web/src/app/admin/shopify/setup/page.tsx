@@ -9,6 +9,7 @@ const JOBS: [string, string][] = [
   ["webhooks", "Handle received messages"],
   ["shopify", "Send waiting changes"],
   ["orders", "Import orders from the last 3 days"],
+  ["products", "Bring in products from Shopify"],
   ["inventory", "Compare stock"],
   ["payouts", "Import payouts"],
 ];
@@ -72,7 +73,7 @@ export default async function Setup() {
               path="/integrations/shopify/webhooks"
               label="Turn on order messages"
               tone="plain"
-              done="Shopify will now tell Alankara about orders."
+              done="Shopify will now tell Alankara about orders, parcels, returns and products."
             />
             {JOBS.map(([job, label]) => (
               <ActionForm

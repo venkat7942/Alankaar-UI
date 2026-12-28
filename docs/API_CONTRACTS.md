@@ -474,6 +474,12 @@ Queue the product for Shopify.
 
 Access: admin, sales. Key: scope `products:write`.
 
+## POST /products/:id/pull
+
+Bring in what was changed on this product in Shopify, now.
+
+Access: admin, sales.
+
 ## POST /variants/:id/pricing
 
 Work out margins and a suggested price. Saves nothing.
@@ -826,7 +832,7 @@ Body: `{ warehouse_id: uuid, location_id: string }`
 
 ## POST /integrations/shopify/webhooks
 
-Register this address for Shopify messages.
+Register this address for Shopify messages about orders, parcels, returns and products.
 
 Access: admin, sales.
 
@@ -836,7 +842,7 @@ Run one sync job now.
 
 Access: admin, sales, finance.
 
-Body: `{ job: "webhooks" or "shopify" or "books" or "email" or "orders" or "inventory" or "payouts" or "books_reconcile" or "expire_holds" }`
+Body: `{ job: "webhooks" or "shopify" or "books" or "email" or "orders" or "products" or "inventory" or "payouts" or "books_reconcile" or "expire_holds" }`
 
 ## POST /integrations/retry
 

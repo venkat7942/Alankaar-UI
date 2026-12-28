@@ -73,6 +73,7 @@ export function paidOrder(p: {
       tax: 0,
     })),
     refunds: [],
+    fulfillments: [],
     returns: [],
   };
 }

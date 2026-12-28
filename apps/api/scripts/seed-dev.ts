@@ -338,6 +338,7 @@ for (const [i, [name, city, items, ago, end]] of SALES.entries()) {
         tax: 0,
       })),
       refunds: [],
+      fulfillments: [],
       returns: [],
     }),
   );

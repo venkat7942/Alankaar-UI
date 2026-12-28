@@ -98,7 +98,7 @@ const list = [
     "POST",
     "/integrations/shopify/webhooks",
     ["sales"],
-    "Register this address for Shopify messages.",
+    "Register this address for Shopify messages about orders, parcels, returns and products.",
     null,
     (c) => shopify.registerWebhooks(c.actor),
     { response: z.object({ added: z.array(z.string()) }) },
@@ -153,6 +153,7 @@ const list = [
       scheduler(c.request);
       return jobs.runScheduled([
         "orders",
+        "products",
         "inventory",
         "payouts",
         "webhooks",

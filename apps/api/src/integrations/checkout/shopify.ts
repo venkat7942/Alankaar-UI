@@ -1,6 +1,6 @@
 import { env, providerUrl } from "@/config/env";
 import { parseDecimal } from "@/utilities/money";
-import { CHECKOUT_KEY } from "../shopify/adapter";
+import { CHECKOUT_KEY } from "../shopify";
 import { call, ProviderError, type CheckoutProvider } from "../types";
 
 // Checked in tests against Shopify's published 2026-10 Storefront schema.

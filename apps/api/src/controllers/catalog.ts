@@ -8,6 +8,7 @@ import { invalid } from "@/utilities/errors";
 import { pdf } from "./respond";
 import * as inventory from "@/services/inventory";
 import * as shopify from "@/services/shopify";
+import { pull } from "@/services/shopify-products";
 import * as v from "@/validators/admin";
 import { z } from "zod";
 
@@ -45,6 +46,18 @@ const list = [
     null,
     (c) => shopify.requestPublish(c.actor, c.params.id!),
     f,
+  ),
+  route(
+    "POST",
+    "/products/:id/pull",
+    ["sales"],
+    "Bring in what was changed on this product in Shopify, now.",
+    null,
+    (c) => pull(c.actor, c.params.id!),
+    {
+      flush: true,
+      response: z.object({ id: z.string().nullable(), result: z.string(), note: z.string().optional() }),
+    },
   ),
   route(
     "POST",

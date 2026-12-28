@@ -39,3 +39,4 @@ One open count for each shelf. Every number is kept beside what the app had at t
 1. A Shopify order takes the units out of Shopify's available number by itself.
 2. We import the order and reserve the same units. Our free number drops by the same amount.
 3. We only ever send Shopify a total, and only if its number is still the one we last read. If it changed, new orders are imported first. So one sale is never taken twice, and a sale made in between is not overwritten.
+4. A parcel sent from Shopify takes the units off the shelf here, once. If the shelf holds too few, the order says so and no stock is invented.

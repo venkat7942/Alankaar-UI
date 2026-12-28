@@ -1,4 +1,4 @@
-import type { ChannelOrder } from "@/integrations/types";
+import type { ChannelFulfillment, ChannelOrder } from "@/integrations/types";
 import * as base from "@/repositories/base";
 import * as sales from "@/repositories/sales";
 import * as stock from "@/repositories/stock";
@@ -190,8 +190,19 @@ export async function syncChannelOrder(
   for (const p of o.payments) await sales.savePayment(tx, order.id, channel, o.currency, p);
   if (o.checkoutId) await sales.closeCheckout(tx, o.checkoutId, order.id, o.paid > 0);
   for (const r of o.refunds) await completeRefund(tx, order, r.externalId, r.amount, who);
+  if (!o.cancelledAt) for (const f of o.fulfillments) await syncParcel(tx, order.id, f);
   for (const r of o.returns) {
-    if (await base.find(tx, "customer_returns", { external_id: r.externalId })) continue;
+    // Our own number in the reason: Shopify's message overtook the answer to our request.
+    const ours = /\((RET-\d+)\)/.exec(r.reason)?.[1],
+      known =
+        (await base.find(tx, "customer_returns", { external_id: r.externalId })) ??
+        (ours && (await base.find(tx, "customer_returns", { number: ours, order_id: order.id, external_id: null })));
+    if (known) {
+      if (!known.external_id) await base.update(tx, "customer_returns", known.id, { external_id: r.externalId });
+      await followReturn(tx, order.id, known, r.status);
+      continue;
+    }
+    if (r.status === "canceled" || r.status === "declined") continue;
     const lines = await base.list(tx, "order_lines", { order_id: order.id });
     const ret = await base.insert(tx, "customer_returns", {
       number: await base.nextNumber(tx, "RET"),
@@ -209,8 +220,154 @@ export async function syncChannelOrder(
         });
     }
     await base.update(tx, "orders", order.id, { return_status: "requested" });
+    await followReturn(tx, order.id, ret, r.status);
   }
   return { id: order.id, created };
+}
+/** Follows a decision about a return that was made in Shopify. What this side already did is never undone. */
+async function followReturn(
+  tx: Tx,
+  orderId: string,
+  r: base.Row<"customer_returns">,
+  theirs: ChannelOrder["returns"][number]["status"],
+) {
+  const to =
+    r.status === "requested"
+      ? ({ open: "approved", closed: "approved", declined: "rejected", canceled: "rejected" } as const)[
+          theirs as "open"
+        ]
+      : r.status === "approved" && theirs === "canceled"
+        ? "cancelled"
+        : r.status === "inspected" && theirs === "closed"
+          ? "closed"
+          : null;
+  if (!to) return;
+  await base.setStatus(tx, "customer_returns", r.id, to, "Decided in Shopify");
+  await base.update(tx, "orders", orderId, {
+    return_status: to === "approved" ? "in_progress" : to === "closed" ? "completed" : "none",
+  });
+  await audit(tx, SYSTEM, `return.${to}`, "order", orderId, { return: r.number, from: "Shopify" });
+}
+/** Tells Shopify what was decided here. A return that started here is opened there once it is approved. */
+async function returnToShopify(
+  tx: Tx,
+  r: base.Row<"customer_returns">,
+  to: "open" | "declined" | "canceled" | "closed",
+  note = "",
+) {
+  const order = (await base.find(tx, "orders", { id: r.order_id }))!;
+  if (order.channel !== "shopify") return;
+  if (r.external_id || to !== "open") {
+    if (!r.external_id && to === "declined") return;
+    await queue(tx, "shopify", "return.move", `return:${r.id}:${to}`, { return_id: r.id, to, note });
+    return;
+  }
+  const lines = await Promise.all(
+    (await base.list(tx, "customer_return_lines", { return_id: r.id })).map(async (l) => ({
+      externalLineId: (await base.find(tx, "order_lines", { id: l.order_line_id }))!.external_id,
+      quantity: l.quantity,
+    })),
+  );
+  await queue(tx, "shopify", "return.create", `return:${r.id}:create`, {
+    return_id: r.id,
+    order_external_id: order.external_id,
+    lines,
+  });
+}
+const SENT_THERE = "Shipped in Shopify";
+/** One parcel as Shopify knows it: ours, or one that somebody sent from Shopify itself. */
+async function syncParcel(tx: Tx, orderId: string, f: ChannelFulfillment) {
+  const order = await base.lock(tx, "orders", orderId);
+  const link = await base.find(tx, "integration_mappings", {
+    provider: "shopify",
+    entity: "fulfillment",
+    external_id: f.externalId,
+  });
+  const all = await base.list(tx, "fulfillments", { order_id: orderId });
+  // Without a link yet, the tracking number tells that it is the parcel we just reported.
+  let mine =
+    all.find((x) => x.id === link?.internal_id) ??
+    all.find((x) => f.number && x.tracking_number === f.number && x.status !== "cancelled");
+  const problem = (text: string) =>
+    !order.exception || order.exception.startsWith(SENT_THERE)
+      ? base.update(tx, "orders", orderId, { exception: text })
+      : null;
+  if (f.status !== "success") {
+    if (f.status === "cancelled" && mine && link && mine.status !== "cancelled")
+      await problem(`${SENT_THERE}, then cancelled there: parcel ${mine.number}. Check where the goods are`);
+    return;
+  }
+  if (!mine || mine.status === "packed") {
+    const why = await sendFromShopify(tx, order, f, mine);
+    if (typeof why === "string") {
+      await problem(`${SENT_THERE}, but ${why}`);
+      return;
+    }
+    mine = why;
+    if (order.exception.startsWith(SENT_THERE)) await base.update(tx, "orders", orderId, { exception: "" });
+  }
+  if (!link)
+    await base.insertOnce(tx, "integration_mappings", {
+      provider: "shopify",
+      entity: "fulfillment",
+      internal_id: mine.id,
+      external_id: f.externalId,
+    });
+  if (f.deliveredAt && mine.status === "shipped") await deliverIn(tx, SYSTEM, mine.id, true);
+}
+/** Books a parcel that left from Shopify: the same steps and the same stock movements as one packed here. */
+async function sendFromShopify(
+  tx: Tx,
+  order: base.Row<"orders">,
+  f: ChannelFulfillment,
+  packed: base.Row<"fulfillments"> | undefined,
+): Promise<base.Row<"fulfillments"> | string> {
+  if (PAYMENT_OPEN.includes(order.status)) return "it is not paid yet";
+  if (["cancelled", "delivered", "closed"].includes(order.status)) return `the order is ${order.status} here`;
+  const rows = await base.list(tx, "order_lines", { order_id: order.id }),
+    lines: { order_line_id: string; quantity: number }[] = [];
+  for (const l of f.lines) {
+    const row = rows.find((x) => x.external_id === l.externalLineId);
+    if (!row?.variant_id) return `no Alankara product matches ${row?.sku || row?.title || "one of its lines"}`;
+    lines.push({ order_line_id: row.id, quantity: l.quantity });
+  }
+  if (!lines.length) return "it does not say what is inside";
+  const key = (x: { order_line_id: string; quantity: number }[]) =>
+    x
+      .map((l) => `${l.order_line_id}:${l.quantity}`)
+      .sort()
+      .join();
+  // Someone may have packed the same units here and then sent them from Shopify.
+  for (const p of await base.list(tx, "fulfillments", { order_id: order.id, status: "packed" }))
+    if (!packed && key(await base.list(tx, "fulfillment_lines", { fulfillment_id: p.id })) === key(lines)) packed = p;
+  if (!packed) {
+    const waiting = await sales.packedNotShipped(tx, order.id);
+    for (const l of lines) {
+      const hold = await base.find(tx, "reservations", { order_line_id: l.order_line_id }),
+        free = (hold?.quantity ?? 0) - (waiting[l.order_line_id] ?? 0);
+      if (l.quantity > free)
+        return `only ${Math.max(0, free)} of ${rows.find((r) => r.id === l.order_line_id)!.sku} are held here. Correct the stock, then import the orders again`;
+    }
+    let status = order.status;
+    for (const [from, to] of [
+      ["payment_confirmed", "picking"],
+      ["picking", "packing"],
+    ] as const)
+      if (status === from) status = (await base.setStatus(tx, "orders", order.id, to, SENT_THERE)).status;
+    packed = await packIn(tx, SYSTEM, await base.lock(tx, "orders", order.id), lines);
+  }
+  return shipIn(
+    tx,
+    SYSTEM,
+    packed.id,
+    {
+      carrier: f.carrier,
+      tracking_number: f.number,
+      tracking_url: f.url,
+      shipping_cost_minor: packed.shipping_cost_minor,
+    },
+    true,
+  );
 }
 /** Sets how many units an order line still holds, giving back or taking more as needed. */
 async function setHold(tx: Tx, order: base.Row<"orders">, line: base.Row<"order_lines">, wanted: number) {
@@ -340,134 +497,146 @@ export function pack(actor: Actor, orderId: string, input: { lines: { order_line
       throw conflict("Move the order to packing first.");
     const lines = input.lines.filter((l) => l.quantity > 0);
     if (!lines.length) throw invalid("Choose what goes in this parcel.");
-    const f = await base.insert(tx, "fulfillments", {
-      number: await base.nextNumber(tx, "PKG"),
-      order_id: orderId,
-      created_by: actor.userId,
-    });
-    const packed = await sales.packedNotShipped(tx, orderId);
-    for (const l of lines) {
-      const line = await base.lock(tx, "order_lines", l.order_line_id);
-      if (line.order_id !== orderId) throw invalid("That line belongs to another order.");
-      const hold = await base.find(tx, "reservations", { order_line_id: line.id });
-      const free = (hold?.quantity ?? 0) - (packed[line.id] ?? 0);
-      if (l.quantity > free) throw conflict(`Only ${Math.max(0, free)} of ${line.title} are ready to pack.`);
-      await base.insert(tx, "fulfillment_lines", {
-        fulfillment_id: f.id,
-        order_line_id: line.id,
-        quantity: l.quantity,
-      });
-    }
-    if (order.status === "packing") await base.setStatus(tx, "orders", orderId, "ready_to_ship", f.number);
-    await audit(tx, actor, "parcel.packed", "order", orderId, {
-      parcel: f.number,
-      units: lines.reduce((n, l) => n + l.quantity, 0),
-    });
-    return f;
+    return packIn(tx, actor, order, lines);
   });
+}
+async function packIn(
+  tx: Tx,
+  actor: Actor,
+  order: base.Row<"orders">,
+  lines: { order_line_id: string; quantity: number }[],
+) {
+  const orderId = order.id;
+  const f = await base.insert(tx, "fulfillments", {
+    number: await base.nextNumber(tx, "PKG"),
+    order_id: orderId,
+    created_by: actor.userId,
+  });
+  const packed = await sales.packedNotShipped(tx, orderId);
+  for (const l of lines) {
+    const line = await base.lock(tx, "order_lines", l.order_line_id);
+    if (line.order_id !== orderId) throw invalid("That line belongs to another order.");
+    const hold = await base.find(tx, "reservations", { order_line_id: line.id });
+    const free = (hold?.quantity ?? 0) - (packed[line.id] ?? 0);
+    if (l.quantity > free) throw conflict(`Only ${Math.max(0, free)} of ${line.title} are ready to pack.`);
+    await base.insert(tx, "fulfillment_lines", {
+      fulfillment_id: f.id,
+      order_line_id: line.id,
+      quantity: l.quantity,
+    });
+  }
+  if (order.status === "packing") await base.setStatus(tx, "orders", orderId, "ready_to_ship", f.number);
+  await audit(tx, actor, "parcel.packed", "order", orderId, {
+    parcel: f.number,
+    units: lines.reduce((n, l) => n + l.quantity, 0),
+  });
+  return f;
 }
 export type ShipInput = { carrier: string; tracking_number: string; tracking_url: string; shipping_cost_minor: number };
 /** Sends a parcel: takes the units off the shelf once, records their cost, and tells Shopify and the customer. */
 export function ship(actor: Actor, fulfillmentId: string, input: ShipInput) {
   requireRole(actor, "fulfillment");
-  return write(actor, async (tx) => {
-    const f0 = await base.lock(tx, "fulfillments", fulfillmentId, "Parcel");
-    const order = await base.lock(tx, "orders", f0.order_id);
-    if (f0.status === "shipped") throw conflict("This parcel is already shipped.");
-    const f = await base.setStatus(tx, "fulfillments", fulfillmentId, "shipped", input.tracking_number, {
-      ...input,
-      shipped_at: new Date(),
-    });
-    let cost = 0;
-    const eventLines: object[] = [],
-      payload: { externalLineId: string; quantity: number }[] = [];
-    for (const fl of await base.list(tx, "fulfillment_lines", { fulfillment_id: fulfillmentId })) {
-      const line = await base.lock(tx, "order_lines", fl.order_line_id);
-      await stock.lockStock(tx, line.variant_id!, order.warehouse_id);
-      const hold = (await base.find(tx, "reservations", { order_line_id: line.id }))!;
-      await base.update(tx, "reservations", hold.id, {
-        quantity: hold.quantity - fl.quantity,
-        wanted: hold.wanted - fl.quantity,
-      });
-      const taken = await take(tx, actor, {
-        variantId: line.variant_id!,
-        warehouseId: order.warehouse_id,
-        quantity: fl.quantity,
-        type: "sale",
-        key: `sale:${fl.id}`,
-        referenceType: "fulfillment",
-        referenceId: fulfillmentId,
-      });
-      for (const t of taken)
-        await base.insert(tx, "fulfillment_lots", {
-          fulfillment_line_id: fl.id,
-          lot_id: t.lot_id,
-          bin_id: t.bin_id,
-          quantity: t.quantity,
-          unit_cost_minor: t.unit_cost_minor,
-        });
-      const lineCost = Math.round(taken.reduce((n, t) => n + t.quantity * Number(t.unit_cost_minor), 0));
-      cost += lineCost;
-      await base.increment(tx, "order_lines", line.id, { fulfilled: fl.quantity });
-      eventLines.push({ sku: line.sku, quantity: fl.quantity, cost_minor: lineCost });
-      if (line.external_id) payload.push({ externalLineId: line.external_id, quantity: fl.quantity });
-    }
-    const lines = await base.list(tx, "order_lines", { order_id: order.id });
-    const complete = lines.every((l) => l.fulfilled + l.cancelled === l.quantity);
-    await base.update(tx, "orders", order.id, { fulfillment_status: complete ? "fulfilled" : "partial" });
-    if (order.status === "ready_to_ship")
-      await base.setStatus(
-        tx,
-        "orders",
-        order.id,
-        "shipped",
-        complete ? "Everything shipped" : "Part of the order shipped",
-      );
-    await recordFinancial(tx, {
-      type: "order.fulfilled",
-      sourceType: "fulfillment",
-      sourceId: f.id,
-      key: f.id,
-      currency: "USD",
-      amount: cost,
-      lines: eventLines,
-      refs: {
-        order: order.number,
-        parcel: f.number,
-        cost_basis: "landed cost, first in first out",
-        shipping_cost_minor: input.shipping_cost_minor,
-      },
-    });
-    const alankaraEmails = (await business(tx)).settings.customerEmails === "alankara";
-    if (order.channel === "shopify")
-      await queue(tx, "shopify", "fulfillment.create", `fulfillment:${f.id}`, {
-        fulfillment_id: f.id,
-        order_external_id: order.external_id,
-        lines: payload,
-        notify: !alankaraEmails,
-      });
-    if (alankaraEmails || order.channel !== "shopify") {
-      const c = await base.find(tx, "customers", { id: order.customer_id });
-      await email(
-        tx,
-        `shipped:${f.id}`,
-        c?.email ?? "",
-        `Your order ${order.external_name || order.number} has shipped`,
-        [`It is on its way with ${input.carrier}. Tracking number: ${input.tracking_number}.`],
-        input.tracking_url
-          ? { label: "Follow the parcel", url: input.tracking_url }
-          : order.channel === "practice" || order.channel === "shopify"
-            ? await trackLink(tx, order.id)
-            : undefined,
-      );
-    }
-    await audit(tx, actor, "parcel.shipped", "order", order.id, {
-      parcel: f.number,
-      carrier: input.carrier,
-      tracking_number: input.tracking_number,
-    });
-    return f;
+  return write(actor, (tx) => shipIn(tx, actor, fulfillmentId, input));
+}
+/** `known`: Shopify sent it, so Shopify and the customer already know. */
+async function shipIn(tx: Tx, actor: Actor, fulfillmentId: string, input: ShipInput, known = false) {
+  const f0 = await base.lock(tx, "fulfillments", fulfillmentId, "Parcel");
+  const order = await base.lock(tx, "orders", f0.order_id);
+  if (f0.status === "shipped") throw conflict("This parcel is already shipped.");
+  const f = await base.setStatus(tx, "fulfillments", fulfillmentId, "shipped", input.tracking_number, {
+    ...input,
+    shipped_at: new Date(),
   });
+  let cost = 0;
+  const eventLines: object[] = [],
+    payload: { externalLineId: string; quantity: number }[] = [];
+  for (const fl of await base.list(tx, "fulfillment_lines", { fulfillment_id: fulfillmentId })) {
+    const line = await base.lock(tx, "order_lines", fl.order_line_id);
+    await stock.lockStock(tx, line.variant_id!, order.warehouse_id);
+    const hold = (await base.find(tx, "reservations", { order_line_id: line.id }))!;
+    await base.update(tx, "reservations", hold.id, {
+      quantity: hold.quantity - fl.quantity,
+      wanted: hold.wanted - fl.quantity,
+    });
+    const taken = await take(tx, actor, {
+      variantId: line.variant_id!,
+      warehouseId: order.warehouse_id,
+      quantity: fl.quantity,
+      type: "sale",
+      key: `sale:${fl.id}`,
+      referenceType: "fulfillment",
+      referenceId: fulfillmentId,
+    });
+    for (const t of taken)
+      await base.insert(tx, "fulfillment_lots", {
+        fulfillment_line_id: fl.id,
+        lot_id: t.lot_id,
+        bin_id: t.bin_id,
+        quantity: t.quantity,
+        unit_cost_minor: t.unit_cost_minor,
+      });
+    const lineCost = Math.round(taken.reduce((n, t) => n + t.quantity * Number(t.unit_cost_minor), 0));
+    cost += lineCost;
+    await base.increment(tx, "order_lines", line.id, { fulfilled: fl.quantity });
+    eventLines.push({ sku: line.sku, quantity: fl.quantity, cost_minor: lineCost });
+    if (line.external_id) payload.push({ externalLineId: line.external_id, quantity: fl.quantity });
+  }
+  const lines = await base.list(tx, "order_lines", { order_id: order.id });
+  const complete = lines.every((l) => l.fulfilled + l.cancelled === l.quantity);
+  await base.update(tx, "orders", order.id, { fulfillment_status: complete ? "fulfilled" : "partial" });
+  if (order.status === "ready_to_ship")
+    await base.setStatus(
+      tx,
+      "orders",
+      order.id,
+      "shipped",
+      complete ? "Everything shipped" : "Part of the order shipped",
+    );
+  await recordFinancial(tx, {
+    type: "order.fulfilled",
+    sourceType: "fulfillment",
+    sourceId: f.id,
+    key: f.id,
+    currency: "USD",
+    amount: cost,
+    lines: eventLines,
+    refs: {
+      order: order.number,
+      parcel: f.number,
+      cost_basis: "landed cost, first in first out",
+      shipping_cost_minor: input.shipping_cost_minor,
+    },
+  });
+  const alankaraEmails = (await business(tx)).settings.customerEmails === "alankara";
+  if (order.channel === "shopify" && !known)
+    await queue(tx, "shopify", "fulfillment.create", `fulfillment:${f.id}`, {
+      fulfillment_id: f.id,
+      order_external_id: order.external_id,
+      lines: payload,
+      notify: !alankaraEmails,
+    });
+  if (!known && (alankaraEmails || order.channel !== "shopify")) {
+    const c = await base.find(tx, "customers", { id: order.customer_id });
+    await email(
+      tx,
+      `shipped:${f.id}`,
+      c?.email ?? "",
+      `Your order ${order.external_name || order.number} has shipped`,
+      [`It is on its way with ${input.carrier}. Tracking number: ${input.tracking_number}.`],
+      input.tracking_url
+        ? { label: "Follow the parcel", url: input.tracking_url }
+        : order.channel === "practice" || order.channel === "shopify"
+          ? await trackLink(tx, order.id)
+          : undefined,
+    );
+  }
+  await audit(tx, actor, "parcel.shipped", "order", order.id, {
+    parcel: f.number,
+    carrier: input.carrier,
+    tracking_number: input.tracking_number,
+    ...(known && { from: "Shopify" }),
+  });
+  return f;
 }
 export function correctTracking(
   actor: Actor,
@@ -492,22 +661,23 @@ export function correctTracking(
 }
 export function deliver(actor: Actor, id: string) {
   requireRole(actor, "fulfillment");
-  return write(actor, async (tx) => {
-    const f = await base.lock(tx, "fulfillments", id, "Parcel");
-    const order = await base.lock(tx, "orders", f.order_id);
-    const row = await base.setStatus(tx, "fulfillments", id, "delivered", "", { delivered_at: new Date() });
-    const all = await base.list(tx, "fulfillments", { order_id: order.id });
-    if (
-      order.fulfillment_status === "fulfilled" &&
-      order.status === "shipped" &&
-      all.every((x) => ["delivered", "cancelled"].includes(x.status))
-    )
-      await base.setStatus(tx, "orders", order.id, "delivered");
-    if (order.channel === "shopify")
-      await queue(tx, "shopify", "fulfillment.delivered", `delivered:${id}`, { fulfillment_id: id });
-    await audit(tx, actor, "parcel.delivered", "order", order.id, { parcel: f.number });
-    return row;
-  });
+  return write(actor, (tx) => deliverIn(tx, actor, id));
+}
+async function deliverIn(tx: Tx, actor: Actor, id: string, known = false) {
+  const f = await base.lock(tx, "fulfillments", id, "Parcel");
+  const order = await base.lock(tx, "orders", f.order_id);
+  const row = await base.setStatus(tx, "fulfillments", id, "delivered", "", { delivered_at: new Date() });
+  const all = await base.list(tx, "fulfillments", { order_id: order.id });
+  if (
+    order.fulfillment_status === "fulfilled" &&
+    order.status === "shipped" &&
+    all.every((x) => ["delivered", "cancelled"].includes(x.status))
+  )
+    await base.setStatus(tx, "orders", order.id, "delivered");
+  if (order.channel === "shopify" && !known)
+    await queue(tx, "shopify", "fulfillment.delivered", `delivered:${id}`, { fulfillment_id: id });
+  await audit(tx, actor, "parcel.delivered", "order", order.id, { parcel: f.number });
+  return row;
 }
 
 export function requestReturn(actor: Actor, orderId: string, input: ReturnInput) {
@@ -557,6 +727,10 @@ export function moveReturn(
           ? "completed"
           : "in_progress",
     });
+    const there = ({ approved: "open", rejected: "declined", cancelled: "canceled", closed: "closed" } as const)[
+      status as "approved"
+    ];
+    if (there) await returnToShopify(tx, row, there);
     await audit(tx, actor, `return.${status}`, "order", r.order_id, { return: r.number });
     return row;
   });
@@ -723,6 +897,7 @@ export async function completeRefund(
     const r = await base.lock(tx, "customer_returns", refund.return_id);
     if (r.status === "inspected") {
       await base.setStatus(tx, "customer_returns", r.id, "refunded");
+      await returnToShopify(tx, r, "closed");
       await base.update(tx, "orders", order.id, { return_status: "completed" });
     }
   }
@@ -735,6 +910,7 @@ export function replace(actor: Actor, returnId: string) {
     const r = await base.lock(tx, "customer_returns", returnId, "Return");
     const old = await base.lock(tx, "orders", r.order_id);
     await base.setStatus(tx, "customer_returns", returnId, "replaced");
+    await returnToShopify(tx, r, "closed");
     const order = await base.insert(tx, "orders", {
       number: await base.nextNumber(tx, "SO"),
       channel: "replacement",

@@ -110,6 +110,7 @@ const list = [
     "Approve, reject, receive, cancel or close a return.",
     v.returnMove,
     (c) => orders.moveReturn(c.actor, c.params.id!, c.body.status),
+    f,
   ),
   route(
     "POST",

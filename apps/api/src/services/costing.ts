@@ -246,7 +246,8 @@ export async function resync(tx: Tx, productId: string) {
     entity: "product",
     internal_id: productId,
   });
-  if (linked && !(await catalog.live(tx, "product", productId)))
+  const there = (linked?.data as { seen?: { status?: string } } | undefined)?.seen?.status ?? "ACTIVE";
+  if (linked && there === "ACTIVE" && !(await catalog.live(tx, "product", productId)))
     await queue(tx, "shopify", "product.publish", `product:${productId}:${crypto.randomUUID()}`, {
       product_id: productId,
     });

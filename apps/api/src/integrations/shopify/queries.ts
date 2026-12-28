@@ -1,7 +1,14 @@
 // Checked in tests against Shopify's published 2026-10 Admin schema.
 const MONEY = "{ shopMoney { amount currencyCode } }";
 export const CHECK = `query Check { shop { name } locations(first: 50) { nodes { id name isActive } } }`;
-export const PRODUCT_SET = `mutation ProductSet($identifier: ProductSetIdentifiers, $input: ProductSetInput!) { productSet(synchronous: true, identifier: $identifier, input: $input) { product { id variants(first: 100) { nodes { id sku inventoryItem { id } } } } userErrors { field message } } }`;
+const PRODUCT_FIELDS = `id title descriptionHtml vendor productType status isGiftCard category { name }
+  media(first: 10, query: "media_type:IMAGE") { nodes { ... on MediaImage { id alt image { url } } } }
+  variants(first: 100) { nodes { id sku barcodes(first: 1) { nodes { value } } price compareAtPrice inventoryQuantity selectedOptions { name value }
+    inventoryItem { id countryCodeOfOrigin harmonizedSystemCode measurement { weight { value unit } } } } pageInfo { hasNextPage } }`;
+const SHOP = "shop { name myshopifyDomain currencyCode }";
+export const PRODUCT = `query Product($id: ID!) { ${SHOP} product(id: $id) { ${PRODUCT_FIELDS} } }`;
+export const PRODUCTS_SINCE = `query ProductsSince($query: String!, $after: String) { products(first: 100, after: $after, query: $query, sortKey: UPDATED_AT) { nodes { id } pageInfo { hasNextPage endCursor } } }`;
+export const PRODUCT_SET = `mutation ProductSet($identifier: ProductSetIdentifiers, $input: ProductSetInput!) { productSet(synchronous: true, identifier: $identifier, input: $input) { product { ${PRODUCT_FIELDS} } userErrors { field message } } }`;
 export const PUBLICATIONS = `query Publications { publications(first: 50) { nodes { id channels(first: 5) { nodes { name handle app { title handle } } } } } }`;
 export const PUBLISH = `mutation Publish($id: ID!, $input: [PublicationInput!]!) { publishablePublish(id: $id, input: $input) { userErrors { field message } } }`;
 export const COLLECTION = `query Collection($handle: String!) { collectionByIdentifier(identifier: { handle: $handle }) { id } }`;
@@ -18,6 +25,7 @@ export const ORDER = `query Order($id: ID!) { order(id: $id) {
   shippingAddress { name address1 address2 city provinceCode zip countryCodeV2 phone }
   lineItems(first: 100) { nodes { id sku title variantTitle quantity currentQuantity originalUnitPriceSet ${MONEY} priceAfterAllDiscountsBeforeTaxesSet ${MONEY} taxLines { priceSet ${MONEY} } variant { id } } pageInfo { hasNextPage } }
   transactions(first: 100) { id kind status gateway processedAt errorCode amountSet ${MONEY} paymentDetails { ... on CardPaymentDetails { company } } fees { amount { amount } } }
+  fulfillments(first: 20) { id status deliveredAt trackingInfo(first: 1) { company number url } fulfillmentLineItems(first: 50) { nodes { quantity lineItem { id } } } }
   refunds(first: 100) { id createdAt totalRefundedSet ${MONEY} }
   returns(first: 50) { nodes { id status returnLineItems(first: 50) { nodes { ... on ReturnLineItem { quantity returnReasonNote fulfillmentLineItem { lineItem { id } } } } } } }
 } }`;
@@ -32,3 +40,13 @@ export const CANCEL = `mutation Cancel($id: ID!, $note: String) { orderCancel(or
 export const PAYOUTS = `query Payouts { shopifyPaymentsAccount { payouts(first: 50, reverse: true) { nodes { id status issuedAt net { amount currencyCode } summary { chargesGross { amount } chargesFee { amount } refundsFeeGross { amount } refundsFee { amount } adjustmentsGross { amount } adjustmentsFee { amount } } } } } }`;
 export const WEBHOOKS = `query Webhooks { webhookSubscriptions(first: 100) { nodes { id topic uri } } }`;
 export const WEBHOOK_CREATE = `mutation WebhookCreate($topic: WebhookSubscriptionTopic!, $uri: String!) { webhookSubscriptionCreate(topic: $topic, webhookSubscription: { uri: $uri, format: JSON }) { userErrors { field message } } }`;
+export const RETURNABLE = `query Returnable($id: ID!) { order(id: $id) {
+  returns(first: 50) { nodes { id status returnLineItems(first: 50) { nodes { ... on ReturnLineItem { returnReasonNote } } } } }
+  fulfillments(first: 20) { status fulfillmentLineItems(first: 50) { nodes { id quantity lineItem { id } } } }
+} }`;
+export const RETURN_STATUS = `query ReturnStatus($id: ID!) { return(id: $id) { status } }`;
+export const RETURN_CREATE = `mutation ReturnCreate($input: ReturnInput!) { returnCreate(returnInput: $input) { return { id } userErrors { field message } } }`;
+export const RETURN_APPROVE = `mutation ReturnApprove($input: ReturnApproveRequestInput!) { returnApproveRequest(input: $input) { userErrors { field message } } }`;
+export const RETURN_DECLINE = `mutation ReturnDecline($input: ReturnDeclineRequestInput!) { returnDeclineRequest(input: $input) { userErrors { field message } } }`;
+export const RETURN_CANCEL = `mutation ReturnCancel($id: ID!) { returnCancel(id: $id) { userErrors { field message } } }`;
+export const RETURN_CLOSE = `mutation ReturnClose($id: ID!) { returnClose(id: $id) { userErrors { field message } } }`;

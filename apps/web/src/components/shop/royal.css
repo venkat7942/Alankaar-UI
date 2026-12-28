@@ -80,7 +80,7 @@
   font: 0.75rem/1.5 var(--small);
   color: #f0d9ae;
 }
-/* The low, wide arch of the design: a gold line, and the picture clipped inside it. */
+/* The low, wide arch of the design: a gold line, and the picture clipped inside it. No blend modes inside: browsers then let the moving light out over the round corners. */
 .s-arch {
   position: relative;
   isolation: isolate;
@@ -111,7 +111,6 @@
   margin: -6.5% 0 0 -6.5%;
   border-radius: 50%;
   background: radial-gradient(circle, rgb(255 206 105 / 0.6), rgb(255 160 50 / 0.2) 40%, transparent 68%);
-  mix-blend-mode: screen;
   opacity: 0.6;
 }
 /* The points are measured on the whole picture, so they only fit where it is shown whole. */
@@ -122,8 +121,7 @@
 }
 .s-glint {
   inset: -10% 0;
-  background: linear-gradient(105deg, transparent 38%, rgb(255 238 180 / 0.5) 50%, transparent 62%);
-  mix-blend-mode: soft-light;
+  background: linear-gradient(105deg, transparent 38%, rgb(255 238 180 / 0.2) 50%, transparent 62%);
   opacity: 0;
 }
 .s-motes {

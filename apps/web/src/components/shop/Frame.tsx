@@ -3,33 +3,13 @@ import type { ReactNode } from "react";
 import type { Answer } from "@alankara/shared/dto/answers";
 import { HOUSE_LINE } from "@alankara/shared/utilities/house";
 import Header from "./Header";
+import { menuOf } from "./goods";
 import Lotus from "./Lotus";
 import Ticker from "./Ticker";
 import "./shop.css";
 
 /** The website around a page. The admin's previews use the same one. */
 export default function Frame({ shop: s, children }: { shop: Answer<"/site/shop">; children: ReactNode }) {
-  // Until a menu is published, it leads to what there is.
-  const mains = s.categories.filter((c) => !c.parent_id && c.products > 0),
-    chosen = mains.filter((c) => c.featured),
-    links = s.navigation.length
-      ? s.navigation
-      : mains.length
-        ? [
-            { label: "Home", link: "/" },
-            ...(chosen.length ? chosen : mains).slice(0, 7).map((c) => ({ label: c.name, link: `/shop/${c.slug}` })),
-            { label: "Shop All", link: "/shop" },
-          ]
-        : [];
-  const menu = links.map((l) => {
-    const main = s.categories.find((c) => `/shop/${c.slug}` === l.link);
-    return {
-      ...l,
-      inside: s.categories
-        .filter((c) => main && c.parent_id === main.id && c.products > 0)
-        .map((c) => ({ label: c.name, link: `/shop/${c.slug}` })),
-    };
-  });
   return (
     <div className={`shop ${s.practice ? "s-sample" : ""}`}>
       <a href="#content" className="s-skip">
@@ -42,7 +22,7 @@ export default function Frame({ shop: s, children }: { shop: Answer<"/site/shop"
       ) : (
         <Ticker text={HOUSE_LINE} />
       )}
-      <Header name={s.name} links={menu} />
+      <Header name={s.name} links={menuOf(s)} />
       <main id="content">{children}</main>
       <footer className="s-foot">
         <Link href="/" className="s-brand">

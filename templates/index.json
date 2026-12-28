@@ -160,6 +160,13 @@
         "eyebrow": "For life's beautiful moments",
         "title": "Celebrate Every Occasion"
       }
+    },
+    "gallery": {
+      "type": "royal-gallery",
+      "settings": {
+        "title": "Jewellery we love",
+        "text": "From museums and collections, not for sale here."
+      }
     }
   },
   "order": [
@@ -167,6 +174,7 @@
     "collections",
     "sarees",
     "favourites",
-    "occasions"
+    "occasions",
+    "gallery"
   ]
 }

@@ -6,7 +6,8 @@
         "show_collection_description": true,
         "show_collection_image": false,
         "color_scheme": "background-1",
-        "menu": "main-menu"
+        "menu": "main-menu",
+        "eyebrow": "The Alankara Collection"
       }
     },
     "product-grid": {

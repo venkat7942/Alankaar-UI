@@ -1,0 +1,13 @@
+{
+  "sections": {
+    "main": {
+      "type": "royal-wishlist",
+      "settings": {
+        "title": "Your wishlist"
+      }
+    }
+  },
+  "order": [
+    "main"
+  ]
+}

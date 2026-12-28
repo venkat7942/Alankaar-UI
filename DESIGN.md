@@ -22,7 +22,14 @@ Text needs a contrast of 4.5 to 1. Fields are ivory with dark text.
 
 ## Type
 
-Georgia for names, headings and text. Arial for prices, buttons and the small lines above headings. Buttons and those lines are spaced capitals. Hero 43 to 96 px, headings 28 to 46 px, text 16 px.
+Four free fonts (SIL Open Font License), the same files as on the website, loaded by `snippets/royal-fonts.liquid`.
+
+- **Amita**, letters in the Devanagari style: the name and the headings, never below 20 px.
+- **Great Vibes**, a flowing script: only the line above a heading, never below 27 px and never in capitals.
+- **Tiro Telugu**: text, small headings, names of goods on cards and the large price.
+- **Anek Telugu**: small lines, prices on cards and buttons. Buttons are spaced capitals.
+
+Hero 43 to 96 px, headings 28 to 46 px, text 16 px.
 
 ## Spacing and composition
 

@@ -157,7 +157,7 @@
       <header-drawer data-breakpoint="{% if section.settings.menu_type_desktop == 'drawer' %}desktop{% else %}tablet{% endif %}">
         <details id="Details-menu-drawer-container" class="menu-drawer-container">
           <summary class="header__icon header__icon--menu header__icon--summary link focus-inset" aria-label="{{ 'sections.header.menu' | t }}">
-            <span class="royal-word">{{ 'sections.header.menu' | t }}</span>
+            <span class="royal-word"><span aria-hidden="true">☰ </span>{{ 'sections.header.menu' | t }}</span>
             <span>
               {% render 'icon-hamburger' %}
               {% render 'icon-close' %}
@@ -597,7 +597,7 @@
       <details-modal class="header__search">
         <details>
           <summary class="header__icon header__icon--search header__icon--summary link focus-inset modal__toggle" aria-haspopup="dialog" aria-label="{{ 'general.search.search' | t }}">
-            <span class="royal-word">{{ 'general.search.search' | t }}</span>
+            <span class="royal-word"><span aria-hidden="true">⌕ </span>{{ 'general.search.search' | t }}</span>
             <span>
               <svg class="modal__toggle-open icon icon-search" aria-hidden="true" focusable="false">
                 <use href="#icon-search">
@@ -699,11 +699,7 @@
         {%- endcase -%}
       {%- endfor -%}
 
-      {%- if section.settings.wishlist_page != blank -%}
-        <a href="{{ section.settings.wishlist_page.url }}" class="header__icon header__icon--wishlist link focus-inset no-js-hidden">
-          <span class="royal-word">{{ 'royal.wishlist.title' | t }} (<b data-royal-wish-count>0</b>)</span>
-        </a>
-      {%- endif -%}
+      {%- render 'royal-wishlist-link', page: section.settings.wishlist_page -%}
 
       <a href="{{ routes.cart_url }}" class="header__icon header__icon--cart link focus-inset" id="cart-icon-bubble">
         {%- render 'royal-bag' -%}
@@ -915,7 +911,7 @@
       "type": "page",
       "id": "wishlist_page",
       "label": "Wishlist page",
-      "info": "Create a page, give it the template \"wishlist\", and choose it here. Without it, the link in the header is hidden."
+      "info": "Optional. The wishlist works without a page. For an address of its own, create a page, give it the template \"wishlist\", and choose it here."
     },
     {
       "type": "select",

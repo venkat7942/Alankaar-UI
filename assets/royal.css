@@ -1,6 +1,6 @@
 /*
   Alankara Royal: the look of the Alankara website on Shopify.
-  Royal purple, gold lines, a serif, photos in arches. The colors come from Theme settings, Colors;
+  Royal purple, gold lines, letters in the Indian style, photos in arches. The colors come from Theme settings, Colors;
   the shades below have no setting of their own. 1rem is 10px in this theme.
 */
 .royal {
@@ -15,7 +15,8 @@
   --royal-frame: #422653;
   --royal-sale: #ffb3bf;
   --royal-gold: rgb(var(--color-base-accent-2));
-  --royal-small: Arial, Helvetica, sans-serif;
+  --royal-small: 'Anek Telugu Variable', Arial, sans-serif;
+  --royal-script: 'Great Vibes', 'Amita', cursive;
   letter-spacing: 0;
   color: rgb(var(--color-foreground));
 }
@@ -46,17 +47,28 @@ body.royal {
   letter-spacing: 0;
   color: inherit;
 }
+/* The Indian letters are for the name and large headings. Small headings and names of goods stay easy to read. */
+.royal :is(h4, h5, .h4, .h5, .card__heading, .cart-item__name, .cart-notification__heading, .predictive-search__heading, .predictive-search__item-heading, .menu-drawer__account, .facets__heading, .accordion__title) {
+  font-family: var(--font-body-family);
+}
 .royal :focus-visible {
   outline: 0.2rem solid var(--royal-name);
   outline-offset: 0.3rem;
   box-shadow: none;
 }
-.royal .caption-with-letter-spacing,
-.royal-eyebrow {
+.royal .caption-with-letter-spacing {
   margin: 0;
-  font: 1.15rem/1.5 var(--royal-small);
-  letter-spacing: 0.27em;
-  text-transform: uppercase;
+  font: 1.25rem/1.5 var(--royal-small);
+  letter-spacing: 0.04em;
+  text-transform: none;
+  color: var(--royal-soft);
+}
+.royal-eyebrow,
+.royal .product__info-container > .product__text.caption-with-letter-spacing {
+  margin: 0;
+  font: 400 clamp(2.72rem, 2.6vw, 3.52rem)/1.2 var(--royal-script);
+  letter-spacing: 0;
+  text-transform: none;
   color: var(--royal-soft);
 }
 .royal-title {
@@ -79,7 +91,7 @@ body.royal {
 /* Buttons and fields */
 .royal :is(.button, .shopify-challenge__button, .customer button, .shopify-payment-button__button--unbranded) {
   min-height: 4.6rem;
-  padding: 1.2rem 2rem;
+  padding: 1.4rem 2rem 1rem;
   background: rgb(var(--color-base-accent-1));
   border: 1px solid #d1ae73;
   border-radius: 0;
@@ -257,6 +269,15 @@ body.royal {
 .royal .header {
   max-width: none;
 }
+.royal .header.page-width:not(.drawer-menu),
+.royal .header.page-width.drawer-menu {
+  padding-inline: 5%;
+}
+.royal .header > .header__heading-link,
+.royal .header .header__heading-link {
+  margin: 0;
+  padding: 0;
+}
 .royal .header > .header__heading-link,
 .royal .header .header__heading {
   line-height: normal;
@@ -283,7 +304,9 @@ body.royal {
 .royal .header__icon--menu > span + span {
   display: none;
 }
-.royal .header__icon .royal-word {
+.royal .header__icon .royal-word,
+.royal .header__icon .royal-word > span {
+  position: static;
   display: inline;
   height: auto;
 }
@@ -545,6 +568,40 @@ body.royal {
   object-fit: cover;
   object-position: center 30%;
 }
+.royal-pieces {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 15.2rem), 1fr));
+  gap: 2.6rem 1.4rem;
+  margin: 2.7rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+.royal-pieces figure {
+  margin: 0;
+}
+.royal-pieces img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  object-fit: cover;
+  background: var(--royal-frame);
+  border: 1px solid var(--royal-edge);
+}
+.royal-pieces figcaption {
+  margin-top: 1rem;
+  line-height: 1.35;
+}
+.royal-pieces small {
+  display: block;
+  margin-top: 0.4rem;
+  font: 1.25rem/1.5 var(--royal-small);
+  color: var(--royal-soft);
+  overflow-wrap: anywhere;
+}
+.royal-pieces small a {
+  color: inherit;
+}
 .royal-all {
   margin: 3rem 0 0;
 }
@@ -554,6 +611,12 @@ body.royal {
   min-height: 4.4rem;
   color: inherit;
   text-underline-offset: 0.4rem;
+}
+@media screen and (min-width: 760px) {
+  .royal-pieces {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    column-gap: 2.2rem;
+  }
 }
 @media screen and (min-width: 750px) {
   .royal-hero {
@@ -740,6 +803,10 @@ body.royal {
 .royal .collection-hero__inner {
   padding-block: 1rem 2rem;
 }
+.royal .collection-hero__text-wrapper {
+  width: 100%;
+  text-align: center;
+}
 .royal .collection-hero__title {
   margin: 0;
   font-size: clamp(3rem, 4vw, 4.6rem);
@@ -807,7 +874,7 @@ body.royal {
   line-height: 1.15;
 }
 .royal .product .price--large {
-  font: 3rem/1.2 var(--font-heading-family);
+  font: 3rem/1.2 var(--font-body-family);
   color: rgb(var(--color-foreground));
 }
 .royal .product .price--large .price-item--regular {

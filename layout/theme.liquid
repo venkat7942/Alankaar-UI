@@ -17,7 +17,7 @@
     {%- endunless -%}
 
     <title>
-      {{ page_title }}
+      {% if template == 'search.wishlist' %}{{ 'royal.wishlist.title' | t }}{% else %}{{ page_title }}{% endif %}
       {%- if current_tags %} &ndash; tagged "{{ current_tags | join: ', ' }}"{% endif -%}
       {%- if current_page != 1 %} &ndash; Page {{ current_page }}{% endif -%}
       {%- unless page_title contains shop.name %} &ndash; {{ shop.name }}{% endunless -%}
@@ -43,6 +43,8 @@
       endif
     %}
 
+    {% render 'royal-fonts' %}
+
     {% style %}
       {{ settings.type_body_font | font_face: font_display: 'swap' }}
       {% if body_font_bold %}{{ body_font_bold | font_face: font_display: 'swap' }}{% endif %}
@@ -51,12 +53,12 @@
       {{ settings.type_header_font | font_face: font_display: 'swap' }}
 
       :root {
-        --font-body-family: {% if settings.type_body_font.system? %}Georgia, 'Times New Roman', {% endif %}{{ settings.type_body_font.family }}, {{ settings.type_body_font.fallback_families }};
+        --font-body-family: {% if settings.type_body_font.system? %}'Tiro Telugu', Georgia, {% endif %}{{ settings.type_body_font.family }}, {{ settings.type_body_font.fallback_families }};
         --font-body-style: {{ settings.type_body_font.style }};
         --font-body-weight: {{ settings.type_body_font.weight }};
         --font-body-weight-bold: {{ settings.type_body_font.weight | plus: 300 | at_most: 1000 }};
 
-        --font-heading-family: {% if settings.type_header_font.system? %}Georgia, 'Times New Roman', {% endif %}{{ settings.type_header_font.family }}, {{ settings.type_header_font.fallback_families }};
+        --font-heading-family: {% if settings.type_header_font.system? %}'Amita', Georgia, {% endif %}{{ settings.type_header_font.family }}, {{ settings.type_header_font.fallback_families }};
         --font-heading-style: {{ settings.type_header_font.style }};
         --font-heading-weight: {{ settings.type_header_font.weight }};
 

@@ -12,3 +12,22 @@ it("the screens hold no database client and nothing of the API app", () => {
   for (const f of code)
     expect(read(`web/src/${f}`), f).not.toMatch(/apps\/api|@alankara\/api|DATABASE_URL|SUPABASE_SECRET_KEY/);
 });
+it("nothing reaches past the door to Shopify, so it can move to a service of its own", () => {
+  const files = readdirSync(new URL("../../src", import.meta.url), { recursive: true })
+    .map(String)
+    .filter((f) => f.endsWith(".ts"));
+  for (const f of files) {
+    const imports = [...read(`api/src/${f}`).matchAll(/from "([^"]+)"/g)].map((m) => m[1]!);
+    if (f.startsWith("integrations/shopify/"))
+      // The Shopify side knows the contract and the settings. Never the database, the services or a controller.
+      expect(
+        imports.filter((i) => /repositories|services|controllers|middleware/.test(i)),
+        f,
+      ).toEqual([]);
+    else
+      expect(
+        imports.filter((i) => /shopify\/(adapter|queries)$/.test(i)),
+        f,
+      ).toEqual([]);
+  }
+});

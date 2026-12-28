@@ -4,6 +4,7 @@ import { write, type Tx } from "@/repositories/db";
 import { setCompliance, termsInShipment } from "@/repositories/purchasing";
 import type { Actor } from "@alankara/shared/types/actor";
 import { alreadyPaid } from "@alankara/shared/utilities/buying";
+import { IMPORT_CHECK_KEYS, IMPORT_CHECKS, type ImportCheck } from "@alankara/shared/utilities/importing";
 import type { Values } from "@alankara/shared/utilities/fields";
 import { AppError, conflict, invalid } from "@/utilities/errors";
 import { toUsdMinor } from "@/utilities/money";
@@ -155,12 +156,22 @@ export function move(actor: Actor, id: string, status: string, note: string) {
     return row;
   });
 }
-export function reviewCompliance(actor: Actor, id: string, input: { status: "cleared" | "blocked"; notes: string }) {
+export function reviewCompliance(
+  actor: Actor,
+  id: string,
+  input: { status: "cleared" | "blocked"; notes: string; checks: ImportCheck[] },
+) {
   requireRole(actor, "procurement");
+  const open = IMPORT_CHECK_KEYS.filter((k) => !input.checks.includes(k));
+  if (input.status === "cleared" && open.length)
+    throw invalid(`Not checked yet: ${open.map((k) => IMPORT_CHECKS[k]).join("; ")}.`);
   return write(actor, async (tx) => {
     await base.lock(tx, "shipments", id);
-    await setCompliance(tx, id, input.status, input.notes, actor.userId);
-    await audit(tx, actor, `shipment.compliance_${input.status}`, "shipment", id, { notes: input.notes });
+    await setCompliance(tx, id, input, actor.userId);
+    await audit(tx, actor, `shipment.compliance_${input.status}`, "shipment", id, {
+      notes: input.notes,
+      checks: input.checks,
+    });
     return { id, ...input };
   });
 }

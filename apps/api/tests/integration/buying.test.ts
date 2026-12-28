@@ -1,3 +1,4 @@
+import { IMPORT_CHECK_KEYS } from "@alankara/shared/utilities/importing";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import * as bills from "@/services/bills";
 import * as costing from "@/services/costing";
@@ -79,7 +80,11 @@ describe("quick purchase", () => {
     await shipments.move(w.boss, made.shipment_id!, "dispatched", "");
     await shipments.move(w.boss, made.shipment_id!, "in_transit", "");
     await expect(shipments.move(w.boss, made.shipment_id!, "delivered", "")).rejects.toThrow("import compliance");
-    await shipments.reviewCompliance(w.boss, made.shipment_id!, { status: "cleared", notes: "declared" });
+    await shipments.reviewCompliance(w.boss, made.shipment_id!, {
+      status: "cleared",
+      notes: "declared",
+      checks: IMPORT_CHECK_KEYS,
+    });
     await shipments.move(w.boss, made.shipment_id!, "delivered", "");
     await count(made.shipment_id!);
 

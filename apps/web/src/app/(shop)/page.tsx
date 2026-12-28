@@ -5,7 +5,7 @@ import Home from "@/components/shop/Home";
 export const metadata: Metadata = { alternates: { canonical: "/" } };
 export default async function HomePage() {
   const [s, { sections }, url] = await Promise.all([shop(), site("/site/home"), origin()]),
-    newest = sections.length ? [] : (await site("/site/catalog", "", "sort=newest")).products;
+    products = sections.length ? [] : (await site("/site/catalog")).products;
   return (
     <>
       <Data
@@ -19,7 +19,7 @@ export default async function HomePage() {
           ...(s.footer.social.length && { sameAs: s.footer.social.map((x) => x.link) }),
         }}
       />
-      <Home shop={s} sections={sections} newest={newest} />
+      <Home shop={s} sections={sections} products={products} />
     </>
   );
 }

@@ -4,6 +4,7 @@ import Icon from "@/components/Icon";
 import HomeChat, { AskAbout } from "@/components/assistant/HomeChat";
 import { choices } from "@/components/options";
 import { day, one, Ring, Section, Table, usd, type Search } from "@/components/ui";
+import WarehouseSetup from "@/components/WarehouseSetup";
 import Unfinished from "@/components/Unfinished";
 import { api } from "@/client/api";
 import { staffPage } from "@/client/session";
@@ -42,13 +43,14 @@ export default async function Home({ searchParams }: { searchParams: Promise<Sea
     supplier: id(one(s, "supplier")),
     warehouse: id(one(s, "warehouse")),
   };
-  const [{ figures: d, best, slow }, { categories, products, suppliers, ...o }, reorder, steps, drafts] =
+  const [{ figures: d, best, slow }, { categories, products, suppliers, ...o }, reorder, steps, drafts, setup] =
       await Promise.all([
         api.get("/dashboard", { query: f }),
         choices(),
         api.get("/inventory/stock", { query: { low: 1 } }),
         api.get("/next-steps"),
         productList({ website: "draft", sort: "edited" }),
+        api.get("/warehouse-setup"),
       ]),
     warehouses = o.warehouses.map((w) => ({ id: w.value, name: w.label }));
   const can = (...r: string[]) => actor.roles.some((x) => ["admin", "auditor", ...r].includes(x));
@@ -111,6 +113,9 @@ export default async function Home({ searchParams }: { searchParams: Promise<Sea
           View website
         </a>
       </nav>
+      {may("warehouse", "procurement") && setup.some((x) => !x.done) && (
+        <WarehouseSetup steps={setup} mayTick={actor.roles.includes("admin")} brief />
+      )}
       <div className="halves">
         <Section title="Recommended next steps">
           {steps.length ? (

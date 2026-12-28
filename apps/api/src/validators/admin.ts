@@ -180,3 +180,24 @@ export const location = z.object({
   warehouse_id: uuid,
   location_id: z.string().regex(/^gid:\/\/shopify\/Location\/\d+$/, "Choose a Shopify location."),
 });
+export const dutyRate = z.object({
+  hs_code: z
+    .string()
+    .transform((v) => v.replace(/[\s.]/g, ""))
+    .refine((v) => /^\d{4,10}$/.test(v), "Enter 4 to 10 digits, for example 7117.19."),
+  duty_bp: z.number({ error: "Enter the duty in percent." }).int().min(0).max(100_000),
+  note: text(500),
+  confirmed_on: day,
+});
+export const countStart = z.object({ bin_id: uuid, note: text(500) });
+const counted = z.object({ variant_id: uuid, counted: nullable(count) });
+export const countLines = z.object({ lines: z.array(counted).min(1).max(500) });
+export const countFound = counted.extend({ counted: count });
+export const labels = z
+  .object({
+    variant: uuid.optional(),
+    shipment: uuid.optional(),
+    warehouse: uuid.optional(),
+    copies: z.coerce.number().int().min(1).max(500).default(1),
+  })
+  .refine((l) => [l.variant, l.shipment, l.warehouse].filter(Boolean).length === 1);

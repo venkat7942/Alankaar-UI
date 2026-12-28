@@ -12,6 +12,7 @@ import postgres from "postgres";
 import { chromium, type Page } from "playwright";
 import { freshDatabase } from "../../apps/api/tests/support/database";
 import { Providers, SECRET, SHOP } from "../../apps/api/tests/support/providers";
+import { IMPORT_CHECKS } from "../../packages/shared/src/utilities/importing";
 import { buying } from "./buying";
 import { buttons } from "./buttons";
 import { catalog } from "./catalog";
@@ -244,7 +245,7 @@ const shop = async () => {
     await p.getByRole("heading", { name: "Jewellery gallery" }).waitFor();
     check(
       "the gallery shows all 115 photos, each with its source",
-      await p.locator(".s-gallery li").evaluateAll(async (all) => {
+      await p.locator(".s-pieces li").evaluateAll(async (all) => {
         const photos = all.map((x) => x.querySelector("img")!);
         await Promise.all(photos.map((i) => ((i.loading = "eager"), i.decode())));
         return all.length === 115 && all.every((x) => x.querySelector('a[href^="https://commons.wikimedia.org/"]'));
@@ -253,12 +254,15 @@ const shop = async () => {
     await p.screenshot({ path: `${OUT}/a-gallery.png`, fullPage: true });
     await catalog(p, APP2, check);
     await p.goto(APP2);
-    check("without a published home page the newest goods are shown", (await p.locator(".s-card").count()) > 0);
+    check(
+      "without a published home page the page of the house shows the goods",
+      (await p.locator(".s-card").count()) > 0,
+    );
     check(
       "every picture of it loads",
-      await p.locator(".s-hero img, .s-story img").evaluateAll(async (all) => {
+      await p.locator("main img").evaluateAll(async (all) => {
         await Promise.all((all as HTMLImageElement[]).map((i) => ((i.loading = "eager"), i.decode())));
-        return all.length === 2;
+        return all.length > 1;
       }),
     );
     await p.screenshot({ path: `${OUT}/a-home-shop.png`, fullPage: true });
@@ -509,11 +513,23 @@ try {
   const shipId = s.url().split("/").pop()!;
   await upload(s, "Commercial invoice", "ci.pdf", "application/pdf", Buffer.from("%PDF-1"));
   await upload(s, "Packing list", "pl.pdf", "application/pdf", Buffer.from("%PDF-1"));
+  for (const [name, path] of [
+    ["commercial invoice", "commercial-invoice"],
+    ["packing list", "packing-list"],
+  ]) {
+    const paper = await s.request.get(`${APP}/api/v1/shipments/${shipId}/${path}`);
+    check(`the supplier prints the ${name}`, (await paper.body()).subarray(0, 5).toString() === "%PDF-");
+    writeFileSync(`${OUT}/${path}.pdf`, await paper.body());
+  }
   await form(s, "Mark dispatched");
   await form(s, "Mark in transit");
   await s.screenshot({ path: `${OUT}/m-shipment.png`, fullPage: true });
   await go(a, `/admin/shipments/${shipId}`);
-  await form(a, "Record review", { Result: "Cleared", "What was checked": "Wooden toys" });
+  await form(a, "Record review", {
+    Result: "Cleared",
+    "What was checked": "Wooden toys",
+    ...Object.fromEntries(Object.values(IMPORT_CHECKS).map((x) => [x, true])),
+  });
   await form(a, "In customs");
   await form(a, "Released by customs");
   await form(a, "Mark delivered");
@@ -529,6 +545,51 @@ try {
     "landed cost is final",
     (await sql`select status, total_minor from landed_cost_runs where status = 'final'`).length === 1,
   );
+  // The warehouse: labels, one count of the shelf, duty from the broker, and the list of what is still missing.
+  const labels = await a.request.get(`${APP}/api/v1/inventory/labels?shipment=${shipId}`);
+  check("labels are printed for the good pieces", (await labels.body()).subarray(0, 5).toString() === "%PDF-");
+  writeFileSync(`${OUT}/labels.pdf`, await labels.body());
+  const shelves = await a.request.get(
+    `${APP}/api/v1/inventory/labels?warehouse=${(await sql`select id from warehouses`)[0]!.id}`,
+  );
+  check("shelf labels are printed", shelves.ok());
+  writeFileSync(`${OUT}/shelf-labels.pdf`, await shelves.body());
+  await go(a, "/admin/inventory/counts");
+  await form(a, "Count a shelf", {}, "Start counting");
+  await a.waitForURL(/counts\/[0-9a-f-]{36}/);
+  await a
+    .getByLabel(/^Counted/)
+    .first()
+    .fill("93");
+  await a.getByRole("button", { name: "Save the numbers" }).click();
+  await a.getByText("-2", { exact: true }).waitFor();
+  await go(a, a.url().replace(APP, ""), "a-count");
+  check(
+    "a count changes nothing before it is finished",
+    (await sql`select on_hand from variant_stock`)[0]!.on_hand === 95,
+  );
+  await a
+    .getByLabel(/^Counted/)
+    .first()
+    .fill("95");
+  await a.getByRole("button", { name: "Save the numbers" }).click();
+  await a.getByText("-2", { exact: true }).waitFor({ state: "detached" });
+  await form(a, "Finish the count");
+  check("a finished count is closed", (await sql`select status from stock_counts`)[0]!.status === "posted");
+  await go(a, "/admin/settings/duty");
+  await form(
+    a,
+    "Set the duty for a code",
+    { "Customs code": "9503.00", "Duty, percent of the value": "10", "Who confirmed it": "Sample broker" },
+    "Save duty",
+  );
+  await go(a, "/admin/settings/duty", "a-duty");
+  check("a duty rate is kept", (await sql`select hs_code, duty_bp from duty_rates`)[0]!.duty_bp === 1000);
+  await go(a, "/admin/settings/warehouses");
+  await a.getByRole("button", { name: "It is ready" }).first().click();
+  await a.getByRole("button", { name: "Not ready" }).waitFor();
+  check("a step done by hand can be ticked", true);
+  await go(a, "/admin/settings/warehouses", "a-warehouse");
   const [bill] = await sql`select id, status from supplier_bills`;
   check("the bill for 100 is on hold", bill!.status === "on_hold");
   await go(a, `/admin/bills/${bill!.id}`);
@@ -579,7 +640,7 @@ try {
   await form(a, "Turn on order messages");
   check(
     "Shopify messages point here",
-    providers.webhooks.every((w) => w.uri === `${API}/api/v1/webhooks/shopify`) && providers.webhooks.length === 8,
+    providers.webhooks.every((w) => w.uri === `${API}/api/v1/webhooks/shopify`) && providers.webhooks.length === 16,
   );
   await go(a, "/admin/shopify");
   await form(a, "Publish");

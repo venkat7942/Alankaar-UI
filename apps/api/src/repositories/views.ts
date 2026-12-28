@@ -354,7 +354,7 @@ export const stock = async (
     >`select v.id as variant_id, v.product_id, v.sku, v.barcode, p.name, v.title, w.code as warehouse, s.on_hand, s.reserved, s.available, v.reorder_level, v.reorder_quantity,
   (select coalesce(sum(l.quantity - l.received - l.missing), 0)::int from po_lines l join purchase_orders o on o.id = l.purchase_order_id where l.variant_id = v.id and o.warehouse_id = s.warehouse_id and o.status in ('sent','accepted','in_procurement','ready_to_ship','shipped','partially_received')) as incoming,
   (select string_agg(distinct trim(b.rack || ' ' || b.code), ', ') from lot_stock x join lots l on l.id = x.lot_id join bins b on b.id = x.bin_id where l.variant_id = v.id and b.warehouse_id = s.warehouse_id and x.on_hand > 0) as bins
-  from variant_stock s join variants v on v.id = s.variant_id join products p on p.id = v.product_id join warehouses w on w.id = s.warehouse_id where true ${p.low ? tx`and s.available <= v.reorder_level` : tx``} ${p.level ? tx`and v.active and ${p.level === "out" ? tx`s.available <= 0` : p.level === "low" ? tx`s.available <= v.reorder_level and s.available > 0` : tx`s.available > v.reorder_level`}` : tx``} ${p.warehouse ? tx`and s.warehouse_id = ${p.warehouse}` : tx``} ${p.search ? tx`and (v.sku ilike ${like(p.search)} or v.barcode = ${p.search} or p.name ilike ${like(p.search)})` : tx``} order by s.available - v.reorder_level, p.name, v.id, s.warehouse_id ${paging(tx, p)}`,
+  from variant_stock s join variants v on v.id = s.variant_id join products p on p.id = v.product_id join warehouses w on w.id = s.warehouse_id where true ${p.low ? tx`and s.available <= v.reorder_level` : tx``} ${p.level ? tx`and v.active and ${p.level === "out" ? tx`s.available <= 0` : p.level === "low" ? tx`s.available <= v.reorder_level and s.available > 0` : tx`s.available > v.reorder_level`}` : tx``} ${p.warehouse ? tx`and s.warehouse_id = ${p.warehouse}` : tx``} ${p.search ? tx`and (v.sku ilike ${like(p.search)} or v.barcode = ${p.search} or p.name ilike ${like(p.search)} or exists (select 1 from lot_stock x join lots l on l.id = x.lot_id join bins b on b.id = x.bin_id where l.variant_id = v.id and b.warehouse_id = s.warehouse_id and x.on_hand > 0 and upper(${shelf(tx)}) = upper(${p.search})))` : tx``} order by s.available - v.reorder_level, p.name, v.id, s.warehouse_id ${paging(tx, p)}`,
   );
 export const lots = async (tx: Tx, productId: string) => [
   ...(await tx<
@@ -377,6 +377,39 @@ export const movements = async (tx: Tx, p: Page & { product?: string }) =>
       (Row<"inventory_movements"> & { sku: string; bin: string; batch_number: string })[]
     >`select m.*, v.sku, trim(b.rack || ' ' || b.code) as bin, l.batch_number from inventory_movements m join variants v on v.id = m.variant_id join bins b on b.id = m.bin_id join lots l on l.id = m.lot_id where true ${p.product ? tx`and v.product_id = ${p.product}` : tx``} ${p.search ? tx`and (v.sku ilike ${like(p.search)} or m.type = ${p.search})` : tx``} order by m.id desc ${paging(tx, p)}`,
   );
+const shelf = (tx: Tx) => tx`w.code || ' ' || trim(b.rack || ' ' || b.code)`;
+export const stockCounts = async (tx: Tx, p: Page) =>
+  split(
+    await tx<
+      (Row<"stock_counts"> & { bin: string; products: number; counted: number; differences: number })[]
+    >`select c.*, ${shelf(tx)} as bin, n.* from stock_counts c join bins b on b.id = c.bin_id join warehouses w on w.id = b.warehouse_id,
+    lateral (select count(*)::int as products, count(l.counted)::int as counted, (count(*) filter (where l.counted <> l.expected))::int as differences from stock_count_lines l where l.count_id = c.id) n
+    where true ${p.id ? tx`and c.id = ${p.id}` : tx``} ${p.status?.length ? tx`and c.status = any(${p.status})` : tx``} ${p.search ? tx`and (c.number ilike ${like(p.search)} or ${shelf(tx)} ilike ${like(p.search)})` : tx``} order by c.created_at desc, c.id ${paging(tx, p)}`,
+  );
+export const stockCountLines = async (tx: Tx, countId: string) => [
+  ...(await tx<
+    (Row<"stock_count_lines"> & { sku: string; name: string; title: string; product_id: string })[]
+  >`select l.*, v.sku, v.title, v.product_id, p.name from stock_count_lines l join variants v on v.id = l.variant_id join products p on p.id = v.product_id where l.count_id = ${countId} order by p.name, v.sku`),
+];
+/** What a warehouse needs before the first box arrives. */
+export const warehouseSetup = async (tx: Tx) => {
+  const [row] = await tx<
+    {
+      business: boolean;
+      address: boolean;
+      shelves: boolean;
+      rate: boolean;
+      duty: boolean;
+      supplier: boolean;
+      product: boolean;
+    }[]
+  >`select exists (select 1 from businesses where legal_name <> '' and coalesce(address ->> 'line1', '') <> '' and coalesce(address ->> 'city', '') <> '') as business,
+    exists (select 1 from warehouses where is_default and coalesce(address ->> 'line1', '') <> '' and coalesce(address ->> 'city', '') <> '' and coalesce(address ->> 'postal_code', '') <> '') as address,
+    exists (select 1 from bins b join warehouses w on w.id = b.warehouse_id where w.is_default and b.active and b.code <> 'MAIN') as shelves,
+    exists (select 1 from exchange_rates) as rate, exists (select 1 from duty_rates) as duty,
+    exists (select 1 from suppliers where status in ('approved','active')) as supplier, exists (select 1 from products where status <> 'archived') as product`;
+  return row!;
+};
 export const binOptions = async (tx: Tx, warehouseId?: string) => [
   ...(await tx<
     { id: string; warehouse_id: string; label: string }[]

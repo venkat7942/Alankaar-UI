@@ -16,7 +16,7 @@ These are the only moves the database allows.
 ## Gates
 
 - Dispatch needs a carrier, a tracking number or airway bill, a commercial invoice and a packing list.
-- Release and delivery need the import compliance review to be cleared.
+- Release and delivery need the import compliance review to be cleared. It can be cleared only when each of its points is ticked (`packages/shared/src/utilities/importing.ts`).
 - A shipment becomes inspected only when every unit is counted as accepted, damaged, rejected or missing.
 - Publishing needs compliance cleared, a price, and a warehouse linked to a Shopify location.
 
@@ -28,8 +28,15 @@ A bill waits until its goods are counted, then each line is compared: billed uni
 
 Goods are the accepted units at the order price and the order's rate. Damaged, rejected and missing units are left out, because they are normally credited; tick the box to spread their cost over the good units instead. Each expense is shared by units, weight, value or amounts you enter, and always adds up exactly. Finalizing locks the shipment's costs. Orders shipped before that keep the cost they were shipped at.
 
+Until a customs cost is recorded, an estimate counts the duty expected from the rates in Settings, Duty: units at the order price, times the rate of the longest known code that the product's code starts with. Orders with delivery terms DDP count none. This expected duty never goes to Books, and a final cost is refused until the real amount is entered or "No duty was charged" is ticked.
+
+## Counting a shelf
+
+One open count for each shelf. Every number is kept beside what the app had at that moment. Finishing needs all products counted, and is refused if one of them moved since; then only the differences are written, as stock corrections with the number of the count.
+
 ## Stock and Shopify
 
 1. A Shopify order takes the units out of Shopify's available number by itself.
 2. We import the order and reserve the same units. Our free number drops by the same amount.
 3. We only ever send Shopify a total, and only if its number is still the one we last read. If it changed, new orders are imported first. So one sale is never taken twice, and a sale made in between is not overwritten.
+4. A parcel sent from Shopify takes the units off the shelf here, once. If the shelf holds too few, the order says so and no stock is invented.

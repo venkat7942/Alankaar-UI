@@ -4,6 +4,7 @@ import { env } from "@/config/env";
 import { shop } from "@alankara/shared/dto/responses";
 import { route } from "@/middleware/router";
 import * as admin from "@/services/admin";
+import * as duty from "@/services/duty";
 import * as jobs from "@/services/jobs";
 import * as shopify from "@/services/shopify";
 import { AppError } from "@/utilities/errors";
@@ -42,6 +43,17 @@ const list = [
   ),
   route("POST", "/settings/warehouses", ["warehouse"], "Add a warehouse.", v.warehouse, (c) =>
     admin.saveWarehouse(c.actor, c.body),
+  ),
+  route(
+    "POST",
+    "/duty-rates",
+    ["procurement", "finance"],
+    "Set the duty for a customs code. The same code again replaces it.",
+    v.dutyRate,
+    (c) => duty.saveDutyRate(c.actor, c.body),
+  ),
+  route("DELETE", "/duty-rates/:id", ["procurement", "finance"], "Remove the duty of a customs code.", null, (c) =>
+    duty.removeDutyRate(c.actor, c.params.id!),
   ),
   route("POST", "/settings/bins", ["warehouse"], "Add a rack and bin.", v.bin, (c) => admin.saveBin(c.actor, c.body)),
   route(
@@ -86,7 +98,7 @@ const list = [
     "POST",
     "/integrations/shopify/webhooks",
     ["sales"],
-    "Register this address for Shopify messages.",
+    "Register this address for Shopify messages about orders, parcels, returns and products.",
     null,
     (c) => shopify.registerWebhooks(c.actor),
     { response: z.object({ added: z.array(z.string()) }) },
@@ -141,6 +153,7 @@ const list = [
       scheduler(c.request);
       return jobs.runScheduled([
         "orders",
+        "products",
         "inventory",
         "payouts",
         "webhooks",

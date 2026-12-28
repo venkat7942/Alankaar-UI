@@ -1,8 +1,10 @@
 /** The 28 steps of the definition of done, run through the real services against a real Postgres database. */
+import { IMPORT_CHECK_KEYS } from "@alankara/shared/utilities/importing";
 import { afterAll, beforeAll, expect, it } from "vitest";
 import * as bills from "@/services/bills";
 import * as chat from "@/services/assistant/chat";
 import * as drafts from "@/services/drafts";
+import * as counts from "@/services/counts";
 import * as costing from "@/services/costing";
 import * as jobs from "@/services/jobs";
 import * as orders from "@/services/orders";
@@ -155,7 +157,11 @@ it("10-11 ships 100 units, documents required", async () => {
   await expect(shipments.move(supplier, s.id, "customs_clearance", "")).rejects.toThrow("warehouse team");
   await shipments.move(w.boss, s.id, "customs_clearance", "");
   await expect(shipments.move(w.boss, s.id, "released", "")).rejects.toThrow("compliance");
-  await shipments.reviewCompliance(w.boss, s.id, { status: "cleared", notes: "Wooden toys, checked" });
+  await shipments.reviewCompliance(w.boss, s.id, {
+    status: "cleared",
+    notes: "Wooden toys, checked",
+    checks: IMPORT_CHECK_KEYS,
+  });
   await shipments.move(w.boss, s.id, "released", "");
   await shipments.move(w.boss, s.id, "delivered", "");
 });
@@ -434,6 +440,7 @@ it("29 every read answers in its stated shape, with the whole story in the datab
     "/products/:id": variant.product_id,
     "/orders/:id": orderId,
     "/collections/:id": await id("collections"),
+    "/stock-counts/:id": (await counts.start(w.boss, { bin_id: await id("bins"), note: "" })).id,
     ...Object.fromEntries(["draft", "versions", "preview"].map((x) => [`/products/:id/${x}`, variant.product_id])),
   };
   const same: Record<string, string> = {

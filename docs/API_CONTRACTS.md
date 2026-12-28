@@ -294,6 +294,18 @@ Access: Signed in, staff role or own records. Key: scope `shipments:write`.
 
 Body: `{ origin?: string, origin_country?: string, carrier?: string, tracking_number?: string, airway_bill?: string, cartons?: integer, weight_g?: integer, customs_classification?: string, expected_at?: date or null, carried_by?: string, details?: object, draft_id?: uuid or null, lines: list of { po_line_id: uuid, quantity: integer } }`
 
+## GET /shipments/:id/commercial-invoice
+
+The commercial invoice as PDF, filled in from the shipment, for the seller to check and sign.
+
+Access: Signed in, staff role or own records. Key: scope `shipments:read`.
+
+## GET /shipments/:id/packing-list
+
+The packing list as PDF, filled in from the shipment.
+
+Access: Signed in, staff role or own records. Key: scope `shipments:read`.
+
 ## PUT /shipments/:id
 
 Update shipment details or report a problem.
@@ -316,7 +328,7 @@ Record the import compliance review.
 
 Access: admin, procurement. Key: scope `shipments:write`.
 
-Body: `{ status: "cleared" or "blocked", notes?: string }`
+Body: `{ status: "cleared" or "blocked", notes?: string, checks?: list of "broker" or "importer" or "papers" or "origin" or "fabric" or "children" or "special" }`
 
 ## POST /shipments/:id/costs
 
@@ -346,7 +358,7 @@ Estimate or finalize landed cost.
 
 Access: admin, finance, procurement.
 
-Body: `{ finalize: boolean, absorb_losses?: boolean }`
+Body: `{ finalize: boolean, absorb_losses?: boolean, no_duty?: boolean }`
 
 ## POST /supplier-bills
 
@@ -462,6 +474,12 @@ Queue the product for Shopify.
 
 Access: admin, sales. Key: scope `products:write`.
 
+## POST /products/:id/pull
+
+Bring in what was changed on this product in Shopify, now.
+
+Access: admin, sales.
+
 ## POST /variants/:id/pricing
 
 Work out margins and a suggested price. Saves nothing.
@@ -493,6 +511,48 @@ Move stock between bins or warehouses.
 Access: admin, warehouse. Key: scope `inventory:write`.
 
 Body: `{ idempotency_key: string, variant_id: uuid, from_bin_id: uuid, to_bin_id: uuid, quantity: integer }`
+
+## POST /stock-counts
+
+Start counting one shelf.
+
+Access: admin, warehouse. Key: scope `stock-counts:write`.
+
+Body: `{ bin_id: uuid, note?: string }`
+
+## PUT /stock-counts/:id/lines
+
+Keep the numbers you counted.
+
+Access: admin, warehouse. Key: scope `stock-counts:write`.
+
+Body: `{ lines: list of { variant_id: uuid, counted?: integer or null } }`
+
+## POST /stock-counts/:id/found
+
+Add a product that was on the shelf but not on the list.
+
+Access: admin, warehouse. Key: scope `stock-counts:write`.
+
+Body: `{ variant_id: uuid, counted: integer }`
+
+## POST /stock-counts/:id/post
+
+Finish the count. Every difference changes the stock, once.
+
+Access: admin, warehouse. Key: scope `stock-counts:write`.
+
+## POST /stock-counts/:id/cancel
+
+Stop a count without changing anything.
+
+Access: admin, warehouse. Key: scope `stock-counts:write`.
+
+## GET /inventory/labels
+
+Barcode labels as PDF. Give variant and copies, or shipment for every good piece, or warehouse for its shelves.
+
+Access: Any staff. Key: scope `inventory:read`.
 
 ## POST /documents
 
@@ -676,7 +736,7 @@ Change some of the business rules.
 
 Access: admin.
 
-Body: `{ settings: { matchQuantityToleranceBp?: integer, matchPriceToleranceBp?: integer, matchAmountToleranceMinor?: integer, targetMarginBp?: integer, channelFeeBp?: integer, channelFeeFixedMinor?: integer, domesticShippingMinor?: integer, separateApprover?: boolean, customerEmails?: "shopify" or "alankara", agingDays?: integer, lowStockAt?: integer, exactStock?: boolean, soldOut?: "show" or "hide", returnDays?: integer or null, assistantDays?: integer, assistantMonthlyTokens?: integer or null } }`
+Body: `{ settings: { matchQuantityToleranceBp?: integer, matchPriceToleranceBp?: integer, matchAmountToleranceMinor?: integer, targetMarginBp?: integer, channelFeeBp?: integer, channelFeeFixedMinor?: integer, domesticShippingMinor?: integer, separateApprover?: boolean, customerEmails?: "shopify" or "alankara", agingDays?: integer, lowStockAt?: integer, exactStock?: boolean, soldOut?: "show" or "hide", returnDays?: integer or null, warehouseReady?: list of "packing" or "printer" or "test_parcel", assistantDays?: integer, assistantMonthlyTokens?: integer or null } }`
 
 ## PUT /settings/business
 
@@ -684,7 +744,7 @@ Business profile and rules.
 
 Access: admin.
 
-Body: `{ name: string, legal_name?: string, email?: string or email, phone?: string, tax_id?: string, address?: { line1?: string, line2?: string, city?: string, state?: string, postal_code?: string, country?: string }, settings: { matchQuantityToleranceBp?: integer, matchPriceToleranceBp?: integer, matchAmountToleranceMinor?: integer, targetMarginBp?: integer, channelFeeBp?: integer, channelFeeFixedMinor?: integer, domesticShippingMinor?: integer, separateApprover?: boolean, customerEmails?: "shopify" or "alankara", agingDays?: integer, lowStockAt?: integer, exactStock?: boolean, soldOut?: "show" or "hide", returnDays?: integer or null, assistantDays?: integer, assistantMonthlyTokens?: integer or null } }`
+Body: `{ name: string, legal_name?: string, email?: string or email, phone?: string, tax_id?: string, address?: { line1?: string, line2?: string, city?: string, state?: string, postal_code?: string, country?: string }, settings: { matchQuantityToleranceBp?: integer, matchPriceToleranceBp?: integer, matchAmountToleranceMinor?: integer, targetMarginBp?: integer, channelFeeBp?: integer, channelFeeFixedMinor?: integer, domesticShippingMinor?: integer, separateApprover?: boolean, customerEmails?: "shopify" or "alankara", agingDays?: integer, lowStockAt?: integer, exactStock?: boolean, soldOut?: "show" or "hide", returnDays?: integer or null, warehouseReady?: list of "packing" or "printer" or "test_parcel", assistantDays?: integer, assistantMonthlyTokens?: integer or null } }`
 
 ## POST /settings/exchange-rates
 
@@ -709,6 +769,20 @@ Add a warehouse.
 Access: admin, warehouse.
 
 Body: `{ code: string, name: string, address?: { line1?: string, line2?: string, city?: string, state?: string, postal_code?: string, country?: string }, is_default?: boolean }`
+
+## POST /duty-rates
+
+Set the duty for a customs code. The same code again replaces it.
+
+Access: admin, procurement, finance. Key: scope `duty-rates:write`.
+
+Body: `{ hs_code: string, duty_bp: integer, note?: string, confirmed_on: date }`
+
+## DELETE /duty-rates/:id
+
+Remove the duty of a customs code.
+
+Access: admin, procurement, finance. Key: scope `duty-rates:write`.
 
 ## POST /settings/bins
 
@@ -758,7 +832,7 @@ Body: `{ warehouse_id: uuid, location_id: string }`
 
 ## POST /integrations/shopify/webhooks
 
-Register this address for Shopify messages.
+Register this address for Shopify messages about orders, parcels, returns and products.
 
 Access: admin, sales.
 
@@ -768,7 +842,7 @@ Run one sync job now.
 
 Access: admin, sales, finance.
 
-Body: `{ job: "webhooks" or "shopify" or "books" or "email" or "orders" or "inventory" or "payouts" or "books_reconcile" or "expire_holds" }`
+Body: `{ job: "webhooks" or "shopify" or "books" or "email" or "orders" or "products" or "inventory" or "payouts" or "books_reconcile" or "expire_holds" }`
 
 ## POST /integrations/retry
 
@@ -813,6 +887,30 @@ Access: Any staff. Key: scope `options:read`.
 Business profile, rules, rates, people and connections.
 
 Access: Any staff.
+
+## GET /duty-rates
+
+Duty by customs code, as your customs broker confirmed it.
+
+Access: Any staff. Key: scope `duty-rates:read`.
+
+## GET /warehouse-setup
+
+What the warehouse needs before the first goods arrive, and what is done.
+
+Access: Any staff. Key: scope `warehouse-setup:read`.
+
+## GET /stock-counts
+
+List counts of shelves.
+
+Access: Any staff. Key: scope `stock-counts:read`.
+
+## GET /stock-counts/:id
+
+One count with its products and differences.
+
+Access: Any staff. Key: scope `stock-counts:read`.
 
 ## GET /dashboard
 
@@ -1139,6 +1237,18 @@ Access: admin.
 This description, as an OpenAPI file.
 
 Access: Any staff. Key: any valid key.
+
+## GET /catalog/starter
+
+How much of the starter list is here.
+
+Access: admin. Key: scope `catalog:read`.
+
+## POST /catalog/starter
+
+Add the next products of the starter list: samples in a practice shop, drafts in a real one.
+
+Access: admin. Key: scope `catalog:write`.
 
 ## GET /config/statuses
 

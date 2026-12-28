@@ -16,7 +16,13 @@ type Column = { label: string; width: number; right?: boolean };
 const INK = rgb(0.13, 0.08, 0.16),
   SOFT = rgb(0.42, 0.36, 0.44),
   LINE = rgb(0.82, 0.84, 0.8);
-class Sheet {
+export async function embedFonts(pdf: PDFDocument) {
+  pdf.registerFontkit(fontkit);
+  const font = async (n: string) =>
+    pdf.embedFont(await readFile(path.join(process.cwd(), "assets", n)), { subset: true });
+  return { plain: await font("DejaVuSans.ttf"), bold: await font("DejaVuSans-Bold.ttf") };
+}
+export class Sheet {
   private page!: PDFPage;
   private y = 0;
   private constructor(
@@ -29,16 +35,9 @@ class Sheet {
   }
   static async open(title: string) {
     const pdf = await PDFDocument.create();
-    pdf.registerFontkit(fontkit);
     pdf.setTitle(title);
-    const file = (n: string) => readFile(path.join(process.cwd(), "assets", n));
-    const plain = await pdf.embedFont(await file("DejaVuSans.ttf"), { subset: true });
-    return new Sheet(
-      pdf,
-      plain,
-      await pdf.embedFont(await file("DejaVuSans-Bold.ttf"), { subset: true }),
-      new Set(plain.getCharacterSet()),
-    );
+    const { plain, bold } = await embedFonts(pdf);
+    return new Sheet(pdf, plain, bold, new Set(plain.getCharacterSet()));
   }
   private add() {
     this.page = this.pdf.addPage([612, 792]);
@@ -150,7 +149,7 @@ class Sheet {
     return this.pdf.save();
   }
 }
-const lines = (a: Address | Record<string, string>) =>
+export const addressLines = (a: Address | Record<string, string>) =>
   [a.name, a.line1, a.line2, [a.city, a.state, a.postal_code].filter(Boolean).join(", "), a.country]
     .filter(Boolean)
     .join("\n");
@@ -176,9 +175,9 @@ export function purchaseOrderPdf(actor: Actor, id: string): Promise<Pdf> {
     s.columns([
       {
         title: "Supplier",
-        body: `${supplier.legal_name || supplier.name}\n${lines(supplier.address)}\n${supplier.email}`,
+        body: `${supplier.legal_name || supplier.name}\n${addressLines(supplier.address)}\n${supplier.email}`,
       },
-      { title: "Deliver to", body: `${w.name}\n${lines(w.address)}` },
+      { title: "Deliver to", body: `${w.name}\n${addressLines(w.address)}` },
       {
         title: "Details",
         body: `Date ${localDay(po.created_at)}\nShip by ${po.expected_ship_date ?? "to be agreed"}\nCurrency ${po.currency}\nAdvance ${po.advance_bp / 100}%`,
@@ -239,8 +238,8 @@ export async function invoicePdf(actor: Actor, id: string): Promise<Pdf> {
   s.text(b.legal_name || b.name, { size: 12, bold: true, gap: 8 });
   s.text(`Invoice ${order.invoice_number}`, { size: 18, bold: true, gap: 8 });
   s.columns([
-    { title: "From", body: `${lines(b.address)}\n${b.email}` },
-    { title: "Bill and ship to", body: `${lines(order.shipping_address)}\n${customer?.email ?? ""}` },
+    { title: "From", body: `${addressLines(b.address)}\n${b.email}` },
+    { title: "Bill and ship to", body: `${addressLines(order.shipping_address)}\n${customer?.email ?? ""}` },
     {
       title: "Details",
       body: `Order ${order.external_name || order.number}\nDate ${localDay(order.placed_at)}\nPayment ${order.payment_status.replaceAll("_", " ")}`,
@@ -281,7 +280,7 @@ export async function packingSlipPdf(actor: Actor, orderId: string, fulfillmentI
   s.text(b.name, { size: 12, bold: true, gap: 8 });
   s.text(`Packing slip ${p.number}`, { size: 18, bold: true, gap: 8 });
   s.columns([
-    { title: "Ship to", body: lines(order.shipping_address) },
+    { title: "Ship to", body: addressLines(order.shipping_address) },
     { title: "Order", body: `${order.external_name || order.number}\n${localDay(order.placed_at)}` },
   ]);
   s.table(

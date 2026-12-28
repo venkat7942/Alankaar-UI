@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useRef, useState, useTransition, type ReactNode } from "react";
+import { useId, useState, useTransition, type ReactNode } from "react";
 import type { Answer } from "@alankara/shared/dto/answers";
 import { usd } from "./Card";
 
@@ -36,7 +36,9 @@ export default function Filters({
     // Ticks show at once; the list follows when it has loaded.
     [asked, setAsked] = useState(query),
     [known, setKnown] = useState(query),
-    panel = useRef<HTMLDialogElement>(null),
+    // On a computer the filters always stand at the side. On a phone they open below the button.
+    [open, setOpen] = useState(false),
+    panel = useId(),
     q = new URLSearchParams(asked);
   if (known !== query) {
     setKnown(query);
@@ -57,7 +59,7 @@ export default function Filters({
       else x.delete(key);
     });
   const flag = (key: string, on: boolean) => go((x) => (on ? x.set(key, "1") : x.delete(key)));
-  const body = (where: string) => (
+  const body = (
     <div className="s-filters">
       {filters.map((f) => (
         <fieldset key={f.key}>
@@ -111,7 +113,7 @@ export default function Filters({
         </form>
       )}
       <fieldset>
-        <legend id={`${where}-more`}>Availability</legend>
+        <legend>Availability</legend>
         <label>
           <input type="checkbox" checked={q.get("stock") === "1"} onChange={(e) => flag("stock", e.target.checked)} />
           <span>In stock</span>
@@ -129,33 +131,56 @@ export default function Filters({
   );
   return (
     <div className="s-list">
-      <aside aria-label="Filters">{body("side")}</aside>
+      <div className="s-tools">
+        <form
+          role="search"
+          key={q.get("q")}
+          onSubmit={(e) => {
+            e.preventDefault();
+            const text = String(new FormData(e.currentTarget).get("q")).trim();
+            go((x) => (text ? x.set("q", text) : x.delete("q")));
+          }}
+        >
+          <input
+            type="search"
+            name="q"
+            aria-label="Search products"
+            placeholder="Search products"
+            defaultValue={q.get("q") ?? ""}
+            autoFocus={path === "/search" && !q.get("q")}
+          />
+          <button className="btn">Search</button>
+        </form>
+        <button
+          type="button"
+          className="btn s-toggle"
+          aria-expanded={open}
+          aria-controls={panel}
+          onClick={() => setOpen(!open)}
+        >
+          Filter{chips.length ? ` (${chips.length})` : ""}
+        </button>
+        <select
+          aria-label="Sort"
+          value={q.get("sort") ?? ""}
+          onChange={(e) => go((x) => (e.target.value ? x.set("sort", e.target.value) : x.delete("sort")))}
+        >
+          {sorts.map((s) => (
+            <option key={s.value} value={s.value}>
+              {s.label}
+            </option>
+          ))}
+        </select>
+      </div>
+      <aside id={panel} aria-label="Filters" className={open ? "open" : undefined}>
+        {body}
+      </aside>
       <div className="s-found" aria-busy={busy}>
-        <div className="row between">
-          <p role="status">
-            <b>
-              {total} {total === 1 ? "product" : "products"}
-            </b>
-          </p>
-          <div className="row">
-            <button type="button" className="btn plain s-open" onClick={() => panel.current?.showModal()}>
-              Filter{chips.length ? ` (${chips.length})` : ""}
-            </button>
-            <label className="s-sort">
-              Sort
-              <select
-                value={q.get("sort") ?? ""}
-                onChange={(e) => go((x) => (e.target.value ? x.set("sort", e.target.value) : x.delete("sort")))}
-              >
-                {sorts.map((s) => (
-                  <option key={s.value} value={s.value}>
-                    {s.label}
-                  </option>
-                ))}
-              </select>
-            </label>
-          </div>
-        </div>
+        <p role="status" className="s-muted">
+          <b>
+            {total} {total === 1 ? "product" : "products"}
+          </b>
+        </p>
         {chips.length > 0 && (
           <div className="s-chips">
             {chips.map((c) => (
@@ -170,15 +195,6 @@ export default function Filters({
         )}
         {children}
       </div>
-      <dialog ref={panel} className="s-drawer" aria-label="Filters">
-        <div className="row between">
-          <h2>Filters</h2>
-          <button type="button" className="btn" onClick={() => panel.current?.close()}>
-            Show {total}
-          </button>
-        </div>
-        {body("panel")}
-      </dialog>
     </div>
   );
 }

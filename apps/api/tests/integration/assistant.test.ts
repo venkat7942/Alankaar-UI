@@ -1,3 +1,4 @@
+import { IMPORT_CHECK_KEYS } from "@alankara/shared/utilities/importing";
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import type { AssistantEvent, ConfirmCard, Part } from "@alankara/shared/dto/assistant";
 import type { Actor } from "@alankara/shared/types/actor";
@@ -462,7 +463,11 @@ describe("every other action that changes something", () => {
     const id = sent.result.href.split("/")[3]!,
       [h] = await w.sql`select number from shipments where id = ${id}`;
     await act("update_shipment", { shipment: h!.number, expected_on: "2030-01-05", now: "dispatched" });
-    await boss("POST", `/shipments/${id}/compliance`, { status: "cleared", notes: "Personal luggage" });
+    await boss("POST", `/shipments/${id}/compliance`, {
+      status: "cleared",
+      notes: "Personal luggage",
+      checks: IMPORT_CHECK_KEYS,
+    });
     const early = await ask("Receive it", [
       does("receive_goods", { shipment: h!.number, all_good: true }),
       says("Not there yet."),
@@ -491,7 +496,11 @@ describe("every other action that changes something", () => {
     const [lamps] = await w.sql`select number from purchase_orders where id = ${bill!.purchase_order_id}`,
       carried = await act("create_shipment", { purchase_orders: [lamps!.number], carried_by: "Ravi" }),
       bag = carried.result.href.split("/")[3]!;
-    await boss("POST", `/shipments/${bag}/compliance`, { status: "cleared", notes: "Personal luggage" });
+    await boss("POST", `/shipments/${bag}/compliance`, {
+      status: "cleared",
+      notes: "Personal luggage",
+      checks: IMPORT_CHECK_KEYS,
+    });
     for (const now of ["dispatched", "in_transit", "customs_clearance", "released", "delivered"])
       await act("update_shipment", { shipment: bag, now });
     await act("receive_goods", { shipment: bag, all_good: true });

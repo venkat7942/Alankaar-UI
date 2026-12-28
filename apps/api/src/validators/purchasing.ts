@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { MOMENTS, TERM_CODES } from "@alankara/shared/utilities/buying";
+import { IMPORT_CHECK_KEYS } from "@alankara/shared/utilities/importing";
 import {
   count,
   country,
@@ -86,7 +87,11 @@ export const shipmentMove = z.object({
   status: z.enum(["dispatched", "in_transit", "customs_clearance", "released", "delivered", "cancelled"]),
   note: text(1000),
 });
-export const compliance = z.object({ status: z.enum(["cleared", "blocked"]), notes: text(2000) });
+export const compliance = z.object({
+  status: z.enum(["cleared", "blocked"]),
+  notes: text(2000),
+  checks: z.array(z.enum(IMPORT_CHECK_KEYS)).default([]),
+});
 export const cost = z
   .object({
     type: z.enum(["freight", "insurance", "customs", "brokerage", "packaging", "other"]),
@@ -167,7 +172,12 @@ export const supplierReturnMove = z.object({
   status: z.enum(["approved", "cancelled", "sent_back", "disposed", "closed"]),
   tracking_number: text(100),
 });
-export const landed = z.object({ finalize: z.boolean(), absorb_losses: z.boolean().default(false) });
+export const landed = z.object({
+  finalize: z.boolean(),
+  absorb_losses: z.boolean().default(false),
+  /** Customs asked for nothing, although the rates expect duty. */
+  no_duty: z.boolean().default(false),
+});
 
 export const packages = z.object({
   packages: z

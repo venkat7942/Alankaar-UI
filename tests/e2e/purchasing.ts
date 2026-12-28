@@ -1,4 +1,5 @@
 /** Buying: a shop purchase in steps, your own supplier, an order with a payment schedule, a carried shipment and a dispute. */
+import { IMPORT_CHECKS } from "../../packages/shared/src/utilities/importing";
 import type { Page } from "playwright";
 import { reveal } from "./menu";
 import { photo } from "./photo";
@@ -120,7 +121,11 @@ export async function purchasing(p: Page, app: string, check: Check, tag = Strin
     .filter({ hasText: /import compliance/i })
     .waitFor();
   check("carried goods still need the import check", true);
-  await form("Record review", { Result: "Cleared", "What was checked": "Declared at the airport" });
+  await form("Record review", {
+    Result: "Cleared",
+    "What was checked": "Declared at the airport",
+    ...Object.fromEntries(Object.values(IMPORT_CHECKS).map((x) => [x, true])),
+  });
   await form("Mark delivered");
   await form("List the cartons", { Number: "1", Grams: "4000" }, "Save cartons");
   await form("Receive and inspect", { Accepted: "8", Damaged: "2" }, "Post receipt");

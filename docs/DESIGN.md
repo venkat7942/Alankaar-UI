@@ -296,16 +296,21 @@ Three kinds of choice look different on purpose: **tabs** are underlined and cha
 
 ### Storefront
 
-- **Header:** on a computer the name in the middle, search left, wishlist and cart right, and the menu centered below. On a phone: menu, name, cart. Sticky.
-- **Announcement:** white on brinjal, above the header. It stands still. Moving text is hard to read and needs a stop button.
-- **Home:** a brinjal hero with one tall photo in an arch, then a marigold strip of facts, categories in arches with their Telugu names, products, and one dark section with a photo and a short story.
-- **Arch:** `--arch` rounds the top of a photo like the lamp niche beside a door. Only the hero, the categories and the story use it. Product photos stay square-cornered, so the goods are seen whole.
-- **Marigold strip:** only facts that are true of every order. No promise about delivery days, returns or price.
-- **House pictures:** two museum pieces, free of rights, stand in until you add your own. Their caption says that they are not for sale. They are in `apps/web/public/shop`, with their source in `components/shop/pictures.ts`.
-- **Before the first publication:** the home page shows the newest products by itself. With no products it says that they are being added.
-- **Jewellery gallery** (`/gallery`): the owner's 115 free photos, eight of them on the first home page. They show museum pieces and other people's goods, so they never become products, and each keeps its photographer, licence and source.
-- **Grid:** two columns on a phone, four from 820 px.
-- **Product:** photos left and details right from 820 px. Title, price, stock, quantity and “Add to cart” are visible without scrolling on a laptop.
+The website follows the owner's own design page (28 December 2026). It has its own colors and type, set under `.shop` in `components/shop/shop.css`. The admin and the supplier portal keep theirs. It is in English only.
+
+- **Colors:** ground `#28143e` with a violet glow from the top and a fine gold line pattern, header `#321847`, sections a clear purple over the pattern, text `#f7e8d2`, quiet text `#e2c698`, gold `#cba66c` for the one main button of a section, `#5b3470` with a gold edge for every other button. Fields are ivory with dark text.
+- **Type:** Georgia for headings, names and text. Small lines, prices and buttons are Arial, and buttons and the lines above headings are spaced capitals.
+- **Header:** the lotus, the name and “India's Timeless Elegance” left; Search, Wishlist and Bag with their numbers right; the menu between two gold lines below. A category in the menu that has sub-categories opens them below itself, “All …” first. On a phone the name is centered and the menu opens from the side.
+- **Moving line:** the promise of the house runs above the header, with a button that stops it. It stands still for people who asked their device for less movement. An announcement, when there is one, replaces it and never moves.
+- **Home:** hero, collections in arches, a dark band with a photo, favourites, occasions. `packages/shared/src/utilities/house.ts` holds these texts. The website shows them until a home page is published, and leaves out every part that would lead to nothing. With no products it says that they are being added.
+- **Arch:** the hero and the categories. Product photos stay square-cornered, so the goods are seen whole.
+- **No photo yet:** “Photography pending” in the frame. Never a picture of something else. A category or collection without its own picture shows the first photo of its products.
+- **House picture:** one museum piece, free of rights, stands in the hero until there is a photo. Its caption says that it is not for sale. It is in `apps/web/public/shop`, with its source in `components/shop/pictures.ts`.
+- **Jewellery gallery** (`/gallery`): the owner's 115 free photos, eight of them on the home page until one is published. They show museum pieces and other people's goods, so they never become products, and each keeps its photographer, licence and source.
+- **Practice shop:** the last line of every page says that products and prices are samples.
+- **Grid:** two columns on a phone, four from 700 px, three beside the filters. A card has “Add to bag”, or “Choose options” when there is a size or color to choose.
+- **List:** search and Sort in one row above the products, the filters always at the left side from 900 px. Below that a Filter button opens them.
+- **Product:** photo left and details right from 820 px. Title, price, stock, quantity and “Add to shopping bag” are visible without scrolling on a laptop.
 - **Checkout:** 640 px column, totals always visible above the pay button, delivery time stated before payment.
 - **After payment:** order number, expected shipping time and a tracking link.
 
@@ -319,7 +324,7 @@ The target is WCAG 2.2 level AA on every surface.
 - Nothing depends on color or hover alone.
 - Pages work at 200% zoom and at 320 px wide, with no sideways scrolling outside tables.
 - Product photos describe the item. Decorative images have empty alt text.
-- Telugu text is marked `lang="te"` so screen readers pronounce it correctly.
+- Telugu text, where a record has it, is marked `lang="te"` so screen readers pronounce it correctly.
 
 ### Wording
 

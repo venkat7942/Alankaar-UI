@@ -1,6 +1,8 @@
 import Link from "next/link";
 import type { SiteCard } from "@alankara/shared/dto/site";
 import { formatMoney } from "@alankara/shared/utilities/money";
+import AddButton from "./AddButton";
+import Pending from "./Pending";
 import WishButton from "./WishButton";
 
 export const usd = (n: number) => formatMoney(n, "USD");
@@ -16,7 +18,7 @@ export default function Card({ p, first }: { p: SiteCard; first?: boolean }) {
     <li className="s-card">
       <Link href={`/products/${p.slug}`}>
         <span className="s-photo">
-          {p.image && (
+          {p.image ? (
             <img
               src={p.image.medium}
               srcSet={`${p.image.small} 480w, ${p.image.medium} 960w`}
@@ -27,8 +29,9 @@ export default function Card({ p, first }: { p: SiteCard; first?: boolean }) {
               loading={first ? "eager" : "lazy"}
               fetchPriority={first ? "high" : undefined}
             />
+          ) : (
+            <Pending />
           )}
-          {p.badge && <span className="s-badge">{p.badge}</span>}
         </span>
         <span className="s-name">{p.name}</span>
       </Link>
@@ -47,14 +50,19 @@ export default function Card({ p, first }: { p: SiteCard; first?: boolean }) {
         )}
       </span>
       <span className="s-note">
-        {p.buy !== "ok"
-          ? STATES[p.buy]
-          : p.left !== null
-            ? `Only ${p.left} left`
-            : p.colors.length > 1
-              ? `${p.colors.length} colors`
-              : ""}
+        {[
+          p.badge,
+          !p.image && "photography pending",
+          p.buy !== "ok"
+            ? STATES[p.buy]
+            : p.left !== null
+              ? `Only ${p.left} left`
+              : p.colors.length > 1 && `${p.colors.length} colors`,
+        ]
+          .filter(Boolean)
+          .join(" · ")}
       </span>
+      {p.buy === "ok" && <AddButton p={p} />}
       <WishButton id={p.id} name={p.name} />
     </li>
   );

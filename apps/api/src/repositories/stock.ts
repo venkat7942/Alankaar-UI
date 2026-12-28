@@ -77,3 +77,21 @@ export async function currentCost(tx: Tx, variantId: string) {
     select coalesce(sum(unit_cost_minor * qty) / nullif(sum(qty), 0), (select unit_cost_minor from l order by received_at desc limit 1))::numeric(16,4) as cost, bool_and(cost_status = 'final') filter (where qty > 0) as final from l`;
   return { cost: row?.cost ?? null, final: row?.final ?? false };
 }
+/** What the app believes is on one shelf. */
+export async function inBin(tx: Tx, binId: string) {
+  return [
+    ...(await tx<
+      { variant_id: string; on_hand: number }[]
+    >`select l.variant_id, sum(s.on_hand)::int as on_hand from lot_stock s join lots l on l.id = s.lot_id where s.bin_id = ${binId} group by l.variant_id having sum(s.on_hand) > 0`),
+  ];
+}
+/** One product, or everything a shipment brought in with the number of good pieces. */
+export async function toLabel(tx: Tx, of: { variant?: string; shipment?: string }) {
+  return [
+    ...(await tx<
+      { sku: string; barcode: string | null; title: string; name: string; origin_country: string; pieces: number }[]
+    >`select v.sku, v.barcode, v.title, p.name, p.origin_country, ${of.variant ? tx`1` : tx`(select coalesce(sum(l.accepted), 0)::int from receipt_lines l join receipts r on r.id = l.receipt_id where l.variant_id = v.id and r.shipment_id = ${of.shipment ?? null})`} as pieces
+    from variants v join products p on p.id = v.product_id
+    where ${of.variant ? tx`v.id = ${of.variant}` : tx`v.id in (select l.variant_id from receipt_lines l join receipts r on r.id = l.receipt_id where r.shipment_id = ${of.shipment ?? null})`} order by p.name, v.sku`),
+  ];
+}

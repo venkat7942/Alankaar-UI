@@ -40,6 +40,7 @@ export class Providers {
   orders = new Map<string, Any>();
   collections = new Map<string, string>();
   webhooks: Any[] = [];
+  currency = "USD";
   books = new Map<string, { reference: string; event: Any }>();
   emails: Any[] = [];
   shopifyCalls: string[] = [];
@@ -214,6 +215,91 @@ export class Providers {
     };
   }
 
+  /** A product as Shopify answers with it, from the few things a test cares about. */
+  productNode(p: Any): Any {
+    return {
+      id: p.id,
+      title: p.title,
+      descriptionHtml: p.descriptionHtml ?? "",
+      vendor: p.vendor ?? "alankara-test",
+      productType: p.productType ?? "",
+      status: p.status ?? "ACTIVE",
+      isGiftCard: p.isGiftCard ?? false,
+      category: null,
+      media: { nodes: p.media ?? [] },
+      variants: {
+        nodes: p.variants.map((v: Any) => ({
+          id: v.id,
+          sku: v.sku,
+          barcodes: { nodes: v.barcode ? [{ value: v.barcode }] : [] },
+          price: v.price,
+          compareAtPrice: v.compareAtPrice ?? null,
+          inventoryQuantity: this.available.get(v.inventoryItem.id) ?? 0,
+          selectedOptions: v.options ?? [{ name: "Title", value: "Default Title" }],
+          inventoryItem: {
+            id: v.inventoryItem.id,
+            countryCodeOfOrigin: null,
+            harmonizedSystemCode: null,
+            measurement: { weight: { value: v.grams ?? 0, unit: "GRAMS" } },
+          },
+        })),
+        pageInfo: { hasNextPage: false },
+      },
+    };
+  }
+  /** Somebody adds a product in Shopify's own admin. */
+  addProduct(p: Any & { variants: Any[] }): Any {
+    const row = {
+      id: this.id("Product"),
+      ...p,
+      variants: p.variants.map((v: Any) => ({
+        id: this.id("ProductVariant"),
+        inventoryItem: { id: this.id("InventoryItem") },
+        ...v,
+      })),
+    };
+    row.variants.forEach((v: Any) => this.available.set(v.inventoryItem.id, v.stock ?? 0));
+    this.products.set(row.id, row);
+    return row;
+  }
+  /** Somebody ships an order, or a part of it, in Shopify's own admin. */
+  shipThere(o: Any, quantity: number, number = "", more: Any = {}): Any {
+    const line = o.lineItems.nodes[0].id;
+    o.fulfillmentOrders.nodes[0].lineItems.nodes[0].remainingQuantity -= quantity;
+    const f = this.parcel(line, quantity, { company: "USPS", number, url: null });
+    Object.assign(f, more);
+    o.fulfillments.push(f);
+    this.touch(o);
+    return f;
+  }
+  private parcel(line: string, quantity: number, tracking: Any): Any {
+    return {
+      id: this.id("Fulfillment"),
+      status: "SUCCESS",
+      deliveredAt: null,
+      trackingInfo: [tracking],
+      fulfillmentLineItems: { nodes: [{ id: this.id("FulfillmentLineItem"), quantity, lineItem: { id: line } }] },
+    };
+  }
+  /** A customer or somebody in Shopify opens a return. */
+  returnThere(o: Any, quantity: number, status = "REQUESTED", note = "too big"): Any {
+    const r = {
+      id: this.id("Return"),
+      status,
+      returnLineItems: {
+        nodes: [
+          { quantity, returnReasonNote: note, fulfillmentLineItem: { lineItem: { id: o.lineItems.nodes[0].id } } },
+        ],
+      },
+    };
+    o.returns.nodes.push(r);
+    this.touch(o);
+    return r;
+  }
+  private findReturn(id: string): [Any, Any] {
+    for (const o of this.orders.values()) for (const r of o.returns.nodes) if (r.id === id) return [o, r];
+    throw new Error("no such return");
+  }
   private graphql({ query, variables }: { query: string; variables: Any }): Any {
     const doc = parse(query),
       bad = validate(schema, doc);
@@ -264,10 +350,60 @@ export class Providers {
             const known = old?.variants.find((y: Any) => y.id === x.id);
             const made = known ?? { id: this.id("ProductVariant"), inventoryItem: { id: this.id("InventoryItem") } };
             if (!known) this.available.set(made.inventoryItem.id, x.inventoryQuantities[0].quantity);
-            return { ...made, sku: x.sku, price: x.price };
+            return {
+              ...made,
+              sku: x.sku,
+              price: x.price,
+              compareAtPrice: x.compareAtPrice,
+              barcode: x.barcodes?.[0]?.value,
+              grams: x.inventoryItem?.measurement?.weight?.value,
+              options: x.optionValues.map((o: Any) => ({ name: o.optionName, value: o.name })),
+            };
           });
-          this.products.set(id, { id, ...v.input, variants });
-          return { productSet: { product: { id, variants: { nodes: variants } }, ...ok } };
+          this.products.set(id, { ...old, id, ...v.input, variants });
+          return { productSet: { product: this.productNode(this.products.get(id)!), ...ok } };
+        }
+        case "Product": {
+          const p = this.products.get(v.id);
+          return {
+            shop: { name: "Alankara test store", myshopifyDomain: SHOP, currencyCode: this.currency },
+            product: p ? this.productNode(p) : null,
+          };
+        }
+        case "ProductsSince":
+          return {
+            products: {
+              nodes: [...this.products.values()]
+                .filter((p) => v.query !== "status:active" || (p.status ?? "ACTIVE") === "ACTIVE")
+                .map((p) => ({ id: p.id })),
+              pageInfo: { hasNextPage: false, endCursor: null },
+            },
+          };
+        case "Returnable":
+          return { order: this.orders.get(v.id) };
+        case "ReturnStatus":
+          return { return: { status: this.findReturn(v.id)[1].status } };
+        case "ReturnCreate": {
+          const o = this.orders.get(v.input.orderId)!,
+            l = v.input.returnLineItems[0];
+          return {
+            returnCreate: { return: { id: this.returnThere(o, l.quantity, "OPEN", l.returnReasonNote).id }, ...ok },
+          };
+        }
+        case "ReturnApprove":
+        case "ReturnDecline":
+        case "ReturnCancel":
+        case "ReturnClose": {
+          const [o, r] = this.findReturn(v.id ?? v.input.id),
+            field = { ReturnApprove: "returnApproveRequest", ReturnDecline: "returnDeclineRequest" }[name as string];
+          r.status = {
+            ReturnApprove: "OPEN",
+            ReturnDecline: "DECLINED",
+            ReturnCancel: "CANCELED",
+            ReturnClose: "CLOSED",
+          }[name as string];
+          this.touch(o);
+          return { [field ?? (name === "ReturnCancel" ? "returnCancel" : "returnClose")]: ok };
         }
         case "Available":
           return {
@@ -302,11 +438,10 @@ export class Providers {
           for (const l of fo.fulfillmentOrderLineItems)
             o.fulfillmentOrders.nodes[0].lineItems.nodes.find((x: Any) => x.id === l.id).remainingQuantity -=
               l.quantity;
-          const f = {
-            id: this.id("Fulfillment"),
-            status: "SUCCESS",
-            trackingInfo: [{ number: v.fulfillment.trackingInfo.number }],
-          };
+          const part = fo.fulfillmentOrderLineItems[0],
+            line = o.fulfillmentOrders.nodes[0].lineItems.nodes.find((x: Any) => x.id === part.id).lineItem.id,
+            t = v.fulfillment.trackingInfo;
+          const f = this.parcel(line, part.quantity, { company: t.company, number: t.number, url: t.url ?? null });
           o.fulfillments.push(f);
           this.touch(o);
           return { fulfillmentCreate: { fulfillment: { id: f.id }, ...ok } };
@@ -461,6 +596,12 @@ export class Providers {
         if (path === "/shopify/api/2026-10/graphql.json") {
           if (q.headers["shopify-storefront-private-token"] !== "storefront-test") return send({ error: "auth" }, 401);
           return send(this.cart(json() as never));
+        }
+        if (path.startsWith("/cdn/")) {
+          const f = this.files.get(path);
+          if (!f) return send({}, 404);
+          s.writeHead(200, { "content-type": f.type });
+          return s.end(f.body);
         }
         if (path === "/books") {
           if (this.down.books) return send({ error: "down" }, 503);

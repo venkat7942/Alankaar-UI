@@ -58,7 +58,14 @@ export const MODULES: Module[] = [
           { href: "/admin/collections", label: "Collections" },
         ],
       },
-      { href: "/admin/inventory", label: "Stock" },
+      {
+        href: "/admin/inventory",
+        label: "Stock",
+        pages: [
+          { href: "/admin/inventory", label: "Stock" },
+          { href: "/admin/inventory/counts", label: "Counts" },
+        ],
+      },
       { href: "/admin/pricing", label: "Pricing", roles: MONEY },
       { href: "/admin/website", label: "Website", roles: ["sales"] },
     ],
@@ -106,6 +113,7 @@ export const MODULES: Module[] = [
         ],
       },
       { href: "/admin/settings/warehouses", label: "Warehouses" },
+      { href: "/admin/settings/duty", label: "Duty" },
       { href: "/admin/settings/connections", label: "Connections" },
       { href: "/admin/settings/assistant", label: "Assistant" },
       { href: "/admin/settings/demo", label: "Demo data", roles: NOBODY_ELSE },

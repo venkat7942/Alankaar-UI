@@ -8,6 +8,7 @@ import type { Actor } from "@alankara/shared/types/actor";
 import { notFound } from "@/utilities/errors";
 import { photoLinks } from "./admin";
 import { business, requireSupplier } from "./common";
+import { dutyOf } from "./duty";
 import { analyse } from "./pricing-math";
 import { scheduleOf } from "./payment-schedule";
 import { check } from "./shopify";
@@ -59,6 +60,88 @@ export const settings = (actor: Actor) =>
     people: await views.people(tx),
     connected: Object.fromEntries(Object.entries(connected).map(([k, on]) => [k, on()])),
   }));
+
+export const dutyRates = (actor: Actor) => read(actor, (tx) => base.list(tx, "duty_rates", {}, "hs_code"));
+export const stockCounts = (actor: Actor, p: Page) => read(actor, (tx) => views.stockCounts(tx, p));
+export const stockCount = (actor: Actor, id: string) =>
+  read(actor, async (tx) => ({
+    ...found((await views.stockCounts(tx, { id })).rows[0], "Stock count"),
+    lines: await views.stockCountLines(tx, id),
+    history: await history(tx, "stock_count", id),
+  }));
+/** Each thing the warehouse needs, and whether it is there. The last three are ticked by hand. */
+export const warehouseSetup = (actor: Actor) =>
+  read(actor, async (tx) => {
+    const has = await views.warehouseSetup(tx),
+      byHand = (await business(tx)).settings.warehouseReady,
+      here = "/admin/settings/warehouses",
+      step = (key: string, label: string, help: string, href: string, done: boolean) => ({
+        key,
+        label,
+        help,
+        href,
+        done,
+        by_hand: false,
+      }),
+      tick = (key: (typeof byHand)[number], label: string, help: string) => ({
+        ...step(key, label, help, here, byHand.includes(key)),
+        by_hand: true,
+      });
+    return [
+      step(
+        "business",
+        "Your business name and address",
+        "Customs papers name you as the buyer.",
+        "/admin/settings",
+        has.business,
+      ),
+      step(
+        "address",
+        "US warehouse with its full address",
+        "It is printed on orders and customs papers.",
+        here,
+        has.address,
+      ),
+      step(
+        "shelves",
+        "Shelves with their own code",
+        "At least one next to MAIN, so you find things again.",
+        here,
+        has.shelves,
+      ),
+      step(
+        "rate",
+        "Exchange rate for the rupee",
+        "Every purchase keeps the rate of its day.",
+        "/admin/settings",
+        has.rate,
+      ),
+      step(
+        "duty",
+        "Duty from your customs broker",
+        "One line for each customs code you will import.",
+        "/admin/settings/duty",
+        has.duty,
+      ),
+      step(
+        "supplier",
+        "An approved supplier",
+        "Only approved suppliers can get an order.",
+        "/admin/suppliers",
+        has.supplier,
+      ),
+      step(
+        "product",
+        "The products of the first shipment",
+        "With customs code and weight.",
+        "/admin/products",
+        has.product,
+      ),
+      tick("packing", "Packing material", "Boxes, padding, tape and a scale."),
+      tick("printer", "Label printer", "Prints 2.25 by 1.25 inch labels. Print the shelf labels first."),
+      tick("test_parcel", "One test parcel to yourself", "Pick it, pack it, ship it, and check how it arrives."),
+    ];
+  });
 
 type Filters = Omit<reports.Filters, "timezone">;
 const zoned = (f: Filters): reports.Filters => ({ ...f, timezone: env().BUSINESS_TIMEZONE });
@@ -231,6 +314,7 @@ export const shipment = async (actor: Actor, id: string) =>
           run_lines: run ? await views.landedLines(tx, run.id) : [],
           supplier: await base.find(tx, "suppliers", { id: h.supplier_id }),
           compliance: await base.find(tx, "shipment_compliance", { shipment_id: id }),
+          duty: await dutyOf(tx, id),
           receipts: await views.receiptLines(tx, { shipment: id }),
           packages: await base.list(tx, "shipment_packages", { shipment_id: id }, "number"),
           disputes: (await views.disputes(tx, { shipment: id })).rows,

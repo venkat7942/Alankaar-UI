@@ -7,6 +7,7 @@ import { create as quickPurchase } from "@/services/quick-purchase";
 import * as costing from "@/services/costing";
 import { purchaseOrderPdf } from "@/services/documents";
 import * as orders from "@/services/purchase-orders";
+import * as papers from "@/services/papers";
 import { receive } from "@/services/receiving";
 import * as shipments from "@/services/shipments";
 import * as v from "@/validators/purchasing";
@@ -134,6 +135,24 @@ const list = [
   ),
   route("POST", "/shipments", "signed_in", "Create a shipment from one or more ready orders.", v.shipment, (c) =>
     shipments.create(c.actor, c.body),
+  ),
+  route(
+    "GET",
+    "/shipments/:id/commercial-invoice",
+    "signed_in",
+    "The commercial invoice as PDF, filled in from the shipment, for the seller to check and sign.",
+    null,
+    async (c) => pdf(await papers.commercialInvoicePdf(c.actor, c.params.id!)),
+    { file: true },
+  ),
+  route(
+    "GET",
+    "/shipments/:id/packing-list",
+    "signed_in",
+    "The packing list as PDF, filled in from the shipment.",
+    null,
+    async (c) => pdf(await papers.packingListPdf(c.actor, c.params.id!)),
+    { file: true },
   ),
   route("PUT", "/shipments/:id", "signed_in", "Update shipment details or report a problem.", v.shipmentEdit, (c) =>
     shipments.edit(c.actor, c.params.id!, c.body),

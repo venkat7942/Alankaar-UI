@@ -6,6 +6,7 @@ import * as config from "@/services/config";
 import * as products from "@/services/products";
 import * as publishing from "@/services/publishing";
 import * as site from "@/services/site";
+import * as starter from "@/services/starter";
 import { notFound } from "@/utilities/errors";
 import * as v from "@/validators/catalog";
 
@@ -16,6 +17,26 @@ const entity = (value: string) => {
   return found;
 };
 const list = [
+  route(
+    "GET",
+    "/catalog/starter",
+    [],
+    "How much of the starter list is here.",
+    null,
+    (c) => starter.overview(c.actor),
+    {
+      response: a["/catalog/starter"],
+    },
+  ),
+  route(
+    "POST",
+    "/catalog/starter",
+    [],
+    "Add the next products of the starter list: samples in a practice shop, drafts in a real one.",
+    null,
+    (c) => starter.carry(c.actor),
+    { response: a["/catalog/starter"], ...f },
+  ),
   route(
     "GET",
     "/config/statuses",

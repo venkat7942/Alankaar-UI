@@ -51,7 +51,49 @@ export type ChannelOrder = {
     tax: number;
   }[];
   refunds: { externalId: string; amount: number; createdAt: string }[];
-  returns: { externalId: string; reason: string; lines: { externalLineId: string; quantity: number }[] }[];
+  /** Parcels as the channel knows them. One that is not ours yet was sent from there. */
+  fulfillments: ChannelFulfillment[];
+  returns: {
+    externalId: string;
+    status: "requested" | "open" | "closed" | "declined" | "canceled";
+    reason: string;
+    lines: { externalLineId: string; quantity: number }[];
+  }[];
+};
+export type ChannelFulfillment = {
+  externalId: string;
+  status: "success" | "cancelled" | "other";
+  carrier: string;
+  number: string;
+  url: string;
+  deliveredAt: string | null;
+  lines: { externalLineId: string; quantity: number }[];
+};
+/** A product as the channel has it now. Money in cents. */
+export type ChannelProduct = {
+  externalId: string;
+  title: string;
+  description: string;
+  brand: string;
+  type: string;
+  status: "ACTIVE" | "ARCHIVED" | "DRAFT" | "UNLISTED";
+  giftCard: boolean;
+  currency: string;
+  images: { externalId: string; url: string; alt: string }[];
+  variants: {
+    externalId: string;
+    inventoryItemId: string;
+    sku: string;
+    barcode: string;
+    price: number;
+    /** The regular price while the variant is on sale. */
+    compareAt: number | null;
+    weightGrams: number;
+    available: number;
+    origin: string;
+    hsCode: string;
+    options: Record<string, string>;
+  }[];
 };
 export type PublishProduct = {
   externalId: string | null;
@@ -64,6 +106,8 @@ export type PublishProduct = {
   status: "ACTIVE" | "ARCHIVED";
   locationId: string;
   images: { url: string; alt: string }[] | null;
+  /** Leaves these as they are there: tags of a product that came from the channel, and a description nobody changed. */
+  keep: { tags: boolean; description: boolean };
   variants: {
     id: string;
     externalId: string | null;
@@ -72,6 +116,8 @@ export type PublishProduct = {
     attributes: Record<string, string>;
     title: string;
     price: string;
+    /** The regular price, only while a sale runs. */
+    compareAt: string | null;
     weightGrams: number;
     available: number;
   }[];
@@ -88,9 +134,16 @@ export type Payout = {
 };
 export interface SalesChannel {
   check(): Promise<{ name: string; locations: { id: string; name: string }[] }>;
-  publish(
-    p: PublishProduct,
-  ): Promise<{ productId: string; variants: { sku: string; id: string; inventoryItemId: string }[] }>;
+  publish(p: PublishProduct): Promise<{
+    productId: string;
+    variants: { sku: string; id: string; inventoryItemId: string }[];
+    product: ChannelProduct;
+  }>;
+  getProduct(externalId: string): Promise<ChannelProduct | null>;
+  /** Products on sale there. Without a date, all of them. */
+  productsUpdatedSince(since: string | null): Promise<string[]>;
+  /** The bytes of a photo that `getProduct` named. */
+  photo(url: string): Promise<{ body: Buffer; mime: string } | null>;
   getAvailable(inventoryItemId: string, locationId: string): Promise<number | null>;
   /** Compare-and-set: "stale" means someone else changed the number first, so nothing was written. */
   setAvailable(
@@ -112,6 +165,14 @@ export interface SalesChannel {
   markDelivered(fulfillmentId: string): Promise<void>;
   refund(orderId: string, amount: string, currency: string, note: string, key: string): Promise<string>;
   cancel(orderId: string, note: string): Promise<void>;
+  /** Opens a return for goods that were already sent. `number` is ours, so asking twice makes one return. */
+  createReturn(
+    orderId: string,
+    number: string,
+    reason: string,
+    lines: { externalLineId: string; quantity: number }[],
+  ): Promise<string>;
+  moveReturn(returnId: string, to: "open" | "declined" | "canceled" | "closed", note: string): Promise<void>;
   payouts(): Promise<Payout[]>;
   registerWebhooks(url: string): Promise<string[]>;
 }

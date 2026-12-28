@@ -15,7 +15,7 @@ export const PICTURES: Picture[] = pictures;
 /** The photos with who made each one. Most of the licences ask for exactly this line. */
 export default function Gallery({ pictures }: { pictures: Picture[] }) {
   return (
-    <ul className="s-gallery">
+    <ul className="s-pieces">
       {pictures.map((p) => (
         <li key={p.file}>
           <figure>

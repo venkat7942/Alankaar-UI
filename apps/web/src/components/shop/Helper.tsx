@@ -18,15 +18,15 @@ function Add({ item: a }: { item: HelperAnswer["add"][number] }) {
         className="btn"
         onClick={() => {
           const { added, total } = addToCart(a.variant_id, a.quantity, a.most);
-          setDone(added ? `Added. ${total} in your cart.` : `You already have the last ${total} in your cart.`);
+          setDone(added ? `Added. ${total} in your bag.` : `You already have the last ${total} in your bag.`);
         }}
       >
         Add {a.quantity > 1 ? `${a.quantity} × ` : ""}
-        {a.name} to cart
+        {a.name} to bag
       </button>
       {done && (
         <p role="status">
-          {done} <Link href="/cart">Open cart</Link>
+          {done} <Link href="/cart">Open bag</Link>
         </p>
       )}
     </div>

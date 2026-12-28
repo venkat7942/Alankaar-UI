@@ -5,14 +5,14 @@ const line = z.object({
   quantity: z.number().int().min(1).max(20, "One order can have 20 of a product."),
 });
 const distinct = (v: { variant_id: string }[]) => new Set(v.map((l) => l.variant_id)).size === v.length;
-export const cart = z.object({ lines: z.array(line).max(50).refine(distinct, "A product is in the cart twice.") });
+export const cart = z.object({ lines: z.array(line).max(50).refine(distinct, "A product is in the bag twice.") });
 export const checkout = z.object({
   key: z.uuid(),
   lines: z
     .array(line.extend({ price_minor: minor }))
-    .min(1, "Your cart is empty.")
+    .min(1, "Your bag is empty.")
     .max(50)
-    .refine(distinct, "A product is in the cart twice."),
+    .refine(distinct, "A product is in the bag twice."),
 });
 export type CheckoutInput = z.output<typeof checkout>;
 export const practicePayment = z.object({

@@ -7260,6 +7260,154 @@
         }
       }
     },
+    "/shipments/{id}/commercial-invoice": {
+      "get": {
+        "summary": "The commercial invoice as PDF, filled in from the shipment, for the seller to check and sign.",
+        "description": "Scope: `shipments:read`.",
+        "tags": ["shipments"],
+        "x-scope": "shipments:read",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A file, or a redirect to one."
+          },
+          "401": {
+            "description": "The key is missing, wrong, expired or turned off.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The key lacks the scope or the role.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "There is no such record, or this key may not see it.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Something in the request is wrong. `details` names the fields.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests. Wait for the seconds in `Retry-After`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/shipments/{id}/packing-list": {
+      "get": {
+        "summary": "The packing list as PDF, filled in from the shipment.",
+        "description": "Scope: `shipments:read`.",
+        "tags": ["shipments"],
+        "x-scope": "shipments:read",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A file, or a redirect to one."
+          },
+          "401": {
+            "description": "The key is missing, wrong, expired or turned off.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The key lacks the scope or the role.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "There is no such record, or this key may not see it.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Something in the request is wrong. `details` names the fields.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests. Wait for the seconds in `Retry-After`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/shipments/{id}": {
       "put": {
         "summary": "Update shipment details or report a problem.",
@@ -7920,15 +8068,66 @@
                                       "type": "null"
                                     }
                                   ]
+                                },
+                                "checks": {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "string"
+                                  }
                                 }
                               },
-                              "required": ["shipment_id", "status", "notes", "reviewed_by", "reviewed_at"],
+                              "required": ["shipment_id", "status", "notes", "reviewed_by", "reviewed_at", "checks"],
                               "additionalProperties": false
                             },
                             {
                               "type": "null"
                             }
                           ]
+                        },
+                        "duty": {
+                          "type": "object",
+                          "properties": {
+                            "lines": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "po_line_id": {
+                                    "type": "string"
+                                  },
+                                  "description": {
+                                    "type": "string"
+                                  },
+                                  "hs_code": {
+                                    "type": "string"
+                                  },
+                                  "value_minor": {
+                                    "type": "number"
+                                  },
+                                  "duty_bp": {
+                                    "type": ["number", "null"]
+                                  },
+                                  "duty_minor": {
+                                    "type": "number"
+                                  }
+                                },
+                                "required": [
+                                  "po_line_id",
+                                  "description",
+                                  "hs_code",
+                                  "value_minor",
+                                  "duty_bp",
+                                  "duty_minor"
+                                ],
+                                "additionalProperties": false
+                              }
+                            },
+                            "total_minor": {
+                              "type": "number"
+                            }
+                          },
+                          "required": ["lines", "total_minor"],
+                          "additionalProperties": false
                         },
                         "lines": {
                           "type": "array",
@@ -8490,6 +8689,7 @@
                         "run",
                         "run_lines",
                         "compliance",
+                        "duty",
                         "lines",
                         "receipts",
                         "costs",
@@ -8760,6 +8960,14 @@
                     "default": "",
                     "type": "string",
                     "maxLength": 2000
+                  },
+                  "checks": {
+                    "default": [],
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "enum": ["broker", "importer", "papers", "origin", "fabric", "children", "special"]
+                    }
                   }
                 },
                 "required": ["status"]
@@ -13253,6 +13461,1024 @@
         }
       }
     },
+    "/stock-counts": {
+      "post": {
+        "summary": "Start counting one shelf.",
+        "description": "Scope: `stock-counts:write`.",
+        "tags": ["stock-counts"],
+        "x-scope": "stock-counts:write",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "bin_id": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                  },
+                  "note": {
+                    "default": "",
+                    "type": "string",
+                    "maxLength": 500
+                  }
+                },
+                "required": ["bin_id"]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Done.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["data"],
+                  "properties": {
+                    "data": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "type": ["string", "number", "null"]
+                            },
+                            "number": {
+                              "type": ["string", "null"]
+                            },
+                            "status": {
+                              "type": ["string", "null"]
+                            },
+                            "ok": {
+                              "type": ["boolean", "null"]
+                            },
+                            "supplier_id": {
+                              "type": ["string", "null"]
+                            },
+                            "product_id": {
+                              "type": ["string", "null"]
+                            },
+                            "variant_id": {
+                              "type": ["string", "null"]
+                            },
+                            "bill_id": {
+                              "type": ["string", "null"]
+                            },
+                            "credit_id": {
+                              "type": ["string", "null"]
+                            },
+                            "user_id": {
+                              "type": ["string", "null"]
+                            },
+                            "price_minor": {
+                              "type": ["number", "null"]
+                            },
+                            "repeated": {
+                              "type": ["boolean", "null"]
+                            },
+                            "queued": {
+                              "type": ["boolean", "number", "null"]
+                            }
+                          },
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The key is missing, wrong, expired or turned off.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The key lacks the scope or the role.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Not allowed in the current state.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Something in the request is wrong. `details` names the fields.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests. Wait for the seconds in `Retry-After`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "summary": "List counts of shelves.",
+        "description": "Scope: `stock-counts:read`.",
+        "tags": ["stock-counts"],
+        "x-scope": "stock-counts:read",
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "description": "Page number, from 1. A page holds up to 50 rows.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "search",
+            "in": "query",
+            "description": "Text to look for.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "description": "One status, or several separated by commas.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Done.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["data"],
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "rows": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "string"
+                              },
+                              "number": {
+                                "type": "string"
+                              },
+                              "status": {
+                                "type": "string"
+                              },
+                              "bin_id": {
+                                "type": "string"
+                              },
+                              "note": {
+                                "type": "string"
+                              },
+                              "created_by": {
+                                "type": ["string", "null"]
+                              },
+                              "created_at": {
+                                "type": "string",
+                                "format": "date-time",
+                                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                              },
+                              "posted_at": {
+                                "anyOf": [
+                                  {
+                                    "type": "string",
+                                    "format": "date-time",
+                                    "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "bin": {
+                                "type": "string"
+                              },
+                              "products": {
+                                "type": "number"
+                              },
+                              "counted": {
+                                "type": "number"
+                              },
+                              "differences": {
+                                "type": "number"
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "number",
+                              "status",
+                              "bin_id",
+                              "note",
+                              "created_by",
+                              "created_at",
+                              "posted_at",
+                              "bin",
+                              "products",
+                              "counted",
+                              "differences"
+                            ],
+                            "additionalProperties": false
+                          }
+                        },
+                        "more": {
+                          "type": "boolean"
+                        }
+                      },
+                      "required": ["rows", "more"],
+                      "additionalProperties": false
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The key is missing, wrong, expired or turned off.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The key lacks the scope or the role.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Something in the request is wrong. `details` names the fields.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests. Wait for the seconds in `Retry-After`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/stock-counts/{id}/lines": {
+      "put": {
+        "summary": "Keep the numbers you counted.",
+        "description": "Scope: `stock-counts:write`.",
+        "tags": ["stock-counts"],
+        "x-scope": "stock-counts:write",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "lines": {
+                    "minItems": 1,
+                    "maxItems": 500,
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "variant_id": {
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                        },
+                        "counted": {
+                          "anyOf": [
+                            {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 1000000
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        }
+                      },
+                      "required": ["variant_id"]
+                    }
+                  }
+                },
+                "required": ["lines"]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Done.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["data"],
+                  "properties": {
+                    "data": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "type": ["string", "number", "null"]
+                            },
+                            "number": {
+                              "type": ["string", "null"]
+                            },
+                            "status": {
+                              "type": ["string", "null"]
+                            },
+                            "ok": {
+                              "type": ["boolean", "null"]
+                            },
+                            "supplier_id": {
+                              "type": ["string", "null"]
+                            },
+                            "product_id": {
+                              "type": ["string", "null"]
+                            },
+                            "variant_id": {
+                              "type": ["string", "null"]
+                            },
+                            "bill_id": {
+                              "type": ["string", "null"]
+                            },
+                            "credit_id": {
+                              "type": ["string", "null"]
+                            },
+                            "user_id": {
+                              "type": ["string", "null"]
+                            },
+                            "price_minor": {
+                              "type": ["number", "null"]
+                            },
+                            "repeated": {
+                              "type": ["boolean", "null"]
+                            },
+                            "queued": {
+                              "type": ["boolean", "number", "null"]
+                            }
+                          },
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The key is missing, wrong, expired or turned off.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The key lacks the scope or the role.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "There is no such record, or this key may not see it.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Not allowed in the current state.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Something in the request is wrong. `details` names the fields.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests. Wait for the seconds in `Retry-After`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/stock-counts/{id}/found": {
+      "post": {
+        "summary": "Add a product that was on the shelf but not on the list.",
+        "description": "Scope: `stock-counts:write`.",
+        "tags": ["stock-counts"],
+        "x-scope": "stock-counts:write",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "variant_id": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                  },
+                  "counted": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 1000000
+                  }
+                },
+                "required": ["variant_id", "counted"]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Done.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["data"],
+                  "properties": {
+                    "data": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "type": ["string", "number", "null"]
+                            },
+                            "number": {
+                              "type": ["string", "null"]
+                            },
+                            "status": {
+                              "type": ["string", "null"]
+                            },
+                            "ok": {
+                              "type": ["boolean", "null"]
+                            },
+                            "supplier_id": {
+                              "type": ["string", "null"]
+                            },
+                            "product_id": {
+                              "type": ["string", "null"]
+                            },
+                            "variant_id": {
+                              "type": ["string", "null"]
+                            },
+                            "bill_id": {
+                              "type": ["string", "null"]
+                            },
+                            "credit_id": {
+                              "type": ["string", "null"]
+                            },
+                            "user_id": {
+                              "type": ["string", "null"]
+                            },
+                            "price_minor": {
+                              "type": ["number", "null"]
+                            },
+                            "repeated": {
+                              "type": ["boolean", "null"]
+                            },
+                            "queued": {
+                              "type": ["boolean", "number", "null"]
+                            }
+                          },
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The key is missing, wrong, expired or turned off.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The key lacks the scope or the role.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "There is no such record, or this key may not see it.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Not allowed in the current state.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Something in the request is wrong. `details` names the fields.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests. Wait for the seconds in `Retry-After`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/stock-counts/{id}/post": {
+      "post": {
+        "summary": "Finish the count. Every difference changes the stock, once.",
+        "description": "Scope: `stock-counts:write`.",
+        "tags": ["stock-counts"],
+        "x-scope": "stock-counts:write",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Done.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["data"],
+                  "properties": {
+                    "data": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "type": ["string", "number", "null"]
+                            },
+                            "number": {
+                              "type": ["string", "null"]
+                            },
+                            "status": {
+                              "type": ["string", "null"]
+                            },
+                            "ok": {
+                              "type": ["boolean", "null"]
+                            },
+                            "supplier_id": {
+                              "type": ["string", "null"]
+                            },
+                            "product_id": {
+                              "type": ["string", "null"]
+                            },
+                            "variant_id": {
+                              "type": ["string", "null"]
+                            },
+                            "bill_id": {
+                              "type": ["string", "null"]
+                            },
+                            "credit_id": {
+                              "type": ["string", "null"]
+                            },
+                            "user_id": {
+                              "type": ["string", "null"]
+                            },
+                            "price_minor": {
+                              "type": ["number", "null"]
+                            },
+                            "repeated": {
+                              "type": ["boolean", "null"]
+                            },
+                            "queued": {
+                              "type": ["boolean", "number", "null"]
+                            }
+                          },
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The key is missing, wrong, expired or turned off.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The key lacks the scope or the role.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "There is no such record, or this key may not see it.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Not allowed in the current state.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Something in the request is wrong. `details` names the fields.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests. Wait for the seconds in `Retry-After`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/stock-counts/{id}/cancel": {
+      "post": {
+        "summary": "Stop a count without changing anything.",
+        "description": "Scope: `stock-counts:write`.",
+        "tags": ["stock-counts"],
+        "x-scope": "stock-counts:write",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Done.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["data"],
+                  "properties": {
+                    "data": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "type": ["string", "number", "null"]
+                            },
+                            "number": {
+                              "type": ["string", "null"]
+                            },
+                            "status": {
+                              "type": ["string", "null"]
+                            },
+                            "ok": {
+                              "type": ["boolean", "null"]
+                            },
+                            "supplier_id": {
+                              "type": ["string", "null"]
+                            },
+                            "product_id": {
+                              "type": ["string", "null"]
+                            },
+                            "variant_id": {
+                              "type": ["string", "null"]
+                            },
+                            "bill_id": {
+                              "type": ["string", "null"]
+                            },
+                            "credit_id": {
+                              "type": ["string", "null"]
+                            },
+                            "user_id": {
+                              "type": ["string", "null"]
+                            },
+                            "price_minor": {
+                              "type": ["number", "null"]
+                            },
+                            "repeated": {
+                              "type": ["boolean", "null"]
+                            },
+                            "queued": {
+                              "type": ["boolean", "number", "null"]
+                            }
+                          },
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The key is missing, wrong, expired or turned off.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The key lacks the scope or the role.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "There is no such record, or this key may not see it.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Not allowed in the current state.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Something in the request is wrong. `details` names the fields.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests. Wait for the seconds in `Retry-After`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/inventory/labels": {
+      "get": {
+        "summary": "Barcode labels as PDF. Give variant and copies, or shipment for every good piece, or warehouse for its shelves.",
+        "description": "Scope: `inventory:read`.",
+        "tags": ["inventory"],
+        "x-scope": "inventory:read",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "A file, or a redirect to one."
+          },
+          "401": {
+            "description": "The key is missing, wrong, expired or turned off.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The key lacks the scope or the role.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Something in the request is wrong. `details` names the fields.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests. Wait for the seconds in `Retry-After`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/documents": {
       "post": {
         "summary": "Start a file upload. Returns a one-time upload address.",
@@ -15900,6 +17126,404 @@
         }
       }
     },
+    "/duty-rates": {
+      "post": {
+        "summary": "Set the duty for a customs code. The same code again replaces it.",
+        "description": "Scope: `duty-rates:write`.",
+        "tags": ["duty-rates"],
+        "x-scope": "duty-rates:write",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "hs_code": {
+                    "type": "string"
+                  },
+                  "duty_bp": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 100000
+                  },
+                  "note": {
+                    "default": "",
+                    "type": "string",
+                    "maxLength": 500
+                  },
+                  "confirmed_on": {
+                    "type": "string",
+                    "format": "date",
+                    "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                  }
+                },
+                "required": ["hs_code", "duty_bp", "confirmed_on"]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Done.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["data"],
+                  "properties": {
+                    "data": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "type": ["string", "number", "null"]
+                            },
+                            "number": {
+                              "type": ["string", "null"]
+                            },
+                            "status": {
+                              "type": ["string", "null"]
+                            },
+                            "ok": {
+                              "type": ["boolean", "null"]
+                            },
+                            "supplier_id": {
+                              "type": ["string", "null"]
+                            },
+                            "product_id": {
+                              "type": ["string", "null"]
+                            },
+                            "variant_id": {
+                              "type": ["string", "null"]
+                            },
+                            "bill_id": {
+                              "type": ["string", "null"]
+                            },
+                            "credit_id": {
+                              "type": ["string", "null"]
+                            },
+                            "user_id": {
+                              "type": ["string", "null"]
+                            },
+                            "price_minor": {
+                              "type": ["number", "null"]
+                            },
+                            "repeated": {
+                              "type": ["boolean", "null"]
+                            },
+                            "queued": {
+                              "type": ["boolean", "number", "null"]
+                            }
+                          },
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The key is missing, wrong, expired or turned off.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The key lacks the scope or the role.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Not allowed in the current state.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Something in the request is wrong. `details` names the fields.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests. Wait for the seconds in `Retry-After`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "summary": "Duty by customs code, as your customs broker confirmed it.",
+        "description": "Scope: `duty-rates:read`.",
+        "tags": ["duty-rates"],
+        "x-scope": "duty-rates:read",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Done.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["data"],
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "hs_code": {
+                            "type": "string"
+                          },
+                          "duty_bp": {
+                            "type": "number"
+                          },
+                          "note": {
+                            "type": "string"
+                          },
+                          "confirmed_on": {
+                            "type": "string"
+                          },
+                          "updated_by": {
+                            "type": ["string", "null"]
+                          },
+                          "updated_at": {
+                            "type": "string",
+                            "format": "date-time",
+                            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                          }
+                        },
+                        "required": ["id", "hs_code", "duty_bp", "note", "confirmed_on", "updated_by", "updated_at"],
+                        "additionalProperties": false
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The key is missing, wrong, expired or turned off.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The key lacks the scope or the role.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Something in the request is wrong. `details` names the fields.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests. Wait for the seconds in `Retry-After`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/duty-rates/{id}": {
+      "delete": {
+        "summary": "Remove the duty of a customs code.",
+        "description": "Scope: `duty-rates:write`.",
+        "tags": ["duty-rates"],
+        "x-scope": "duty-rates:write",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Done.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["data"],
+                  "properties": {
+                    "data": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "type": ["string", "number", "null"]
+                            },
+                            "number": {
+                              "type": ["string", "null"]
+                            },
+                            "status": {
+                              "type": ["string", "null"]
+                            },
+                            "ok": {
+                              "type": ["boolean", "null"]
+                            },
+                            "supplier_id": {
+                              "type": ["string", "null"]
+                            },
+                            "product_id": {
+                              "type": ["string", "null"]
+                            },
+                            "variant_id": {
+                              "type": ["string", "null"]
+                            },
+                            "bill_id": {
+                              "type": ["string", "null"]
+                            },
+                            "credit_id": {
+                              "type": ["string", "null"]
+                            },
+                            "user_id": {
+                              "type": ["string", "null"]
+                            },
+                            "price_minor": {
+                              "type": ["number", "null"]
+                            },
+                            "repeated": {
+                              "type": ["boolean", "null"]
+                            },
+                            "queued": {
+                              "type": ["boolean", "number", "null"]
+                            }
+                          },
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The key is missing, wrong, expired or turned off.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The key lacks the scope or the role.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "There is no such record, or this key may not see it.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Not allowed in the current state.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Something in the request is wrong. `details` names the fields.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests. Wait for the seconds in `Retry-After`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/me": {
       "get": {
         "summary": "Who is signed in, with roles.",
@@ -16157,6 +17781,347 @@
           },
           "403": {
             "description": "The key lacks the scope or the role.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Something in the request is wrong. `details` names the fields.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests. Wait for the seconds in `Retry-After`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/warehouse-setup": {
+      "get": {
+        "summary": "What the warehouse needs before the first goods arrive, and what is done.",
+        "description": "Scope: `warehouse-setup:read`.",
+        "tags": ["warehouse-setup"],
+        "x-scope": "warehouse-setup:read",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Done.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["data"],
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "key": {
+                            "type": "string"
+                          },
+                          "label": {
+                            "type": "string"
+                          },
+                          "help": {
+                            "type": "string"
+                          },
+                          "href": {
+                            "type": "string"
+                          },
+                          "done": {
+                            "type": "boolean"
+                          },
+                          "by_hand": {
+                            "type": "boolean"
+                          }
+                        },
+                        "required": ["key", "label", "help", "href", "done", "by_hand"],
+                        "additionalProperties": false
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The key is missing, wrong, expired or turned off.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The key lacks the scope or the role.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Something in the request is wrong. `details` names the fields.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests. Wait for the seconds in `Retry-After`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/stock-counts/{id}": {
+      "get": {
+        "summary": "One count with its products and differences.",
+        "description": "Scope: `stock-counts:read`.",
+        "tags": ["stock-counts"],
+        "x-scope": "stock-counts:read",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Done.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["data"],
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "number": {
+                          "type": "string"
+                        },
+                        "status": {
+                          "type": "string"
+                        },
+                        "bin_id": {
+                          "type": "string"
+                        },
+                        "note": {
+                          "type": "string"
+                        },
+                        "created_by": {
+                          "type": ["string", "null"]
+                        },
+                        "created_at": {
+                          "type": "string",
+                          "format": "date-time",
+                          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                        },
+                        "posted_at": {
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "format": "date-time",
+                              "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "bin": {
+                          "type": "string"
+                        },
+                        "products": {
+                          "type": "number"
+                        },
+                        "counted": {
+                          "type": "number"
+                        },
+                        "differences": {
+                          "type": "number"
+                        },
+                        "lines": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "string"
+                              },
+                              "count_id": {
+                                "type": "string"
+                              },
+                              "variant_id": {
+                                "type": "string"
+                              },
+                              "expected": {
+                                "type": "number"
+                              },
+                              "counted": {
+                                "type": ["number", "null"]
+                              },
+                              "sku": {
+                                "type": "string"
+                              },
+                              "name": {
+                                "type": "string"
+                              },
+                              "title": {
+                                "type": "string"
+                              },
+                              "product_id": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "count_id",
+                              "variant_id",
+                              "expected",
+                              "counted",
+                              "sku",
+                              "name",
+                              "title",
+                              "product_id"
+                            ],
+                            "additionalProperties": false
+                          }
+                        },
+                        "history": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "number"
+                              },
+                              "entity_type": {
+                                "type": "string"
+                              },
+                              "entity_id": {
+                                "type": "string"
+                              },
+                              "from_status": {
+                                "type": ["string", "null"]
+                              },
+                              "to_status": {
+                                "type": "string"
+                              },
+                              "actor_id": {
+                                "type": ["string", "null"]
+                              },
+                              "actor_label": {
+                                "type": "string"
+                              },
+                              "note": {
+                                "type": "string"
+                              },
+                              "created_at": {
+                                "type": "string",
+                                "format": "date-time",
+                                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "entity_type",
+                              "entity_id",
+                              "from_status",
+                              "to_status",
+                              "actor_id",
+                              "actor_label",
+                              "note",
+                              "created_at"
+                            ],
+                            "additionalProperties": false
+                          }
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "number",
+                        "status",
+                        "bin_id",
+                        "note",
+                        "created_by",
+                        "created_at",
+                        "posted_at",
+                        "bin",
+                        "products",
+                        "counted",
+                        "differences",
+                        "lines",
+                        "history"
+                      ],
+                      "additionalProperties": false
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The key is missing, wrong, expired or turned off.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The key lacks the scope or the role.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "There is no such record, or this key may not see it.",
             "content": {
               "application/json": {
                 "schema": {
@@ -19257,6 +21222,14 @@
                                 }
                               ]
                             },
+                            "warehouseReady": {
+                              "default": [],
+                              "type": "array",
+                              "items": {
+                                "type": "string",
+                                "enum": ["packing", "printer", "test_parcel"]
+                              }
+                            },
                             "assistantDays": {
                               "default": 90,
                               "type": "integer",
@@ -19292,6 +21265,7 @@
                             "exactStock",
                             "soldOut",
                             "returnDays",
+                            "warehouseReady",
                             "assistantDays",
                             "assistantMonthlyTokens"
                           ],
@@ -21296,6 +23270,194 @@
           },
           "403": {
             "description": "The key lacks the scope or the role.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Something in the request is wrong. `details` names the fields.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests. Wait for the seconds in `Retry-After`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/catalog/starter": {
+      "get": {
+        "summary": "How much of the starter list is here.",
+        "description": "Scope: `catalog:read`.",
+        "tags": ["catalog"],
+        "x-scope": "catalog:read",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Done.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["data"],
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "status": {
+                          "type": "string",
+                          "enum": ["running", "ready"]
+                        },
+                        "done": {
+                          "type": "number"
+                        },
+                        "total": {
+                          "type": "number"
+                        },
+                        "doing": {
+                          "type": "string"
+                        },
+                        "error": {
+                          "type": "string"
+                        },
+                        "publishes": {
+                          "type": "boolean"
+                        }
+                      },
+                      "required": ["status", "done", "total", "doing", "error", "publishes"],
+                      "additionalProperties": false
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The key is missing, wrong, expired or turned off.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The key lacks the scope or the role.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Something in the request is wrong. `details` names the fields.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests. Wait for the seconds in `Retry-After`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "summary": "Add the next products of the starter list: samples in a practice shop, drafts in a real one.",
+        "description": "Scope: `catalog:write`.",
+        "tags": ["catalog"],
+        "x-scope": "catalog:write",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": "Done.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["data"],
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "status": {
+                          "type": "string",
+                          "enum": ["running", "ready"]
+                        },
+                        "done": {
+                          "type": "number"
+                        },
+                        "total": {
+                          "type": "number"
+                        },
+                        "doing": {
+                          "type": "string"
+                        },
+                        "error": {
+                          "type": "string"
+                        },
+                        "publishes": {
+                          "type": "boolean"
+                        }
+                      },
+                      "required": ["status", "done", "total", "doing", "error", "publishes"],
+                      "additionalProperties": false
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The key is missing, wrong, expired or turned off.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The key lacks the scope or the role.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Not allowed in the current state.",
             "content": {
               "application/json": {
                 "schema": {
@@ -25917,6 +28079,9 @@
                               },
                               "variant_id": {
                                 "type": ["string", "null"]
+                              },
+                              "most": {
+                                "type": "number"
                               }
                             },
                             "required": [
@@ -25933,7 +28098,8 @@
                               "buy",
                               "left",
                               "colors",
-                              "variant_id"
+                              "variant_id",
+                              "most"
                             ],
                             "additionalProperties": false
                           }
@@ -26431,7 +28597,11 @@
                               },
                               "kind": {
                                 "type": "string",
-                                "enum": ["banner", "categories", "collection", "featured", "text"]
+                                "enum": ["banner", "categories", "collection", "collections", "featured", "text"]
+                              },
+                              "eyebrow": {
+                                "default": "",
+                                "type": "string"
                               },
                               "title": {
                                 "default": "",
@@ -26601,6 +28771,9 @@
                                     },
                                     "variant_id": {
                                       "type": ["string", "null"]
+                                    },
+                                    "most": {
+                                      "type": "number"
                                     }
                                   },
                                   "required": [
@@ -26617,7 +28790,8 @@
                                     "buy",
                                     "left",
                                     "colors",
-                                    "variant_id"
+                                    "variant_id",
+                                    "most"
                                   ],
                                   "additionalProperties": false
                                 }
@@ -26626,6 +28800,7 @@
                             "required": [
                               "id",
                               "kind",
+                              "eyebrow",
                               "title",
                               "text",
                               "button",

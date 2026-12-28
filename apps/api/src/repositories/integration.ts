@@ -59,6 +59,16 @@ export async function saveMapping(
 export async function dropMappings(tx: Tx, provider: string, productId: string) {
   await tx`delete from integration_mappings where provider = ${provider} and (internal_id = ${productId} or (entity in ('variant','inventory_item') and internal_id in (select id from variants where product_id = ${productId})))`;
 }
+export async function dropVariantMappings(tx: Tx, provider: string, variantId: string) {
+  await tx`delete from integration_mappings where provider = ${provider} and internal_id = ${variantId} and entity in ('variant','inventory_item')`;
+}
+/** The outside numbers we already have a record for. */
+export async function linked(tx: Tx, provider: string, entity: string): Promise<Set<string>> {
+  const rows = await tx<
+    { external_id: string }[]
+  >`select external_id from integration_mappings where provider = ${provider} and entity = ${entity}`;
+  return new Set(rows.map((r) => r.external_id));
+}
 export async function lastGoodRun(tx: Tx, provider: string, job: string): Promise<Date | null> {
   const [row] = await tx<
     { at: Date }[]
@@ -69,6 +79,14 @@ export async function mappedStock(tx: Tx) {
   return [
     ...(await tx<
       { variant_id: string; sku: string; external_id: string }[]
-    >`select m.internal_id as variant_id, v.sku, m.external_id from integration_mappings m join variants v on v.id = m.internal_id where m.provider = 'shopify' and m.entity = 'inventory_item' order by v.sku`),
+    >`select m.internal_id as variant_id, v.sku, m.external_id from integration_mappings m join variants v on v.id = m.internal_id where m.provider = 'shopify' and m.entity = 'inventory_item'
+      and not (coalesce((m.data ->> 'imported')::boolean, false) and not exists (select 1 from inventory_movements x where x.variant_id = v.id)) order by v.sku`),
   ];
+}
+/** True until the first stock of a variant is counted in here. Until then Shopify's number is the only one there is. */
+export async function neverStocked(tx: Tx, variantId: string): Promise<boolean> {
+  const [row] = await tx<
+    { never: boolean }[]
+  >`select not exists (select 1 from inventory_movements where variant_id = ${variantId}) as never`;
+  return row!.never;
 }

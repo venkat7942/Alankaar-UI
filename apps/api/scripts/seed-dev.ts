@@ -2,6 +2,7 @@
  * DEVELOPMENT SAMPLE DATA. Names start with "Sample" and prices are invented.
  * Refuses to run on a database that already has suppliers. Run: npm run seed:dev -- --yes
  */
+import { IMPORT_CHECK_KEYS } from "@alankara/shared/utilities/importing";
 import { connected } from "@/config/env";
 import * as base from "@/repositories/base";
 import { database, write } from "@/repositories/db";
@@ -197,7 +198,7 @@ async function buy(skus: [string, number][], until: Stop) {
   await shipments.move(maker, box.id, "dispatched", "");
   await shipments.move(maker, box.id, "in_transit", "");
   if (!reach("arrived")) return;
-  await shipments.reviewCompliance(SYSTEM, box.id, { status: "cleared", notes: "Sample" });
+  await shipments.reviewCompliance(SYSTEM, box.id, { status: "cleared", notes: "Sample", checks: IMPORT_CHECK_KEYS });
   for (const st of ["customs_clearance", "released", "delivered"] as const)
     await shipments.move(SYSTEM, box.id, st, "");
   const bill = await bills.submit(
@@ -337,6 +338,7 @@ for (const [i, [name, city, items, ago, end]] of SALES.entries()) {
         tax: 0,
       })),
       refunds: [],
+      fulfillments: [],
       returns: [],
     }),
   );

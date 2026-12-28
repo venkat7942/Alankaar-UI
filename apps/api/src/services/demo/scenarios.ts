@@ -229,7 +229,13 @@ export const SCENARIOS: Scenario[] = [
         });
         await products.saveImages(t.c.owner, v.product_id, [
           {
-            document_id: await acts.addPhoto(t.c, v.product_id, await draw("hanging", "#b5123a", 2), "find.jpg"),
+            document_id: await acts.addPhoto(
+              t.c.owner,
+              "product",
+              v.product_id,
+              await draw("hanging", "#b5123a", 2),
+              "find.jpg",
+            ),
             alt: "Drawing of a wall hanging",
             variant_id: null,
           },
@@ -516,7 +522,7 @@ export const SCENARIOS: Scenario[] = [
       ["Product, Photos", "Upload", "A picture for each color."],
       ["Product, Prices and stock", "Save", "$89.99 and 4 of each color."],
       ["Product, Review", "Approve and publish", ""],
-      ["Website, Product page", "Add to cart", "Blue."],
+      ["Website, Product page", "Add to shopping bag", "Blue."],
     ],
     workflow: "Draft, checklist, published.",
     tasks: "The checklist is empty before it can be published.",
@@ -944,7 +950,7 @@ export const SCENARIOS: Scenario[] = [
       });
       await products.saveImages(t.c.owner, p.id, [
         {
-          document_id: await acts.addPhoto(t.c, p.id, await draw("saree", "#6d1b2d", 3), "new.jpg"),
+          document_id: await acts.addPhoto(t.c.owner, "product", p.id, await draw("saree", "#6d1b2d", 3), "new.jpg"),
           alt: "New drawing",
           variant_id: null,
         },

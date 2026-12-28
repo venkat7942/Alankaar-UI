@@ -18,6 +18,16 @@ export async function filters(p: Page, app: string, check: Check) {
     promised = async (label: ReturnType<typeof group>) =>
       Number(await label.locator("label").first().locator(".num").innerText());
   await g.goto(`${app}/shop`);
+  const show = () => g.getByRole("button", { name: /^Filter/ }).click();
+  const main = g.getByRole("navigation", { name: "Shop", exact: true }).locator("details").first();
+  await main.locator("summary").click();
+  const inside = await main.getByRole("link").count();
+  await g.keyboard.press("Escape");
+  check(
+    "a category in the menu opens its sub-categories, and Escape closes them",
+    inside > 1 && !(await main.getByRole("link").first().isVisible()),
+    inside,
+  );
   const all = await total(),
     color = group("Color"),
     colors = await color.locator("label").count(),
@@ -114,10 +124,12 @@ export async function filters(p: Page, app: string, check: Check) {
 
   await g.setViewportSize({ width: 390, height: 844 });
   await g.goto(`${app}/shop`);
-  await g.getByRole("button", { name: "Filter", exact: true }).click();
-  const drawer = g.getByRole("dialog", { name: "Filters" });
-  await group("Color", drawer).getByRole("checkbox").first().check();
-  await drawer.getByRole("button", { name: `Show ${first}` }).click();
-  check("a phone filters in a panel over the page", !(await drawer.isVisible()) && (await total()) === first);
+  check("on a phone the filters wait behind their button", !(await side.isVisible()));
+  await show();
+  await color.getByRole("checkbox").first().check();
+  await asked((q) => !!q.get("f.color"));
+  await settled();
+  await show();
+  check("a phone filters in the same panel and closes it", !(await side.isVisible()) && (await total()) === first);
   await guest.close();
 }

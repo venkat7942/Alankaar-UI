@@ -12,6 +12,7 @@ import * as sales from "@/repositories/sales";
 import { forgetOld } from "./assistant/chat";
 import { expireHolds } from "./orders";
 import * as shopify from "./shopify";
+import { importProducts } from "./shopify-products";
 
 const explain = (e: unknown) => ({
   message: e instanceof Error ? e.message.slice(0, 500) : "Unknown error",
@@ -142,6 +143,7 @@ const JOBS = {
   books: { provider: "books", run: sendToBooks },
   email: { provider: "email", run: sendEmails },
   orders: { provider: "shopify", run: () => shopify.importRecent(72) },
+  products: { provider: "shopify", run: importProducts },
   inventory: { provider: "shopify", run: shopify.reconcileInventory },
   payouts: { provider: "shopify", run: shopify.importPayouts },
   books_reconcile: { provider: "books", run: reconcileBooks },
@@ -169,7 +171,7 @@ export async function runJob(name: JobName) {
     const result = await job.run();
     await write(SYSTEM, (tx) =>
       base.update(tx, "sync_runs", run.id, {
-        ok: !("failed" in result && result.failed),
+        ok: !("failed" in result && result.failed) && !("left" in result && result.left),
         summary: result,
         finished_at: new Date(),
       }),

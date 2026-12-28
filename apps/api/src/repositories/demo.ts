@@ -54,6 +54,7 @@ const SHOWN = {
   supplier_bills: ["Supplier bills", "number", "/admin/bills/"],
   supplier_payments: ["Supplier payments", "number", ""],
   supplier_disputes: ["Supplier disputes", "number", ""],
+  stock_counts: ["Stock counts", "number", "/admin/inventory/counts/"],
   receipts: ["Goods counted in", "number", ""],
   customers: ["Customers", "name", ""],
   orders: ["Customer orders", "number", "/admin/orders/"],

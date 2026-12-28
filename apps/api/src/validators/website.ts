@@ -24,6 +24,7 @@ export const PARTS = {
         homeSection.extend({
           id: z.string().regex(/^[a-z0-9-]{1,40}$/),
           title: required("the heading", 120),
+          eyebrow: text(80),
           text: text(600),
           button: text(40),
           link: link.default(""),

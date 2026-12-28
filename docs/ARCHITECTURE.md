@@ -50,3 +50,47 @@ One route file serves every path, so each request passes the same access, origin
 ## Outside systems
 
 Nothing calls a provider inside a database transaction. Changes to send are written to `outbox` or `financial_events` in the same transaction as the business change, then sent right after the reply and again by the scheduler. Failures wait 1 minute, then longer each time, up to 6 hours. After 10 tries, or a refusal that will not pass by itself, the item stops and shows in the admin for a person.
+
+## The shop front and Shopify: decision of 27 December 2026
+
+**State: proposed.** The first two points are safe to go on with. The third waits for the owner's yes, because the brief makes Shopify the owner of the catalog unless another model is written down and approved. This is that text.
+
+### 1. The shop stays a Next.js app on Vercel
+
+|                          | Next.js shop, kept                                          | Shopify theme                            |
+| ------------------------ | ----------------------------------------------------------- | ---------------------------------------- |
+| What exists              | Shop, cart, search, editor for the home page, browser tests | Nothing. It starts from zero             |
+| Temple look and movement | Free                                                        | Possible, inside the limits of sections  |
+| Changed by the owner     | Sections, categories, menus and pages in our admin          | Shopify's theme editor, which is richer  |
+| Filters by category      | Built, from our own fields                                  | Through Shopify's Search & Discovery app |
+| Cost                     | Paid hosting before selling                                 | None extra, or $150 for a bought theme   |
+
+A theme would be the better choice for a new shop without an app. Here it would throw away working parts and give the owner two places to edit. So: no theme, and nothing is bought.
+
+### 2. Payment is Shopify's alone
+
+One checkout, on Shopify's page. No Stripe. Shopify decides tax, shipping price, discounts, payment and refunds, and keeps customer accounts. Our cart asks Shopify for a checkout and refuses to go on when a price differs.
+
+### 3. Who owns the catalog
+
+| Subject                                  | A. Alankara owns it (proposed)                                     | B. Shopify owns it                                                                |
+| ---------------------------------------- | ------------------------------------------------------------------ | --------------------------------------------------------------------------------- |
+| Name, text, price, photos                | Changed in either place. When both changed, Alankara's value stays | Changed in Shopify only                                                           |
+| Category tree and fields                 | Alankara, copied to Shopify                                        | Shopify fields and entries, because collections are flat                          |
+| Stock                                    | Alankara, from receipts and counts, sent to Shopify                | Shopify. Lots and landed cost must then follow it                                 |
+| Orders, payment, customers, tax, refunds | Shopify                                                            | Shopify                                                                           |
+| The shop reads products from             | Our API, showing only what Shopify can also sell                   | Shopify's Storefront API                                                          |
+| To build                                 | The copy of the tree, menu and fields to Shopify                   | Catalog reading, filters, search, drafts, versions, import checks and stock again |
+| When Shopify is away                     | The shop still shows goods; only payment waits                     | The shop shows what is cached                                                     |
+
+**Why A.** Every unit here belongs to a lot with a true cost from India. A number typed into Shopify has no lot, so the landed cost and the profit would be wrong. The back office, the drafts and the import check also stand on this model, with their tests. A customer sees no difference: price and stock at the payment page are Shopify's in both.
+
+**What the owner gives up with A:** stock cannot be corrected in Shopify, and new filters are made in our admin.
+
+**Way back.** The shop talks to our API only. Its answers can later be filled from Shopify without changing a screen.
+
+### Rules from this decision
+
+- A demonstration product exists only on a computer or on the test copy, never in the live database or the paid store.
+- The paid store is connected only after every check on the development store has passed, and with the owner's yes.
+- The look of the shop lives under `.shop`. The admin and the supplier portal do not change with it.

@@ -1,0 +1,20 @@
+name: Preview
+# Puts a redesign branch on its own preview address. It never uses --prod, so the live website cannot change here.
+# The screens only: a preview reads the live API, which stays as it is.
+on: { push: { branches: ["royal-**"] }, workflow_dispatch: {} }
+permissions: { contents: read }
+concurrency: { group: "preview-${{ github.ref }}", cancel-in-progress: true }
+jobs:
+  web:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+      VERCEL_ORG_ID: team_D8OEehvNk7tWkkwO2BuCNjn4
+      VERCEL_PROJECT_ID: prj_r6IV5wqqm7RZjMFz8RCnI7L0cjkB
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Deploy the preview
+        run: npx --yes vercel@69 deploy --yes --token="$VERCEL_TOKEN"

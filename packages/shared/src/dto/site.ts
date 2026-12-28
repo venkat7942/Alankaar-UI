@@ -80,6 +80,8 @@ export const siteCard = z.object({
   colors: z.array(z.object({ label: s, swatch: s })),
   /** The only variant, so a card can add it to the cart. Null when an option must be chosen. */
   variant_id: s.nullable(),
+  /** The most one order may take of the only variant. */
+  most: n,
 });
 const crumb = z.object({ name: s, slug: s });
 export const siteProduct = z.object({
@@ -123,7 +125,9 @@ export const SORTS = ["featured", "newest", "price_up", "price_down", "name", "n
 export type Sort = (typeof SORTS)[number];
 export const homeSection = z.object({
   id: s,
-  kind: z.enum(["banner", "categories", "collection", "featured", "text"]),
+  kind: z.enum(["banner", "categories", "collection", "collections", "featured", "text"]),
+  /** A small line above the heading. */
+  eyebrow: s.default(""),
   title: s.default(""),
   text: s.default(""),
   button: s.default(""),

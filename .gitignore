@@ -13,3 +13,5 @@ __pycache__
 .local
 # Written by next dev
 apps/*/AGENTS.md
+# Pictures without a confirmed right to publish. See apps/api/starter-photos/README.md
+apps/api/starter-photos/*.jpg

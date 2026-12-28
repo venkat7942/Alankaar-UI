@@ -13,8 +13,8 @@ export default async function PracticeCheckout({ params }: { params: Promise<{ i
       <h1>Practice checkout</h1>
       {c.status === "expired" ? (
         <div className="s-none">
-          <p>This checkout was open for too long and has closed. Your cart is still here.</p>
-          <Link href="/cart">Go back to your cart</Link>
+          <p>This checkout was open for too long and has closed. Your bag is still here.</p>
+          <Link href="/cart">Go back to your bag</Link>
         </div>
       ) : (
         <PracticeForm c={c} />

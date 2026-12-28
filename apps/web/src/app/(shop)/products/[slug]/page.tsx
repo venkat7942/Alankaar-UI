@@ -78,7 +78,7 @@ export default async function ProductPage({ params }: Props) {
       </div>
       {p.related.length > 0 && (
         <section className="s-in s-part">
-          <h2>Goes well with it</h2>
+          <h2 className="s-center">Goes well with it</h2>
           <Cards products={p.related} />
         </section>
       )}

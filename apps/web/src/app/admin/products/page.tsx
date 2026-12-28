@@ -8,6 +8,7 @@ import { listOf, opened } from "@/client/lists";
 import { staffPage } from "@/client/session";
 import type { Answer } from "@alankara/shared/dto/answers";
 import { productList } from "./list";
+import Starter from "./Starter";
 export const metadata = { title: "Catalog" };
 type Row = Answer<"/products">["rows"][number];
 /** What customers see of it, in one word. */
@@ -29,12 +30,13 @@ export const Website = ({ p }: { p: Pick<Row, "web_status" | "site_mode" | "edit
     </>
   );
 export default async function Products({ searchParams }: { searchParams: Promise<Search> }) {
-  await staffPage();
-  const s = await searchParams,
-    [{ rows, more }, categories, config] = await Promise.all([
+  const actor = await staffPage(),
+    s = await searchParams,
+    [{ rows, more }, categories, config, starter] = await Promise.all([
       productList({ ...s, page: String(pageOf(s)) }),
       api.get("/categories"),
       api.get("/config/:entity", { entity: "product" }),
+      actor.roles.includes("admin") ? api.get("/catalog/starter") : null,
     ]);
   const cells: Record<string, Column<Row>> = {
     photo: { label: "Photo", cell: (r) => <Thumb src={r.photo} /> },
@@ -95,6 +97,7 @@ export default async function Products({ searchParams }: { searchParams: Promise
         </Link>
       </Head>
       <Waiting list="products" s={s} />
+      {starter?.status === "running" && <Starter state={starter} />}
       <form className="fields" role="search" key={listOf(s)}>
         <label className="field">
           Search

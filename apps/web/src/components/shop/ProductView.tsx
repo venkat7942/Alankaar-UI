@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import type { SiteProduct } from "@alankara/shared/dto/site";
 import { STATES, usd } from "./Card";
+import Pending from "./Pending";
 import { addToCart, saw } from "./saved";
 import WishButton from "./WishButton";
 
@@ -44,15 +45,15 @@ export default function ProductView({ p, pages, preview }: { p: SiteProduct; pag
     if (now) return router.push("/cart");
     setSaid(
       added
-        ? { ok: true, text: total === 1 ? "Added to your cart." : `In your cart: ${total}.` }
-        : { ok: false, text: `All ${most} we have are already in your cart.` },
+        ? { ok: true, text: total === 1 ? "Added to your bag." : `In your bag: ${total}.` }
+        : { ok: false, text: `All ${most} we have are already in your bag.` },
     );
   }
   return (
     <div className="s-product">
       <div className="s-gallery">
         <div className="s-photo">
-          {image && (
+          {image ? (
             <img
               key={image.large}
               src={image.large}
@@ -63,6 +64,8 @@ export default function ProductView({ p, pages, preview }: { p: SiteProduct; pag
               height={image.height}
               fetchPriority="high"
             />
+          ) : (
+            <Pending />
           )}
         </div>
         {p.images.length > 1 && (
@@ -82,9 +85,8 @@ export default function ProductView({ p, pages, preview }: { p: SiteProduct; pag
         )}
       </div>
       <div className="s-buy">
-        {p.badge && <span className="s-tag">{p.badge}</span>}
+        <p className="s-eyebrow">Alankara Heritage</p>
         <h1>{p.name}</h1>
-        {p.short && <p className="s-lead">{p.short}</p>}
         <p className="s-cost" aria-live="polite">
           {v?.price_minor != null && (
             <>
@@ -98,7 +100,8 @@ export default function ProductView({ p, pages, preview }: { p: SiteProduct; pag
             </>
           )}
         </p>
-        <p className={can ? "good" : "error"} aria-live="polite">
+        <p className={can ? "s-muted" : "error"} aria-live="polite">
+          {p.badge && `${p.badge} · `}
           {!v
             ? "This combination does not exist."
             : !can
@@ -146,7 +149,7 @@ export default function ProductView({ p, pages, preview }: { p: SiteProduct; pag
           {can && (
             <>
               <button type="button" className="btn" onClick={() => add(false)}>
-                Add to cart
+                Add to shopping bag
               </button>
               <button type="button" className="btn plain" onClick={() => add(true)}>
                 Buy now
@@ -157,7 +160,7 @@ export default function ProductView({ p, pages, preview }: { p: SiteProduct; pag
         </div>
         {said && (
           <p className={said.ok ? "good" : "error"} role="status">
-            {said.text} {said.ok && <Link href="/cart">Go to your cart</Link>}
+            {said.text} {said.ok && <Link href="/cart">Go to your bag</Link>}
           </p>
         )}
         <p className="pre s-text">{p.description}</p>

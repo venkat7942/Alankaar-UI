@@ -116,8 +116,8 @@ export async function interactions(p: Page, app: string, check: Check, tag = Str
     g.setDefaultTimeout(9000);
     await g.goto(`${app}/products/${slug}`);
     if (quantity !== "1") await g.getByLabel("Quantity").selectOption(quantity);
-    await g.getByRole("button", { name: "Add to cart" }).click();
-    await g.getByRole("link", { name: `Cart (${quantity})` }).click();
+    await g.getByRole("button", { name: "Add to shopping bag" }).click();
+    await g.getByRole("link", { name: `Bag (${quantity})` }).click();
     await g.getByRole("button", { name: "Go to checkout" }).click();
     await g.waitForURL(/checkout\/practice\//);
     const at = (n: string) =>
@@ -263,11 +263,11 @@ export async function interactions(p: Page, app: string, check: Check, tag = Str
   });
   await keys.keyboard.press("Enter");
   await keys.waitForURL(new RegExp(`/products/${products[0].slug}`));
-  await focus("Add to cart", at("^Add to cart"));
+  await focus("Add to shopping bag", at("^Add to shopping bag"));
   await keys.keyboard.press("Enter");
-  await keys.getByText("Added to your cart.").waitFor();
+  await keys.getByText("Added to your bag.").waitFor();
   await keys.reload();
-  await focus("the cart", at("^Cart"));
+  await focus("the bag", at("^Bag"));
   await keys.keyboard.press("Enter");
   await keys.waitForURL(/\/cart$/);
   await focus("checkout", at("^Go to checkout"));

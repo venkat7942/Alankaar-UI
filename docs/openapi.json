@@ -23301,6 +23301,194 @@
         }
       }
     },
+    "/catalog/starter": {
+      "get": {
+        "summary": "How much of the starter list is here.",
+        "description": "Scope: `catalog:read`.",
+        "tags": ["catalog"],
+        "x-scope": "catalog:read",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Done.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["data"],
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "status": {
+                          "type": "string",
+                          "enum": ["running", "ready"]
+                        },
+                        "done": {
+                          "type": "number"
+                        },
+                        "total": {
+                          "type": "number"
+                        },
+                        "doing": {
+                          "type": "string"
+                        },
+                        "error": {
+                          "type": "string"
+                        },
+                        "publishes": {
+                          "type": "boolean"
+                        }
+                      },
+                      "required": ["status", "done", "total", "doing", "error", "publishes"],
+                      "additionalProperties": false
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The key is missing, wrong, expired or turned off.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The key lacks the scope or the role.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Something in the request is wrong. `details` names the fields.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests. Wait for the seconds in `Retry-After`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "summary": "Add the next products of the starter list: samples in a practice shop, drafts in a real one.",
+        "description": "Scope: `catalog:write`.",
+        "tags": ["catalog"],
+        "x-scope": "catalog:write",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": "Done.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["data"],
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "status": {
+                          "type": "string",
+                          "enum": ["running", "ready"]
+                        },
+                        "done": {
+                          "type": "number"
+                        },
+                        "total": {
+                          "type": "number"
+                        },
+                        "doing": {
+                          "type": "string"
+                        },
+                        "error": {
+                          "type": "string"
+                        },
+                        "publishes": {
+                          "type": "boolean"
+                        }
+                      },
+                      "required": ["status", "done", "total", "doing", "error", "publishes"],
+                      "additionalProperties": false
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The key is missing, wrong, expired or turned off.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The key lacks the scope or the role.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Not allowed in the current state.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Something in the request is wrong. `details` names the fields.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests. Wait for the seconds in `Retry-After`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/categories": {
       "get": {
         "summary": "All categories with their number of products.",
@@ -27891,6 +28079,9 @@
                               },
                               "variant_id": {
                                 "type": ["string", "null"]
+                              },
+                              "most": {
+                                "type": "number"
                               }
                             },
                             "required": [
@@ -27907,7 +28098,8 @@
                               "buy",
                               "left",
                               "colors",
-                              "variant_id"
+                              "variant_id",
+                              "most"
                             ],
                             "additionalProperties": false
                           }
@@ -28405,7 +28597,11 @@
                               },
                               "kind": {
                                 "type": "string",
-                                "enum": ["banner", "categories", "collection", "featured", "text"]
+                                "enum": ["banner", "categories", "collection", "collections", "featured", "text"]
+                              },
+                              "eyebrow": {
+                                "default": "",
+                                "type": "string"
                               },
                               "title": {
                                 "default": "",
@@ -28575,6 +28771,9 @@
                                     },
                                     "variant_id": {
                                       "type": ["string", "null"]
+                                    },
+                                    "most": {
+                                      "type": "number"
                                     }
                                   },
                                   "required": [
@@ -28591,7 +28790,8 @@
                                     "buy",
                                     "left",
                                     "colors",
-                                    "variant_id"
+                                    "variant_id",
+                                    "most"
                                   ],
                                   "additionalProperties": false
                                 }
@@ -28600,6 +28800,7 @@
                             "required": [
                               "id",
                               "kind",
+                              "eyebrow",
                               "title",
                               "text",
                               "button",

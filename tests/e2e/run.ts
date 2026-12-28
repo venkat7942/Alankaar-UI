@@ -243,12 +243,15 @@ const shop = async () => {
     await p.screenshot({ path: `${OUT}/a-home-empty.png`, fullPage: true });
     await catalog(p, APP2, check);
     await p.goto(APP2);
-    check("without a published home page the newest goods are shown", (await p.locator(".s-card").count()) > 0);
+    check(
+      "without a published home page the page of the house shows the goods",
+      (await p.locator(".s-card").count()) > 0,
+    );
     check(
       "every picture of it loads",
-      await p.locator(".s-hero img, .s-story img").evaluateAll(async (all) => {
+      await p.locator("main img").evaluateAll(async (all) => {
         await Promise.all((all as HTMLImageElement[]).map((i) => ((i.loading = "eager"), i.decode())));
-        return all.length === 2;
+        return all.length > 1;
       }),
     );
     await p.screenshot({ path: `${OUT}/a-home-shop.png`, fullPage: true });

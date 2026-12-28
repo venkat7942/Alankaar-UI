@@ -8,7 +8,9 @@ Tested on Postgres 17 with the real database files on 26 December 2026: 294 auto
 
 The screens and the API are separate apps. The browser checks run them as two servers, with no secret and no database address given to the screens. Other systems can use the API with a key (`CONNECTING.md`); this was tested with our own requests, not with a real ServiceNow or any other outside system.
 
-On the branch `goods-and-warehouse` (27 December 2026; 305 automated tests and 200 browser checks passed): duty by customs code, the import checklist, commercial invoice and packing list, barcode labels, shelf counts and the list to get the warehouse ready. Its database file `20261227000100_operations.sql` is **not applied** to the live or the test database yet. It has to be, before this code goes there.
+On the branch `goods-and-warehouse` (27 December 2026; 305 automated tests and 200 browser checks passed): duty by customs code, the import checklist, commercial invoice and packing list, barcode labels, shelf counts and the list to get the warehouse ready. Its database file `20261227000100_operations.sql` was applied to the live database on 28 December 2026. The test database does not have it yet.
+
+On the branch `royal-website` (28 December 2026; 310 automated tests and 202 browser checks passed): the website in the look of the owner's design page, and the starter list of 29 products in a menu with sub-categories (**Inventory, Catalog, Add the starter list**). A practice shop gets them as samples on sale, a real one as drafts with example prices. The photos of that page are not in the repository, because the right to publish them is not confirmed (`apps/api/starter-photos/README.md`).
 
 ## Verified against provider test environments
 
@@ -16,7 +18,7 @@ None. The one outside check: every Shopify request, variables included, is valid
 
 ## Waiting for credentials
 
-- Supabase: all eleven migrations are applied (six on 24, five on 25 December 2026, free plan) and match the files. A copy of the records from before the last five is in the closed schema `backup_20261225`. 96 tables, all with row level security; anonymous visitors read nothing, browsers write nothing, uploaded files are private, and only the resized product photos in the bucket `media` are public. Still to do: turn off public sign-up, set the minimum password length to 10, real sign-in and real file storage. The history in Supabase uses the time each file was applied, not the number in its name, so align it with `supabase migration repair` before anyone runs `supabase db push`
+- Supabase: all twelve migrations are applied (six on 24, five on 25, one on 28 December 2026, free plan) and match the files. A copy of the records from before the last five is in the closed schema `backup_20261225`. 96 tables, all with row level security; anonymous visitors read nothing, browsers write nothing, uploaded files are private, and only the resized product photos in the bucket `media` are public. Still to do: turn off public sign-up, set the minimum password length to 10, real sign-in and real file storage. The history in Supabase uses the time each file was applied, not the number in its name, so align it with `supabase migration repair` before anyone runs `supabase db push`
 - Shopify: a development store and app
 - Resend, for invitations and password emails. Until then, invitation links are shown on screen to copy
 - Shippo, for buying labels. Tracking numbers can be typed in without it

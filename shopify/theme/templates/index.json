@@ -1,0 +1,256 @@
+{
+  "sections": {
+    "hero": {
+      "type": "hero",
+      "blocks": {
+        "maharani": {
+          "type": "slide",
+          "settings": {
+            "picture": "maharani",
+            "eyebrow": "The Maharani Collection",
+            "title": "Born of Royalty.",
+            "text": "Timeless ornaments. Regal silks.\nThe richness of Indian heritage, for every generation.",
+            "button": "Discover the collection",
+            "link": "shopify://collections/temple-jewellery"
+          }
+        },
+        "harams": {
+          "type": "slide",
+          "settings": {
+            "picture": "harams",
+            "eyebrow": "Royal Temple Haram",
+            "title": "Heritage in Every Detail.",
+            "text": "Discover timeless temple-inspired necklaces.",
+            "button": "Explore harams",
+            "link": "shopify://collections/harams"
+          }
+        },
+        "jhumkas": {
+          "type": "slide",
+          "settings": {
+            "picture": "jhumkas",
+            "eyebrow": "Temple Jhumkas",
+            "title": "Grace in Every Ornament.",
+            "text": "Traditional craftsmanship, timeless elegance.",
+            "button": "Shop jhumkas",
+            "link": "shopify://collections/jhumkas-earrings"
+          }
+        },
+        "bangles": {
+          "type": "slide",
+          "settings": {
+            "picture": "bangles",
+            "eyebrow": "Royal Bangles",
+            "title": "Adorned in Tradition.",
+            "text": "Celebrate heritage with every detail.",
+            "button": "Explore bangles",
+            "link": "shopify://collections/bracelets-bangles"
+          }
+        },
+        "bridal": {
+          "type": "slide",
+          "settings": {
+            "picture": "bridal",
+            "eyebrow": "The Divine Bridal Collection",
+            "title": "A Legacy of Elegance.",
+            "text": "Jewellery inspired by generations of Indian tradition.",
+            "button": "Shop bridal collection",
+            "link": "shopify://collections/bridal-jewellery"
+          }
+        }
+      },
+      "block_order": [
+        "maharani",
+        "harams",
+        "jhumkas",
+        "bangles",
+        "bridal"
+      ],
+      "settings": {}
+    },
+    "collections": {
+      "type": "kinds",
+      "settings": {
+        "eyebrow": "Curated for every tradition",
+        "title": "Shop by Collection",
+        "text": "A celebration of craftsmanship, culture and timeless beauty.",
+        "list": [
+          "temple-jewellery",
+          "all-traditional-wear",
+          "divine-essentials",
+          "royal-watches",
+          "bracelets-bangles",
+          "festive-gifts"
+        ],
+        "light": true
+      }
+    },
+    "reel": {
+      "type": "reel",
+      "settings": {
+        "list": [
+          "harams",
+          "necklaces-chokers",
+          "jhumkas-earrings",
+          "bridal-jewellery",
+          "vaddanam",
+          "women",
+          "men",
+          "boys",
+          "girls",
+          "pooja-samagri",
+          "brass-deepams",
+          "idols",
+          "home-temple",
+          "festival-essentials",
+          "royal-watches",
+          "bracelets-bangles",
+          "festive-gifts"
+        ]
+      }
+    },
+    "maharani": {
+      "type": "band",
+      "settings": {
+        "picture": "portrait",
+        "eyebrow": "Temple gold and silk",
+        "title": "The Maharani Collection",
+        "text": "A haram, jhumkas and bangles made to be worn together, with the silk they were always meant for.",
+        "button": "Discover the collection",
+        "link": "shopify://collections/temple-jewellery"
+      }
+    },
+    "jewellery": {
+      "type": "shelf",
+      "settings": {
+        "eyebrow": "From the temple towns",
+        "title": "Temple Jewellery",
+        "text": "Harams, chokers, jhumkas and vaddanams with the motifs of the great temples.",
+        "collection": "temple-jewellery",
+        "count": 4,
+        "light": false
+      }
+    },
+    "wear": {
+      "type": "shelf",
+      "settings": {
+        "eyebrow": "Woven for the whole family",
+        "title": "Traditional Wear",
+        "text": "Silk and zari for women, men, boys and girls.",
+        "collection": "all-traditional-wear",
+        "count": 4,
+        "light": true
+      }
+    },
+    "divine": {
+      "type": "shelf",
+      "settings": {
+        "eyebrow": "For the pooja room",
+        "title": "Divine Essentials",
+        "text": "Brass deepams, idols and everything a home temple needs.",
+        "collection": "divine-essentials",
+        "count": 4,
+        "light": false
+      }
+    },
+    "watches": {
+      "type": "shelf",
+      "settings": {
+        "eyebrow": "Time, dressed in gold",
+        "title": "Royal Watches",
+        "text": "Watches with the look of antique bracelets.",
+        "collection": "royal-watches",
+        "count": 4,
+        "light": true
+      }
+    },
+    "gifts": {
+      "type": "shelf",
+      "settings": {
+        "eyebrow": "Given with both hands",
+        "title": "Festive Gifts",
+        "text": "Hampers and return gifts for weddings, housewarmings and festivals.",
+        "collection": "festive-gifts",
+        "count": 4,
+        "light": true
+      }
+    },
+    "bangles": {
+      "type": "shelf",
+      "settings": {
+        "eyebrow": "Adorned in tradition",
+        "title": "Bracelets & Bangles",
+        "text": "Carved kadas and bangles, for one wrist or both.",
+        "collection": "bracelets-bangles",
+        "count": 4,
+        "light": false
+      }
+    },
+    "panels": {
+      "type": "panels",
+      "blocks": {
+        "new": {
+          "type": "panel",
+          "settings": {
+            "title": "New Arrivals",
+            "text": "The newest pieces stand here as soon as they reach us.",
+            "button": "See what is new",
+            "link": "/collections/all?sort_by=created-descending"
+          }
+        },
+        "best": {
+          "type": "panel",
+          "settings": {
+            "title": "Best Sellers",
+            "text": "Our customers decide what stands here.",
+            "button": "Shop all",
+            "link": "/collections/all"
+          }
+        },
+        "sale": {
+          "type": "panel",
+          "settings": {
+            "title": "Clearance",
+            "text": "Pieces at a lower price, while they last.",
+            "button": "See Clearance",
+            "link": "shopify://collections/clearance"
+          }
+        }
+      },
+      "block_order": [
+        "new",
+        "best",
+        "sale"
+      ],
+      "settings": {}
+    },
+    "way": {
+      "type": "way",
+      "settings": {}
+    },
+    "story": {
+      "type": "story",
+      "settings": {}
+    },
+    "letter": {
+      "type": "letter",
+      "settings": {}
+    }
+  },
+  "order": [
+    "hero",
+    "collections",
+    "reel",
+    "maharani",
+    "jewellery",
+    "wear",
+    "divine",
+    "watches",
+    "gifts",
+    "bangles",
+    "panels",
+    "way",
+    "story",
+    "letter"
+  ]
+}

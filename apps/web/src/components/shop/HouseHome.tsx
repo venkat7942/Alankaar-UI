@@ -3,11 +3,12 @@ import type { Answer } from "@alankara/shared/dto/answers";
 import type { SiteCard } from "@alankara/shared/dto/site";
 import { CLEARANCE } from "@alankara/shared/utilities/house";
 import CollectionShowcase from "./CollectionShowcase";
-import Gallery, { PICTURES } from "./Gallery";
 import { insideOf, kindsOf } from "./goods";
 import Kinds from "./Kinds";
 import Lotus from "./Lotus";
 import OrnamentalDivider from "./OrnamentalDivider";
+import Reel from "./Reel";
+import Way from "./Way";
 import { HOUSE_PICTURES, PORTRAIT } from "./pictures";
 import TempleArch from "./TempleArch";
 
@@ -25,8 +26,6 @@ export type Goods = Record<
   | "sale",
   SiteCard[]
 >;
-/** Four of the owner's museum photos, one of each main kind. */
-const LOVED = ["023", "054", "038", "019"];
 const Band = ({
   picture,
   eyebrow,
@@ -58,9 +57,9 @@ const Band = ({
 );
 /** Small panels for the lists that have nothing in them yet. */
 const Panels = ({ panels }: { panels: { title: string; text: string; link: string; button: string }[] }) => (
-  <ul className="s-panels">
+  <ul className="s-panels s-snap">
     {panels.map((p) => (
-      <li key={p.title}>
+      <li key={p.title} className="s-glow">
         <Lotus />
         <h2>{p.title}</h2>
         <p>{p.text}</p>
@@ -141,6 +140,7 @@ export default function HouseHome({ shop, goods }: { shop: Shop; goods: Goods })
           )}
         </div>
       </section>
+      <Reel />
       <Band
         picture={PORTRAIT}
         eyebrow="Temple gold and silk"
@@ -209,6 +209,7 @@ export default function HouseHome({ shop, goods }: { shop: Shop; goods: Goods })
           </div>
         </section>
       )}
+      <Way />
       <section className="s-part s-story">
         <div className="s-in s-center">
           <OrnamentalDivider />
@@ -218,13 +219,8 @@ export default function HouseHome({ shop, goods }: { shop: Shop; goods: Goods })
             For centuries, goldsmiths in South India made jewellery for temples and royal courts: Lakshmi on a lotus,
             peacocks, elephants, rubies and rows of pearls. Those motifs still travel from one generation to the next.
             {` ${shop.name} `}
-            brings pieces made in that tradition to homes far from India. These four are from museums and collections,
-            and not for sale here.
+            brings pieces made in that tradition to homes far from India.
           </p>
-          <Gallery pictures={LOVED.flatMap((f) => PICTURES.filter((p) => p.file === f))} />
-          <Link className="btn plain" href="/gallery">
-            See all {PICTURES.length} photos
-          </Link>
         </div>
       </section>
       <section className="s-letter">

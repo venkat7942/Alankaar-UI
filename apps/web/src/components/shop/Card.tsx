@@ -14,6 +14,12 @@ export const STATES: Record<string, string> = {
   no_checkout: "Not for sale yet",
   not_synced: "Not for sale yet",
 };
+/** In stock, few left, sold out or coming soon, always in words. */
+export const State = ({ buy, left }: { buy: string; left: number | null }) => (
+  <span className={`s-state ${buy === "ok" ? (left === null ? "in" : "few") : buy === "coming_soon" ? "soon" : "out"}`}>
+    {buy !== "ok" ? STATES[buy] : left !== null ? `Only ${left} left` : "In stock"}
+  </span>
+);
 export default function Card({ p, first }: { p: SiteCard; first?: boolean }) {
   return (
     <li className="s-card">
@@ -33,10 +39,13 @@ export default function Card({ p, first }: { p: SiteCard; first?: boolean }) {
           ) : (
             <Pending />
           )}
+          {p.second_image && <img className="s-turn" src={p.second_image.medium} alt="" loading="lazy" />}
+          <State buy={p.buy} left={p.left} />
         </span>
         <span className="s-name">{p.name}</span>
       </Link>
       <span className="s-price">
+        {p.from_minor === null && p.buy === "coming_soon" && "Price coming soon"}
         {p.from_minor !== null && (
           <>
             {p.to_minor !== p.from_minor && "From "}
@@ -50,24 +59,23 @@ export default function Card({ p, first }: { p: SiteCard; first?: boolean }) {
           </>
         )}
       </span>
-      <span className="s-note">
-        {[
-          p.badge,
-          !p.image && "photography pending",
-          p.buy !== "ok" ? STATES[p.buy] : p.left !== null ? `Only ${p.left} left` : "In stock",
-          p.colors.length > 1 && `${p.colors.length} colors`,
-        ]
-          .filter(Boolean)
-          .join(" · ")}
-      </span>
+      <span className="s-note">{[p.badge, !p.image && "photography pending"].filter(Boolean).join(" · ")}</span>
+      {p.colors.length > 1 && (
+        <span className="s-dots">
+          {p.colors.slice(0, 6).map((c) => (
+            <i key={c.label} style={{ background: c.swatch || "var(--soft)" }} title={c.label} />
+          ))}
+          {p.colors.length} colors
+        </span>
+      )}
       {p.buy === "ok" && <AddButton p={p} />}
-      <QuickView slug={p.slug} name={p.name} />
+      <QuickView id={p.id} slug={p.slug} name={p.name} />
       <WishButton id={p.id} name={p.name} />
     </li>
   );
 }
 export const Cards = ({ products, first }: { products: SiteCard[]; first?: boolean }) => (
-  <ul className="s-cards">
+  <ul className="s-cards s-snap">
     {products.map((p, i) => (
       <Card key={p.id} p={p} first={first && i < 4} />
     ))}

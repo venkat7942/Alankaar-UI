@@ -4,11 +4,27 @@ import { origin, shop, site } from "@/client/site";
 import Data from "@/components/shop/Data";
 import Home from "@/components/shop/Home";
 import type { Goods } from "@/components/shop/HouseHome";
+import { coming } from "@/components/shop/showcase";
 export const metadata: Metadata = { alternates: { canonical: "/" } };
 /** The products of each part of the home page of the house. Only what has something in it is asked for. */
 async function goodsOf(s: Awaited<ReturnType<typeof shop>>): Promise<Goods> {
-  const some = s.categories.some((c) => c.products > 0),
-    ask = async (on: boolean, query: string, fixed?: Record<string, string>) =>
+  const some = s.categories.some((c) => c.products > 0);
+  // Before the first product the coming pieces stand here, each with its label.
+  if (!some) {
+    const of = (category: string) => coming(category).slice(0, 8);
+    return {
+      "temple-jewellery": of("temple-jewellery"),
+      "all-traditional-wear": of("all-traditional-wear"),
+      "divine-essentials": [...of("brass-deepams"), ...of("idols"), ...of("home-temple")],
+      "royal-watches": of("royal-watches"),
+      "bracelets-bangles": of("bracelets-bangles"),
+      "festive-gifts": of("festive-gifts"),
+      newest: [],
+      loved: [],
+      sale: [],
+    };
+  }
+  const ask = async (on: boolean, query: string, fixed?: Record<string, string>) =>
       on ? (await list(query, fixed)).products : [],
     of = (category: string) =>
       ask(

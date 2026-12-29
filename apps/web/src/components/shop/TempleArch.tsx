@@ -28,6 +28,11 @@ export default function TempleArch({
         ))}
         <i className="s-glint" />
       </span>
+      {p.floats?.map((x, i) => (
+        <span key={x} className={`s-float f${i + 1}`} aria-hidden>
+          <img src={x} alt="" loading="lazy" draggable={false} />
+        </span>
+      ))}
       {children && <figcaption>{children}</figcaption>}
     </figure>
   );

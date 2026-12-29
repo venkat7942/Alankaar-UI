@@ -19,7 +19,7 @@ import { catalog } from "./catalog";
 import { assistant } from "./assistant";
 import { guided } from "./guided";
 import { guiding } from "./guiding";
-import { hero } from "./hero";
+import { hero, look } from "./hero";
 import { interactions } from "./interactions";
 import { readiness } from "./readiness";
 import { reveal } from "./menu";
@@ -127,6 +127,15 @@ for (const address of [
     await new Promise((r) => setTimeout(r, 500));
   }
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined });
+// The museum pictures of the coming pieces lie in the files of the Shopify store. The checks need no internet.
+const fresh = browser.newContext.bind(browser);
+browser.newContext = async (o) => {
+  const c = await fresh(o);
+  await c.route("https://cdn.shopify.com/**", (r) =>
+    r.fulfill({ contentType: "image/svg+xml", body: '<svg xmlns="http://www.w3.org/2000/svg" width="4" height="5"/>' }),
+  );
+  return c;
+};
 const problems: string[] = [];
 let passed = 0;
 const check = (name: string, ok: unknown, got?: unknown) => {
@@ -243,6 +252,7 @@ const shop = async () => {
     check("the empty website says so", await p.getByText(/first pieces are being added/).isVisible());
     await p.screenshot({ path: `${OUT}/a-home-empty.png`, fullPage: true });
     await hero(p, APP2, check);
+    await look(p, APP2, check);
     await p.goto(APP2);
     const nav = p.getByRole("navigation", { name: "Shop", exact: true });
     await nav.locator("summary", { hasText: "Divine Essentials" }).click();
@@ -264,7 +274,7 @@ const shop = async () => {
       await p.getByText("Coming soon", { exact: true }).first().isVisible(),
     );
     await p.goto(APP2);
-    await p.getByRole("link", { name: /See all 115 photos/ }).click();
+    await p.getByRole("link", { name: "Jewellery gallery" }).click();
     await p.getByRole("heading", { name: "Jewellery gallery" }).waitFor();
     check(
       "the gallery shows all 115 photos, each with its source",
@@ -351,11 +361,11 @@ try {
   await a.getByRole("link", { name: "Business", exact: true }).click();
   await a.waitForURL(/settings$/);
   await form(a, "Set a rate", { Date: "2026-01-01", "USD for one unit": "0.012" });
-  await form(a, "Edit business profile", { "Legal name, shown on invoices": "Alankara LLC" }, "Save profile");
+  await form(a, "Edit business profile", { "Legal name, shown on invoices": "Alankaar LLC" }, "Save profile");
   await a.locator("summary", { hasText: "Edit business profile" }).click();
   check(
     "an edit form shows the new value after saving",
-    (await a.getByLabel("Legal name, shown on invoices").inputValue()) === "Alankara LLC",
+    (await a.getByLabel("Legal name, shown on invoices").inputValue()) === "Alankaar LLC",
   );
   await a.locator("summary", { hasText: "Set a rate" }).click();
   await a.getByLabel("USD for one unit").fill("0,012");
@@ -382,7 +392,7 @@ try {
     "a value the server refuses is marked at its field too",
     await tolerance.evaluate((e) => e === document.activeElement && e.getAttribute("aria-invalid") === "true"),
   );
-  check("settings saved", (await sql`select legal_name from businesses`)[0]!.legal_name === "Alankara LLC");
+  check("settings saved", (await sql`select legal_name from businesses`)[0]!.legal_name === "Alankaar LLC");
   await go(a, "/admin/suppliers");
   const invited = await form(
     a,
@@ -455,7 +465,7 @@ try {
   problems.splice(0, problems.length, ...problems.filter((x) => !x.includes("net::ERR_FAILED")));
   await sql`delete from documents where filename = 'good.jpg'`;
   await s.reload();
-  await form(s, "Send to Alankara");
+  await form(s, "Send to Alankaar");
   await s.screenshot({ path: `${OUT}/m-product.png`, fullPage: true });
   await go(a, "/admin/proposals");
   await a.getByRole("link", { name: "Kondapalli dancing doll" }).click();

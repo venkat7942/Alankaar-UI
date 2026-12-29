@@ -88,7 +88,7 @@ One pull request for each step, each with pictures for computer and phone. Nothi
 2. I run your seven tests: product, search, checkout for $159.98, order in the admin, pick and ship, return, and the failures.
 3. Each of the 12 blocked Shopify checks becomes passed or failed, with proof.
 
-The practice products belong in the test copy of Alankara, which sends them to Shopify. Import by file is only good for looking at them inside Shopify.
+The practice products belong in the test copy of Alankaar, which sends them to Shopify. Import by file is only good for looking at them inside Shopify.
 
 ## 6. Part 4: the rest, and part 5: open
 
@@ -99,17 +99,17 @@ The practice products belong in the test copy of Alankara, which sends them to S
 
 | In your message                              | My advice                                                                                                                               |
 | -------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
-| "Scaffold an app" guide (`shopify app init`) | **Skip it.** It makes a second, empty app. Alankara already is the app, and your app "Alankara test" gives it the keys                  |
+| "Scaffold an app" guide (`shopify app init`) | **Skip it.** It makes a second, empty app. Alankaar already is the app, and your app "Alankaar test" gives it the keys                  |
 | Upload a theme or connect GitHub to Shopify  | **Skip it.** Our shop is a Next.js website, not a Shopify theme. Shopify gives us products, payment and orders                          |
 | Xtra theme for $150                          | **Do not buy it.** I take only ideas from it, no code and no pictures                                                                   |
-| Snowboard products                           | They stay in the test store and are kept out of our shop, because our shop shows only Alankara's products. Deleting them needs your yes |
+| Snowboard products                           | They stay in the test store and are kept out of our shop, because our shop shows only Alankaar's products. Deleting them needs your yes |
 | Rebuild admin, stock or payment              | **No.** They work and are tested                                                                                                        |
 
 The Sidekick prompt is safe to run, because it asks only for a review. Send me its answer.
 
 ## 8. What I need from you
 
-1. **The name:** ALANKAAR, ALANKAR or Alankara? Your message uses all three. I plan with **ALANKAAR**, only as a name people see.
+1. **The name:** ALANKAAR, ALANKAR or Alankaar? Your message uses all three. I plan with **ALANKAAR**, only as a name people see.
 2. **The second language:** I plan with **Telugu**. Others can follow.
 3. **First goods:** is adult imitation jewellery by air right for the trial?
 4. **The US warehouse:** does it exist already, and does it have a label printer?

@@ -1,7 +1,17 @@
-/** The mark of the house: a lotus in one line of gold. */
+const PETALS = [
+  "M50 47 Q12 47 5 29 Q29 24 50 47",
+  "M50 47 Q88 47 95 29 Q71 24 50 47",
+  "M50 46 Q18 38 16 13 Q40 14 50 46",
+  "M50 46 Q82 38 84 13 Q60 14 50 46",
+  "M50 45 Q26 24 50 2 Q74 24 50 45",
+  "M34 53 H66",
+];
+/** The mark of the house: a lotus in one line of gold. In the header it draws itself, and opens under the pointer. */
 const Lotus = () => (
-  <svg viewBox="0 0 100 55" width="76" height="42" aria-hidden className="s-lotus">
-    <path d="M50 3 Q24 18 34 34 Q50 30 50 3 Q76 18 66 34 Q50 30 50 3 M50 35 Q12 36 16 12 Q36 12 50 35 Q64 12 84 12 Q88 36 50 35 M50 36 Q23 48 5 29 Q25 24 50 36 Q75 24 95 29 Q77 48 50 36 M35 48 H65" />
+  <svg viewBox="0 0 100 56" width="76" height="42" aria-hidden className="s-lotus">
+    {PETALS.map((d) => (
+      <path key={d} d={d} pathLength={1} />
+    ))}
   </svg>
 );
 export default Lotus;

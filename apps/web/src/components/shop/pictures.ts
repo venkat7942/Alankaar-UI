@@ -1,3 +1,4 @@
+import { SHOWCASE } from "@alankara/shared/utilities/showcase";
 /**
  * The pictures of the house, cut from the owner's design pictures (28 December 2026) without their menus, words and
  * buttons. They show designs, not stock, so every place that uses one says so and none ever stands on a product.
@@ -11,10 +12,13 @@ export type HousePicture = {
   wide?: boolean;
   /** What stays in view when the picture is cropped on a phone. */
   focus?: string;
+  /** Two small pictures that float beside the arch. */
+  floats?: [string, string];
   /** Where the lamps burn, in percent from the left and the top. */
   flames?: [x: number, y: number][];
 };
 const at = "/images/alankara",
+  kinds = (a: string, b: string): [string, string] => [`${at}/kinds/${a}.webp`, `${at}/kinds/${b}.webp`],
   HARAM: HousePicture = {
     src: `${at}/hero/temple-haram.webp`,
     alt: "Long antique gold haram with Lakshmi, two elephants and pearls, on a maroon velvet stand before a temple tower",
@@ -41,13 +45,14 @@ export const HOUSE_PICTURES: Record<string, HousePicture> = {
       [83.3, 50.5],
     ],
   },
-  harams: HARAM,
+  harams: { ...HARAM, floats: kinds("necklaces-chokers", "bridal-jewellery") },
   jhumkas: {
     src: `${at}/hero/temple-jhumkas.webp`,
     alt: "Woman in a maroon silk saree wearing gold temple jhumkas, a haram and jasmine, with a temple tower at sunset",
     width: 755,
     height: 500,
     focus: "38% 30%",
+    floats: kinds("harams", "bracelets-bangles"),
   },
   bangles: {
     src: `${at}/hero/royal-bangles.webp`,
@@ -55,6 +60,7 @@ export const HOUSE_PICTURES: Record<string, HousePicture> = {
     width: 1009,
     height: 668,
     focus: "50% 60%",
+    floats: kinds("jhumkas-earrings", "harams"),
     flames: [
       [84.3, 28],
       [98, 28],
@@ -66,6 +72,7 @@ export const HOUSE_PICTURES: Record<string, HousePicture> = {
     width: 1002,
     height: 662,
     focus: "24% 60%",
+    floats: kinds("women", "jhumkas-earrings"),
     flames: [
       [76, 14.5],
       [78, 45.5],
@@ -80,21 +87,31 @@ export const PORTRAIT: HousePicture = {
 };
 export { HARAM };
 /** By the address of the category, until a category has a picture or a product of its own. */
-export const KIND_PICTURES: Record<string, string> = Object.fromEntries(
-  [
-    ["temple-jewellery", "harams"],
-    ["all-traditional-wear", "women"],
-    ["divine-essentials", "pooja-samagri"],
-    ...[
-      "harams",
-      "necklaces-chokers",
-      "jhumkas-earrings",
-      "bridal-jewellery",
-      "vaddanam",
-      "women",
-      "pooja-samagri",
-      "brass-deepams",
-      "bracelets-bangles",
-    ].map((x) => [x, x]),
-  ].map(([slug, file]) => [slug, `${at}/kinds/${file}.webp`]),
-);
+export const KIND_PICTURES: Record<string, string> = {
+  men: `${at}/goods/kurta.webp`,
+  boys: `${at}/goods/kurtaboy.webp`,
+  girls: `${at}/goods/pavadai-green.webp`,
+  idols: SHOWCASE.find((p) => p.category === "idols")!.picture,
+  "home-temple": `${at}/goods/bell.webp`,
+  "festival-essentials": `${at}/goods/thali.webp`,
+  "royal-watches": `${at}/goods/watch.webp`,
+  "festive-gifts": `${at}/goods/giftset.webp`,
+  ...Object.fromEntries(
+    [
+      ["temple-jewellery", "harams"],
+      ["all-traditional-wear", "women"],
+      ["divine-essentials", "pooja-samagri"],
+      ...[
+        "harams",
+        "necklaces-chokers",
+        "jhumkas-earrings",
+        "bridal-jewellery",
+        "vaddanam",
+        "women",
+        "pooja-samagri",
+        "brass-deepams",
+        "bracelets-bangles",
+      ].map((x) => [x, x]),
+    ].map(([slug, file]) => [slug, `${at}/kinds/${file}.webp`]),
+  ),
+};

@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import ActionForm from "@/components/ActionForm";
 import Gate from "@/components/Gate";
+import Lotus from "@/components/shop/Lotus";
 import { one, type Search } from "@/components/ui";
 import { me } from "@/client/session";
 export const metadata = { title: "Sign in" };
@@ -11,8 +12,11 @@ export default async function Login({ searchParams }: { searchParams: Promise<Se
   if (actor?.supplierId) redirect("/supplier");
   return (
     <main className="gate stack wide">
+      <h1 className="brand">
+        <Lotus />
+        Alankaar
+      </h1>
       <div className="stack">
-        <h1>Alankara</h1>
         <p>For our team and our suppliers.</p>
         {one(s, "ready") && <p className="good">Your password is set. Sign in with it.</p>}
         <Gate

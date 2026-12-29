@@ -3,6 +3,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
 import Icon from "./Icon";
+import Lotus from "./shop/Lotus";
 import { whereIs, type Module, type Tab } from "./modules";
 
 const links = (tabs: Tab[], open: Tab | undefined) =>
@@ -41,6 +42,7 @@ export default function Shell({
     <div className="shell" ref={frame}>
       <aside className="side">
         <Link href={home} className="brand">
+          <Lotus />
           {brand}
         </Link>
         <nav aria-label="Main">

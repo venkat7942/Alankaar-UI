@@ -5,9 +5,10 @@ import { useRef, useState } from "react";
 import type { SiteProduct } from "@alankara/shared/dto/site";
 import { send } from "@/client/send";
 import ProductView from "./ProductView";
+import { comingPiece } from "./showcase";
 
 /** A product in a window above the list, with the same choices and buttons as its own page. */
-export default function QuickView({ slug, name }: { slug: string; name: string }) {
+export default function QuickView({ id, slug, name }: { id: string; slug: string; name: string }) {
   const box = useRef<HTMLDialogElement>(null),
     router = useRouter(),
     [open, setOpen] = useState(false),
@@ -16,6 +17,8 @@ export default function QuickView({ slug, name }: { slug: string; name: string }
     setOpen(true);
     box.current?.showModal();
     if (found.product) return;
+    const soon = id.startsWith("coming-") && comingPiece(slug);
+    if (soon) return setFound({ product: soon });
     setFound({});
     const r = await send<SiteProduct | { moved_to: string }>("GET", `/site/products/${encodeURIComponent(slug)}`);
     if (!r.ok) return setFound({ error: r.message });

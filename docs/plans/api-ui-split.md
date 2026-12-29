@@ -34,7 +34,7 @@
 
 ## Not in this plan
 
-- **Selling Alankara as a module for another company's own business.** Today the database holds one business. A second company running its own orders in it needs each row to belong to a company. That is a project of its own. This plan lets other companies work with **Alankara's** data.
+- **Selling Alankaar as a module for another company's own business.** Today the database holds one business. A second company running its own orders in it needs each row to belong to a company. That is a project of its own. This plan lets other companies work with **Alankaar's** data.
 - **Calling ServiceNow or another named system.** We already call Shopify, Books, Shippo and email through adapters in `src/integrations` and the outbox. A new system gets an adapter the same way, once its API and the wanted actions are known.
 - New screens or a new look, apart from one page for API clients.
 

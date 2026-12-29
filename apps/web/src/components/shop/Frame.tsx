@@ -2,12 +2,14 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import type { Answer } from "@alankara/shared/dto/answers";
 import { HOUSE_LINE } from "@alankara/shared/utilities/house";
+import Effects from "./Effects";
 import Header from "./Header";
 import { menuOf } from "./goods";
 import RoyalFooter from "./RoyalFooter";
 import Ticker from "./Ticker";
 import "./shop.css";
 import "./royal.css";
+import "./motion.css";
 
 /** The website around a page. The admin's previews use the same one. */
 export default function Frame({ shop: s, children }: { shop: Answer<"/site/shop">; children: ReactNode }) {
@@ -24,6 +26,7 @@ export default function Frame({ shop: s, children }: { shop: Answer<"/site/shop"
       ) : (
         <Ticker text={HOUSE_LINE} />
       )}
+      <Effects />
       <Header name={s.name} links={menu} />
       <main id="content">{children}</main>
       <RoyalFooter shop={s} menu={menu} />

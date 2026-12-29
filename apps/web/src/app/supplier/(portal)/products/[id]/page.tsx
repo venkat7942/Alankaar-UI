@@ -22,7 +22,7 @@ export default async function Product({ params }: { params: Promise<{ id: string
       <div className="row">
         {p.status === "draft" && (
           <>
-            {move("submitted", "Send to Alankara")}
+            {move("submitted", "Send to Alankaar")}
             <ActionForm
               path={`/proposals/${id}`}
               method="PUT"

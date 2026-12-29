@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { Answer } from "@alankara/shared/dto/answers";
-import Lotus from "./Lotus";
+import Brand from "./Brand";
 import type { Go } from "./Menu";
 
 /** The end of every page: the name under a temple tower, the shop, help and how to reach us. */
@@ -11,8 +11,7 @@ export default function RoyalFooter({ shop: s, menu }: { shop: Answer<"/site/sho
       <div className="s-in">
         <div className="s-house">
           <Link href="/" className="s-brand">
-            <Lotus />
-            {s.name}
+            <Brand name={s.name} />
           </Link>
           <p className="pre">{s.footer.text || "India's timeless elegance. Rooted in heritage, adorned with grace."}</p>
         </div>

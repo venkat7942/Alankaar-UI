@@ -86,7 +86,7 @@ export async function syncChannelOrder(
         cancelled: removed,
       });
       if (!variantId) {
-        problems.push(`No Alankara product matches ${l.sku || l.title}`);
+        problems.push(`No Alankaar product matches ${l.sku || l.title}`);
         continue;
       }
       if (o.cancelledAt || !l.currentQuantity) continue;
@@ -113,7 +113,7 @@ export async function syncChannelOrder(
   }
   if (created && problems.length)
     order = await base.update(tx, "orders", order.id, {
-      exception: problems.sort((a) => (a.startsWith("No Alankara") ? -1 : 1)).join(". "),
+      exception: problems.sort((a) => (/^No Alanka/.test(a) ? -1 : 1)).join(". "),
     });
 
   if (o.cancelledAt) {
@@ -328,7 +328,7 @@ async function sendFromShopify(
     lines: { order_line_id: string; quantity: number }[] = [];
   for (const l of f.lines) {
     const row = rows.find((x) => x.external_id === l.externalLineId);
-    if (!row?.variant_id) return `no Alankara product matches ${row?.sku || row?.title || "one of its lines"}`;
+    if (!row?.variant_id) return `no Alankaar product matches ${row?.sku || row?.title || "one of its lines"}`;
     lines.push({ order_line_id: row.id, quantity: l.quantity });
   }
   if (!lines.length) return "it does not say what is inside";
@@ -418,7 +418,7 @@ export function rematchLines(actor: Actor, id: string) {
       if (!line.variant_id) {
         const v = await sales.variantFor(tx, null, line.sku);
         if (!v) {
-          problems.push(`No Alankara product matches ${line.sku || line.title}`);
+          problems.push(`No Alankaar product matches ${line.sku || line.title}`);
           continue;
         }
         line = await base.update(tx, "order_lines", l.id, { variant_id: v });
@@ -446,7 +446,7 @@ export function step(actor: Actor, id: string, status: keyof typeof STEPS, note:
     const order = await base.lock(tx, "orders", id);
     if (status === "payment_confirmed" && order.status !== "picking")
       throw conflict("Only the payment company can confirm a payment.");
-    if (status === "picking" && order.exception.startsWith("No Alankara"))
+    if (status === "picking" && /^No Alanka/.test(order.exception))
       throw conflict("Match every line to a product first.");
     if (status === "closed" && !["none", "completed"].includes(order.return_status))
       throw conflict("Finish the open return first.");

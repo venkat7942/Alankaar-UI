@@ -516,7 +516,7 @@ export function bill(
               step(
                 "pay",
                 "Pay it and write it down",
-                `${formatMoney(owed, b.currency)} is still owed. Pay it at your bank first; Alankara never moves money.`,
+                `${formatMoney(owed, b.currency)} is still owed. Pay it at your bank first; Alankaar never moves money.`,
                 `${at}#payments`,
                 "finance",
               ),

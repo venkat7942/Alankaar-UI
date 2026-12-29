@@ -576,28 +576,6 @@
     gap: 2rem;
   }
 }
-.s-land {
-  color: var(--soft);
-  cursor: default !important;
-}
-@container (max-width: 999.98px) {
-  .s-mine .s-land {
-    display: none;
-  }
-}
-@container (max-width: 699.98px) {
-  /* On a phone the menu holds the way to an order. */
-  .s-mine [href="/track"] {
-    display: none;
-  }
-  .s-bar .s-brand {
-    gap: 0.15rem;
-    font-size: 1.65rem;
-  }
-  .s-bar .s-lotus {
-    height: 32px;
-  }
-}
 
 /* Motion. Everything below is absent for people who asked their device for less movement. */
 @media (prefers-reduced-motion: no-preference) {
@@ -645,9 +623,6 @@
   .s-enter {
     animation: enter 0.35s ease-out;
   }
-  .s-nav details[open] > div {
-    animation: open 0.22s ease-out;
-  }
   .s-drawer[open] {
     animation: slide 0.32s cubic-bezier(0.2, 0.7, 0.2, 1);
   }
@@ -678,9 +653,8 @@
   }
   /* Parts of the page come up as they are reached. A browser without this shows them at once. */
   @supports (animation-timeline: view()) {
-    .s-part .s-center > :is(h2, .s-eyebrow, .s-muted, .s-kinds, .s-cards),
-    .s-band > *,
-    .s-panels {
+    .s-part .s-center > :is(h2, .s-eyebrow, .s-muted),
+    .s-band > * {
       animation: reveal linear both;
       animation-timeline: view();
       animation-range: entry 0% entry 45%;

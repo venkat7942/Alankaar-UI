@@ -25,7 +25,7 @@ export const listMeta = (path: string, query: string, title: string, description
     plain = [...q.keys()].every((k) => k === "page");
   return {
     title: page > 1 ? `${title}, page ${page}` : title,
-    description: description || `${title} at Alankara.`,
+    description: description || `${title} at Alankaar.`,
     alternates: { canonical: page > 1 && plain ? `${path}?page=${page}` : path },
     ...(!plain && { robots: { index: false, follow: true } }),
   };

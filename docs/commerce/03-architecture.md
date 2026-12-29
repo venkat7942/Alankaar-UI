@@ -49,7 +49,7 @@ Your website opens at `/` and Admin stays at `/admin`. Today `/` sends you to Ad
 
 |                                       | A. Shopify's own theme | **B. Your website, Shopify payment page** | C. Your website and your own payment |
 | ------------------------------------- | ---------------------- | ----------------------------------------- | ------------------------------------ |
-| Customer sees                         | A Shopify theme        | Alankara, then Shopify's page to pay      | Alankara all the way                 |
+| Customer sees                         | A Shopify theme        | Alankaar, then Shopify's page to pay      | Alankaar all the way                 |
 | Filters by fabric, border, stone      | Limited by the theme   | As you described                          | As you described                     |
 | Card data, fraud, tax, discount codes | Shopify                | Shopify                                   | You, with Stripe and a tax service   |
 | Uses what is already built            | Yes                    | Yes: the Shopify order import             | No: that work is left aside          |
@@ -102,10 +102,10 @@ Products go to Shopify's Headless channel only, not to its own Online Store. Oth
 
 | Information                                 | Owner                                            | Copied to                          |
 | ------------------------------------------- | ------------------------------------------------ | ---------------------------------- |
-| Products, prices, photos, stock             | Alankara                                         | Shopify                            |
-| Cart, payment, tax, discount codes, refunds | Shopify                                          | Alankara reads the result          |
-| Orders                                      | Shopify creates, Alankara keeps the working copy |                                    |
-| Picking, parcels, tracking                  | Alankara                                         | Shopify, which emails the customer |
+| Products, prices, photos, stock             | Alankaar                                         | Shopify                            |
+| Cart, payment, tax, discount codes, refunds | Shopify                                          | Alankaar reads the result          |
+| Orders                                      | Shopify creates, Alankaar keeps the working copy |                                    |
+| Picking, parcels, tracking                  | Alankaar                                         | Shopify, which emails the customer |
 | Accounting                                  | Druthion Books                                   |                                    |
 | Users, roles and access, later              | Druthion One Admin Hub                           |                                    |
 
@@ -150,7 +150,7 @@ It is worked out on every read, so it is never out of date. The dashboard counts
 
 Sign-in, roles and permissions go through one small part of the code. Today it reads Supabase sign-in and the `staff_roles` table. Later it can read the Hub.
 
-| The Hub sends         | Alankara uses today                                |
+| The Hub sends         | Alankaar uses today                                |
 | --------------------- | -------------------------------------------------- |
 | User ID               | `profiles.id`                                      |
 | Organization ID       | `businesses.id`. One company for each installation |
@@ -188,7 +188,7 @@ Private originals stay when a product is unpublished. Only the public copies are
 
 ## Stock: who decides
 
-Alankara owns the count. Free to sell is what is on the shelf, minus units held by orders, minus safety stock.
+Alankaar owns the count. Free to sell is what is on the shelf, minus units held by orders, minus safety stock.
 
 - Holding units locks the stock row, so two orders cannot take the same last piece.
 - On Shopify the last piece is decided by Shopify's own stock, which we set after every change. If both sides still sell it, the order arrives marked "Short of stock" and is never shipped or counted twice.
@@ -208,7 +208,7 @@ Each part of the work brings its own migration file. I test it on a copy and ask
 
 | Risk                                      | What I do about it                                                                                                                                                                                                                                                                                                                                            |
 | ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Shopify and Alankara show different stock | Compare on each sync, show Conflict, never overwrite silently                                                                                                                                                                                                                                                                                                 |
+| Shopify and Alankaar show different stock | Compare on each sync, show Conflict, never overwrite silently                                                                                                                                                                                                                                                                                                 |
 | Paid, but the message is late or lost     | Shopify is also asked for recent orders once a day, as today. The five-minute schedule in the README becomes part of the setup, because the daily job is too slow for a shop                                                                                                                                                                                  |
 | Free plan limits of Vercel and Supabase   | Small photos and ready-made pages. Free Supabase projects pause when unused, which suits a demo and not a live shop. Vercel's free plan does not allow commercial use, so plan for a paid one before you sell                                                                                                                                                 |
 | Wrong import or labeling claims           | Fiber content, origin and children's certificates have fields. [Children's products need a certificate filed electronically since July 8, 2026](https://www.foley.com/insights/publications/2026/05/cpsc-efiling-begins-july-2026importers-of-consumer-products-are-you-ready/). Ask your customs broker before importing, because I cannot give legal advice |

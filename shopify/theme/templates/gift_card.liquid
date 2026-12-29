@@ -1,0 +1,10 @@
+{% layout 'password' %}
+<div class="s-in s-page s-center">
+  <span class="s-divider" aria-hidden="true"></span>
+  <h1>Gift card from {{ settings.brand_name | default: shop.name | escape }}</h1>
+  <p class="s-cost">{{ gift_card.balance | money }}</p>
+  <p><b class="num">{{ gift_card.code | format_code }}</b></p>
+  {%- if gift_card.enabled == false or gift_card.expired -%}<p class="error">This card can no longer be used.</p>{%- endif -%}
+  {%- if gift_card.expires_on -%}<p class="soft">Valid until {{ gift_card.expires_on | date: '%B %d, %Y' }}</p>{%- endif -%}
+  <p><a class="btn" href="{{ shop.url }}">Go to the shop</a></p>
+</div>

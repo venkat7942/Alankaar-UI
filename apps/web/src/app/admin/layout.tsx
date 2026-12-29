@@ -14,7 +14,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   return (
     <StatusWords words={labels}>
       <AssistantProvider roles={actor.roles}>
-        <Shell home="/admin" brand="Alankara" who={actor.label} modules={modulesFor(actor.roles)} beside={<Panel />}>
+        <Shell home="/admin" brand="Alankaar" who={actor.label} modules={modulesFor(actor.roles)} beside={<Panel />}>
           {children}
         </Shell>
       </AssistantProvider>

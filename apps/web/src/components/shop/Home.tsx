@@ -131,7 +131,7 @@ const PARTS = {
 /** The home page, from the sections in the Website Manager. Banners that follow each other are slides of one hero. */
 export default function Home({ shop, sections, goods }: { shop: Shop; sections: Section[]; goods?: Goods }) {
   if (!sections.length && goods) {
-    const none = !Object.values(goods).some((g) => g.length);
+    const none = !shop.categories.some((c) => c.products > 0);
     return (
       <>
         <RoyalHeroCarousel

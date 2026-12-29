@@ -1,0 +1,47 @@
+<div class="s-in s-page" data-cart>
+  <h1>Your Shopping Bag</h1>
+  {%- if cart.item_count == 0 -%}
+    <div class="s-none"><p>Your bag is empty.</p><a href="{{ routes.all_products_collection_url }}">See everything we have</a></div>
+  {%- else -%}
+    <form action="{{ routes.cart_url }}" method="post" class="s-cart">
+      <div class="s-found">
+        <p class="error" role="alert" data-said></p>
+        <ul class="s-lines" role="list">
+          {%- for l in cart.items -%}
+            <li>
+              <a href="{{ l.url }}" class="s-photo" tabindex="-1" aria-hidden="true">{% if l.image %}{{ l.image | image_url: width: 320 | image_tag: alt: '' }}{% else %}<span class="s-pending">Photography pending</span>{% endif %}</a>
+              <div>
+                <a href="{{ l.url }}" class="strong">{{ l.product.title | escape }}</a>
+                {%- unless l.product.has_only_default_variant -%}<p class="soft">{{ l.variant.title | escape }}</p>{%- endunless -%}
+                <p>{{ l.final_price | money }}{% if l.original_price > l.final_price %} <s class="soft">{{ l.original_price | money }}</s>{% endif %}</p>
+                <div class="row">
+                  <div class="s-count" role="group" aria-label="Quantity of {{ l.product.title | escape }}">
+                    <button type="button" aria-label="One less {{ l.product.title | escape }}" data-line="{{ l.key }}" data-to="{{ l.quantity | minus: 1 }}">−</button>
+                    <span class="num">{{ l.quantity }}</span>
+                    <button type="button" aria-label="One more {{ l.product.title | escape }}" data-line="{{ l.key }}" data-to="{{ l.quantity | plus: 1 }}">+</button>
+                  </div>
+                  <button type="button" class="link" data-line="{{ l.key }}" data-to="0">Remove<span class="s-unseen"> {{ l.product.title | escape }}</span></button>
+                </div>
+              </div>
+              <b class="num">{{ l.final_line_price | money }}</b>
+            </li>
+          {%- endfor -%}
+        </ul>
+        <a href="{{ routes.all_products_collection_url }}">Keep shopping</a>
+      </div>
+      <section class="s-sum" aria-label="Total">
+        <dl class="s-sums"><div><dt>Products</dt><dd>{{ cart.total_price | money }}</dd></div></dl>
+        <p class="soft">Shipping and tax are added on the payment page.</p>
+        <button name="checkout" class="btn">Go to checkout</button>
+        <p class="soft">You pay on Shopify's secure page. We never see your card.</p>
+      </section>
+    </form>
+  {%- endif -%}
+</div>
+
+{% schema %}
+{
+  "name": "Bag",
+  "settings": []
+}
+{% endschema %}

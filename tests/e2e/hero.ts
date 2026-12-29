@@ -105,3 +105,64 @@ export async function hero(p: Page, app: string, check: Check) {
   );
   await calm.close();
 }
+
+/** The header, and the coming pieces with their zoom and colors, in a shop without products. */
+export async function look(p: Page, app: string, check: Check) {
+  const c = await p
+      .context()
+      .browser()!
+      .newContext({ viewport: { width: 1280, height: 850 } }),
+    g = await c.newPage();
+  await g.goto(app);
+  const nav = g.locator(".s-nav"),
+    menu = nav.locator("details", { hasText: "Divine Essentials" }),
+    line = () =>
+      nav.locator(".s-links > a", { hasText: "Festive Gifts" }).evaluate(async (a) => {
+        await Promise.all(a.getAnimations({ subtree: true }).map((x) => x.finished));
+        return getComputedStyle(a.querySelector("span")!, "::before").transform;
+      });
+  await g.locator(".s-hero").waitFor();
+  await g.waitForTimeout(1500);
+  check("header: no line below an item at rest", (await line()).startsWith("matrix(0"));
+  await nav.getByRole("link", { name: "Festive Gifts" }).hover();
+  check("header: a gold line grows under the pointer", (await line()) === "matrix(1, 0, 0, 1, 0, 0)");
+  await menu.locator("summary").hover();
+  check("header: the menu opens under the pointer", await menu.getByRole("link", { name: "Idols" }).isVisible());
+  await menu.locator("summary").click();
+  check(
+    "header: a click does not close what the pointer opened",
+    await menu.evaluate((d) => (d as HTMLDetailsElement).open),
+  );
+  await g.mouse.move(640, 800);
+  await menu.getByRole("link", { name: "Idols" }).waitFor({ state: "hidden" });
+  check("header: it closes when the pointer leaves", true);
+  check(
+    "home: coming pieces say Coming soon and cannot be bought",
+    (await g.locator(".s-card .s-state.soon").count()) > 10 && !(await g.getByRole("button", { name: /^Add/ }).count()),
+  );
+  await g.goto(`${app}/products/kanchipuram-heritage-saree`);
+  const photo = g.locator(".s-lens"),
+    src = () => photo.locator("img").first().getAttribute("src");
+  await photo.waitFor();
+  await g.waitForTimeout(1000);
+  const first = await src();
+  await g.locator(".s-option label", { hasText: "Emerald" }).click();
+  await g.waitForTimeout(700);
+  check(
+    "product: another color shows another picture",
+    first !== (await src()) && !!(await src())?.includes("emerald"),
+  );
+  await photo.hover();
+  await g.waitForTimeout(600);
+  check(
+    "product: the picture grows under the pointer",
+    (
+      await photo
+        .locator("img")
+        .first()
+        .evaluate((i) => getComputedStyle(i).transform)
+    ).startsWith("matrix(2.4"),
+  );
+  check("product: a coming piece has no bag button", !(await g.getByRole("button", { name: /bag/i }).count()));
+  await c.close();
+}

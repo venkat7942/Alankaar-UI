@@ -73,11 +73,11 @@ One checkout, on Shopify's page. No Stripe. Shopify decides tax, shipping price,
 
 ### 3. Who owns the catalog
 
-| Subject                                  | A. Alankara owns it (proposed)                                     | B. Shopify owns it                                                                |
+| Subject                                  | A. Alankaar owns it (proposed)                                     | B. Shopify owns it                                                                |
 | ---------------------------------------- | ------------------------------------------------------------------ | --------------------------------------------------------------------------------- |
-| Name, text, price, photos                | Changed in either place. When both changed, Alankara's value stays | Changed in Shopify only                                                           |
-| Category tree and fields                 | Alankara, copied to Shopify                                        | Shopify fields and entries, because collections are flat                          |
-| Stock                                    | Alankara, from receipts and counts, sent to Shopify                | Shopify. Lots and landed cost must then follow it                                 |
+| Name, text, price, photos                | Changed in either place. When both changed, Alankaar's value stays | Changed in Shopify only                                                           |
+| Category tree and fields                 | Alankaar, copied to Shopify                                        | Shopify fields and entries, because collections are flat                          |
+| Stock                                    | Alankaar, from receipts and counts, sent to Shopify                | Shopify. Lots and landed cost must then follow it                                 |
 | Orders, payment, customers, tax, refunds | Shopify                                                            | Shopify                                                                           |
 | The shop reads products from             | Our API, showing only what Shopify can also sell                   | Shopify's Storefront API                                                          |
 | To build                                 | The copy of the tree, menu and fields to Shopify                   | Catalog reading, filters, search, drafts, versions, import checks and stock again |

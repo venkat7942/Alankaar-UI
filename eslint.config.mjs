@@ -33,5 +33,7 @@ const config = [
       ],
     },
   },
+  // The Shopify theme has no Next.js router.
+  { files: ["shopify/**"], rules: { "@next/next/no-location-assign-relative-destination": "off" } },
 ];
 export default config;

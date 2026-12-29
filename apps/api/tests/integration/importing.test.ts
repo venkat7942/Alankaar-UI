@@ -154,7 +154,7 @@ it("a cancelled count changes nothing, and suppliers see none of this", async ()
 it("the warehouse list shows what is missing", async () => {
   const open = async () => (await reads.warehouseSetup(w.boss)).filter((x) => !x.done).map((x) => x.key);
   expect(await open()).toEqual(["business", "shelves", "packing", "printer", "test_parcel"]);
-  await w.sql`update businesses set legal_name = 'Alankara LLC', address = ${w.sql.json({ line1: "1 Main St", city: "Phoenix" })}`;
+  await w.sql`update businesses set legal_name = 'Alankaar LLC', address = ${w.sql.json({ line1: "1 Main St", city: "Phoenix" })}`;
   await admin.saveBin(w.boss, { warehouse_id: w.warehouse.id, rack: "A", code: "A1" });
   await admin.saveBusiness(w.boss, { settings: { warehouseReady: ["packing", "printer"] } });
   expect(await open()).toEqual(["test_parcel"]);

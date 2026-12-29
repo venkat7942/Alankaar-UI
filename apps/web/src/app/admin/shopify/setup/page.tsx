@@ -73,7 +73,7 @@ export default async function Setup() {
               path="/integrations/shopify/webhooks"
               label="Turn on order messages"
               tone="plain"
-              done="Shopify will now tell Alankara about orders, parcels, returns and products."
+              done="Shopify will now tell Alankaar about orders, parcels, returns and products."
             />
             {JOBS.map(([job, label]) => (
               <ActionForm

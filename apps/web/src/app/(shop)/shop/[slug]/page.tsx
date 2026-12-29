@@ -5,6 +5,7 @@ import { origin, shop } from "@/client/site";
 import Data from "@/components/shop/Data";
 import { insideOf, soonOf } from "@/components/shop/goods";
 import Listing from "@/components/shop/Listing";
+import { coming } from "@/components/shop/showcase";
 import Soon from "@/components/shop/Soon";
 import type { Search } from "@/components/ui";
 type Props = { params: Promise<{ slug: string }>; searchParams: Promise<Search> };
@@ -28,6 +29,7 @@ export default async function CategoryPage({ params, searchParams }: Props) {
         slug={slug}
         back={HOUSE_CATEGORIES.find((c) => c.slug === soon.parent)}
         kinds={insideOf(s, slug)}
+        products={s.categories.some((c) => c.products > 0) ? [] : coming(slug)}
       />
     );
   const query = queryOf(await searchParams),

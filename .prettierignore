@@ -5,3 +5,4 @@ apps/api/src/types/database.ts
 tests/fixtures
 *.sql
 .claude/skills
+shopify/theme

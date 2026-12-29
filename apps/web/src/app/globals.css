@@ -1,14 +1,14 @@
-/* Colours come from a Kanchi sari: brinjal, zari gold, parrot green, kumkum red. */
+/* The royal palette of the website, for work: maroon, zari gold, parrot green, kumkum red. */
 :root {
   --ground: #fff;
-  --wash: #f4f6f1;
-  --ink: #22142a;
-  --soft: #665a6c;
-  --line: #dcdfd5;
-  --edge: #857a8b;
-  --brinjal: #45133f;
-  --brinjal-2: #5f2257;
-  --zari: #e2a11c;
+  --wash: #faf5ec;
+  --ink: #2a1010;
+  --soft: #6b5650;
+  --line: #e6dac6;
+  --edge: #8d7468;
+  --brinjal: #5a0a10;
+  --brinjal-2: #7d1219;
+  --zari: #d9a92e;
   --green: #17693f;
   --kumkum: #b5123a;
   /* Ring charts: checked for color blindness next to each other on white */
@@ -126,14 +126,45 @@ textarea {
   min-height: 100vh;
 }
 .side {
-  background: var(--brinjal);
+  background: linear-gradient(#280405, var(--brinjal));
   color: #fff;
 }
-.side .brand {
-  font: 400 1.4rem/1 var(--display);
+/* The lotus and the name, as in the shop */
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  padding: 1rem;
+  font:
+    400 1.35rem/1.2 "Amita",
+    Georgia,
+    serif;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
   text-decoration: none;
-  padding: 1rem 1rem 0.8rem;
-  display: block;
+  color: #e9b949;
+}
+.brand svg {
+  width: 52px;
+  height: 29px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.gate > .brand {
+  flex-direction: column;
+  gap: 0.3rem;
+  margin: 0;
+  padding: 1.6rem 1rem 1.2rem;
+  border-radius: 14px;
+  background: linear-gradient(#280405, var(--brinjal));
+  font-size: 2rem;
+}
+.gate > .brand svg {
+  width: 84px;
+  height: 47px;
 }
 .side nav {
   display: flex;
@@ -169,8 +200,9 @@ textarea {
   background: var(--brinjal-2);
 }
 .side nav [aria-current] {
-  background: #fff;
+  background: #fff8ec;
   color: var(--brinjal);
+  box-shadow: inset 3px 0 var(--zari);
   font-weight: 650;
 }
 .side .who {
@@ -216,6 +248,11 @@ textarea {
     overflow-y: auto;
     display: flex;
     flex-direction: column;
+  }
+  .side .brand {
+    flex-direction: column;
+    gap: 0.2rem;
+    padding: 1.1rem 0.6rem;
   }
   .side nav {
     flex-direction: column;

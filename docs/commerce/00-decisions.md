@@ -29,7 +29,7 @@ What you approved and corrected after reading the first version. Where an older 
 
 ## Website direction
 
-You asked me to choose one of the six in your file. I chose **F, drawn by hand**: _muggu_, the line drawings made at the door of a Telugu home, drawn for this site in Alankara's own colors. Reasons: nobody else has it, it says where the goods come from, and thin lines leave your photos as the strongest thing on the page. It also weighs almost nothing, which helps search engines and phones.
+You asked me to choose one of the six in your file. I chose **F, drawn by hand**: _muggu_, the line drawings made at the door of a Telugu home, drawn for this site in Alankaar's own colors. Reasons: nobody else has it, it says where the goods come from, and thin lines leave your photos as the strongest thing on the page. It also weighs almost nothing, which helps search engines and phones.
 
 ## Still needs your yes, each time
 

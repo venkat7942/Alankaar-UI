@@ -1,4 +1,6 @@
 import Link from "next/link";
+import type { SiteCard } from "@alankara/shared/dto/site";
+import { Cards } from "./Card";
 import Kinds from "./Kinds";
 import type { Kind } from "./goods";
 import OrnamentalDivider from "./OrnamentalDivider";
@@ -10,13 +12,15 @@ export default function Soon({
   kinds,
   slug = "",
   back,
+  products = [],
 }: {
   title: string;
   kinds: Kind[];
   slug?: string;
   back?: { name: string; slug: string };
+  products?: SiteCard[];
 }) {
-  const picture = !kinds.length && KIND_PICTURES[slug];
+  const picture = !kinds.length && !products.length && KIND_PICTURES[slug];
   return (
     <div className="s-in s-page">
       <nav aria-label="Breadcrumb" className="s-crumbs">
@@ -37,8 +41,14 @@ export default function Soon({
         </span>
       )}
       {kinds.length > 0 && <Kinds kinds={kinds} />}
-      {(picture || kinds.some((k) => k.soon && k.image)) && (
-        <p className="s-fine s-center">These pictures show our designs, not products for sale.</p>
+      {products.length > 0 && (
+        <>
+          <h2 className="s-center s-next">What is on its way</h2>
+          <Cards products={products} />
+        </>
+      )}
+      {(picture || products.length > 0 || kinds.some((k) => k.soon && k.image)) && (
+        <p className="s-fine s-center">These pictures show designs and examples, not the pieces you will buy.</p>
       )}
     </div>
   );

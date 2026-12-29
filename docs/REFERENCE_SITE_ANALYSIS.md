@@ -1,6 +1,6 @@
 # Reference site analysis
 
-Looked at on 27 December 2026 in a normal browser, signed out, at a narrow window (830 px). Only what a visitor can see. No code, picture, text, product or price of these shops is used in Alankara.
+Looked at on 27 December 2026 in a normal browser, signed out, at a narrow window (830 px). Only what a visitor can see. No code, picture, text, product or price of these shops is used in Alankaar.
 
 ## What was looked at, and what was not
 
@@ -19,11 +19,11 @@ It runs on WordPress with WooCommerce, the Woodmart theme and Elementor. It sell
 
 Five entries in the menu, two levels deep: Neckwear, Bridal wears, Accessories, Combo Deals, Contacts. Accessories holds 88 products in eight groups, and the largest are anklets (20), ear chains (19) and jada billai (16). Two of the eight, bindi book and nose pins, show no number.
 
-### Its features, and the same job in Alankara
+### Its features, and the same job in Alankaar
 
 "Today" is what the code does now, not what a visitor sees: the live shop has no products yet.
 
-| Reference feature                                                                                                       | Alankara today                                                                                    | What to do                                                    | Phase |
+| Reference feature                                                                                                       | Alankaar today                                                                                    | What to do                                                    | Phase |
 | ----------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- | ------------------------------------------------------------- | ----- |
 | Announcement bar                                                                                                        | Built, with text, link and dates                                                                  | New look                                                      | 1     |
 | Header with logo, search, account, wishlist, cart                                                                       | Built without account. Menu, search, cart                                                         | New look, icons, account link                                 | 1, 4  |

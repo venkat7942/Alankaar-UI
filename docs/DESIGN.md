@@ -1,8 +1,8 @@
-# Alankara UI/UX design document
+# Alankaar UI/UX design document
 
 December 23, 2026
 
-Every Alankara screen uses one set of tokens and one component library, whoever is looking at it: a customer, a supplier in India or the US warehouse team. This document is the source of truth. If a screen and this document disagree, the screen is wrong.
+Every Alankaar screen uses one set of tokens and one component library, whoever is looking at it: a customer, a supplier in India or the US warehouse team. This document is the source of truth. If a screen and this document disagree, the screen is wrong.
 
 ## Scope and what must be fixed
 
@@ -26,13 +26,13 @@ Four problems affect accessibility or meaning, so they come first:
 - **A failed item looks like a waiting one.** `failed` shows in amber. It must be red.
 - **Risky actions use the browser’s own popup.** Replace `window.confirm` with the shared confirm dialog.
 
-The values above come from the storefront and admin code written before the rename to Alankara. Check them against the current repository before starting. If the storefront runs on Shopify, its theme uses the same token values and class rules.
+The values above come from the storefront and admin code written before the rename to Alankaar. Check them against the current repository before starting. If the storefront runs on Shopify, its theme uses the same token values and class rules.
 
 Dark mode and a native mobile app are out of scope.
 
 ## Design direction
 
-Alankara looks like a Kanchi sari: a deep brinjal body, a zari gold edge, and plain white space everywhere else. The products carry the color.
+Alankaar looks like its own shop: deep royal maroon, a zari gold edge, and plain light space everywhere else. (The token is still called `--brinjal`; since 28 December 2026 its color is maroon.) The products carry the color.
 
 1. **One flourish.** The temple border, a row of gold peaks, is the only ornament. It appears once per page, at the top edge of the content. No gradients, glows, paisley or mandala backgrounds.
 2. **Same job, same component.** A purchase order, a customer order and a supplier bill use the same header, status, steps, table and history.
@@ -60,9 +60,9 @@ All values live in one file, `apps/web/src/app/tokens.css`. No other file may co
 | `--soft`      | `#665a6c` | Help text, table headings, dates                | 6.47:1 on white    |
 | `--line`      | `#dcdfd5` | Dividers only, never a control border           |                    |
 | `--edge`      | `#857a8b` | Input, select and stepper borders               | 4.07:1 on white    |
-| `--brinjal`   | `#45133f` | Main button, side navigation, selected state    | 14.81:1 with white |
-| `--brinjal-2` | `#5f2257` | Hover on brinjal                                | 11.33:1 with white |
-| `--zari`      | `#e2a11c` | Temple border, focus ring on brinjal            | 6.59:1 on brinjal  |
+| `--brinjal`   | `#5a0a10` | Main button, side navigation, selected state    | 13.86:1 with white |
+| `--brinjal-2` | `#7d1219` | Hover on brinjal                                | 10.36:1 with white |
+| `--zari`      | `#d9a92e` | Temple border, focus ring on brinjal            | 6.59:1 on brinjal  |
 | `--green`     | `#17693f` | Success text, finished steps                    | 6.71:1 on white    |
 | `--kumkum`    | `#b5123a` | Errors, danger, sale price, cart count          | 6.75:1 on white    |
 
@@ -106,8 +106,8 @@ Anek Telugu leaves room below the line for Telugu vowel signs, so Latin text sit
   --soft: #665a6c;
   --line: #dcdfd5;
   --edge: #857a8b;
-  --brinjal: #45133f;
-  --brinjal-2: #5f2257;
+  --brinjal: #5a0a10;
+  --brinjal-2: #7d1219;
   --zari: #e2a11c;
   --green: #17693f;
   --kumkum: #b5123a;
@@ -319,7 +319,12 @@ The website follows the owner's royal design of 28 December 2026: a South Indian
   - **Great Vibes**, a flowing script: only the line above a heading, never below 1.7rem and never in capitals.
   - **Tiro Telugu**: text, names of goods and the large price. Easy to read.
   - **Anek Telugu**: small lines, prices on cards and buttons. Buttons are spaced capitals.
-- **Header:** the lotus, the name and “India's Timeless Elegance” left; Search, Orders, Wishlist and Bag with their numbers and the currency right; the menu between two gold lines below. A category in the menu that has sub-categories opens them below itself, “All …” first. Below 1000 px the menu opens from the side; on a phone the name is centered. Until a menu is published it shows the categories of the house (`HOUSE_CATEGORIES` in `house.ts`), and before them up to two others that have goods, so the menu is never empty. A category without goods opens a page that says “Coming soon”, which search engines leave out.
+- **Header:** the lotus, the name and “India's Timeless Elegance” in the middle; Search and the currency left; Orders, Wishlist and Bag with their numbers right. The menu stands below in Marcellus and stays at the top while the page scrolls. A gold line with a small diamond grows below an item under the pointer or a finger, and stays below the page you are on. A category with sub-categories opens a panel of small pictures, on hover, click or the keyboard, “All …” first. The mark draws itself on arrival, and the lotus opens under the pointer. Below 1000 px the menu opens from the side; on a phone the name is centered. Until a menu is published it shows the categories of the house (`HOUSE_CATEGORIES` in `house.ts`), and before them up to two others that have goods, so the menu is never empty. A category without goods opens a page that says “Coming soon”, which search engines leave out.
+- **Motion file:** `motion.ts` and `motion.css` hold zoom, the light under the pointer, floating pictures, petals after “Add to Bag”, the menu and the tiles that snap into place. They use class names only, because the Shopify theme runs the same two files. Do not add React to them.
+- **Zoom:** on the product page the picture grows under the pointer; on a phone a tap opens and closes it.
+- **Colors:** a color choice shows its cloth color and name, and changes the picture. A card shows small dots for its colors.
+- **Stock label:** every card and product says In stock, Only n left, Sold out or Coming soon, in words and with a dot.
+- **Coming pieces:** until the first product is published, the shop shows `showcase.ts` in `packages/shared`. Each piece says Coming soon and what its picture is: a design picture, a drawing, or a museum piece. None can be bought, and search engines leave their pages out.
 - **Moving line:** the promise of the house runs above the header, with a button that stops it. It stands still for people who asked their device for less movement. An announcement, when there is one, replaces it and never moves.
 - **Home:** until a home page is published, `HouseHome` shows the hero, Shop by Collection, the Maharani Collection, Temple Jewellery, Traditional Wear, Divine Essentials, Royal Watches, Festive Gifts, Bracelets & Bangles, New Arrivals, Best Sellers, Clearance, the heritage story and the newsletter. A part with goods shows four of them. One without says “Coming soon” and never shows a price. Best Sellers is the collection with the address `best-sellers`; the website never claims it by itself. A published home page replaces all of this.
 - **Arch:** the hero and the categories. Product photos stay square-cornered, so the goods are seen whole.
@@ -393,7 +398,7 @@ uipro init --ai claude
 Then restart Claude Code and paste this:
 
 ```text
-Read docs/DESIGN.md completely. It is the source of truth for all Alankara UI.
+Read docs/DESIGN.md completely. It is the source of truth for all Alankaar UI.
 
 Use superpowers:using-superpowers, then superpowers:writing-plans to turn its
 Build plan into docs/plans/design-system.md, with exact files and tests per task.

@@ -170,7 +170,7 @@ export default async function Supplier({
               path={`/supplier-credits/${c.id}/returned`}
               label="They paid it back instead"
               submit="Write it down"
-              done="Written down. No money was moved by Alankara."
+              done="Written down. No money was moved by Alankaar."
               fields={[
                 {
                   name: "amount_minor",

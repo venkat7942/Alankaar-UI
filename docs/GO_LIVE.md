@@ -14,18 +14,18 @@ The owner can add a few products with photos and details, see them in the online
 | 2   | The owner signs in as administrator                                                     | C    |
 | 3   | Three products exist with a photo, details, stock and price                             | D    |
 | 4   | The three products show in the Shopify store with the same photo, price and stock       | E    |
-| 5   | A test checkout makes one order in Alankara, and free stock drops by the amount ordered | F    |
+| 5   | A test checkout makes one order in Alankaar, and free stock drops by the amount ordered | F    |
 | 6   | The order is packed and shipped, and Shopify shows the same tracking number             | F    |
 
 Not part of this: real card payments, emails, bought labels, Druthion Books, a supplier's own purchase flow. `DEFINITION_OF_DONE.md` covers those.
 
 ## 3. Architecture in short
 
-- **Alankara** (https://alankara-app.vercel.app) is for the team and suppliers. Products, stock and prices are entered here.
+- **Alankaar** (https://alankara-app.vercel.app) is for the team and suppliers. Products, stock and prices are entered here.
 - **The API** (https://alankara-api.vercel.app) holds every rule and talks to Supabase and Shopify.
-- **The Shopify store is the website customers see.** Cart, checkout and payment happen there. Alankara has no shop page of its own.
+- **The Shopify store is the website customers see.** Cart, checkout and payment happen there. Alankaar has no shop page of its own.
 
-Product: Alankara → API → Shopify store. Order: Shopify checkout → message to the API → Alankara. Tracking: Alankara → API → Shopify.
+Product: Alankaar → API → Shopify store. Order: Shopify checkout → message to the API → Alankaar. Tracking: Alankaar → API → Shopify.
 
 ## 4. Steps
 
@@ -46,7 +46,7 @@ Product: Alankara → API → Shopify store. Order: Shopify checkout → message
 1. GitHub, Actions, the latest **CI** run on `main`, **Re-run all jobs**. `check`, `api` and `web` must all turn green.
 2. Open https://alankara-api.vercel.app/api/v1/health. Expect `{"data":{"ok":true}}`.
 3. Open https://alankara-api.vercel.app/api/v1/orders. Expect a refusal (401), not data.
-4. Open https://alankara-app.vercel.app in a private window. Expect the Alankara sign-in page.
+4. Open https://alankara-app.vercel.app in a private window. Expect the Alankaar sign-in page.
 
 If Vercel asks for a login, its Deployment Protection covers the address. Suppliers and Shopify need both addresses open. The owner decides on that change.
 
@@ -91,7 +91,7 @@ Use a **development store**, never the live one.
 1. Shopify Dev Dashboard (https://dev.shopify.com/dashboard): Stores, Create store, type Dev.
 2. Same dashboard: Apps, Create app, Start from Dev Dashboard. Release a version with the scopes listed in `SHOPIFY.md`, request the protected customer data named there, and install the app on the dev store.
 3. **Owner only.** Vercel, `alankara-api`, Environment Variables, Production: `SHOPIFY_SHOP` (`your-store.myshopify.com`), `SHOPIFY_CLIENT_ID`, and `SHOPIFY_CLIENT_SECRET` as Sensitive. Then re-run the CI run as in B1, so the new values are used.
-4. Alankara, **Shopify, Setup**. Expect "Connected to ...". Link the warehouse to a Shopify location, then "Turn on order messages".
+4. Alankaar, **Shopify, Setup**. Expect "Connected to ...". Link the warehouse to a Shopify location, then "Turn on order messages".
 5. **Shopify, Products**: "Publish" on each of the three. Expect "Published" with a time after a page refresh.
 6. Shopify admin, Online Store: open the store. A dev store always asks visitors for its password, shown under Online Store, Preferences. Expect each product with the same photo, price and description.
 
@@ -99,19 +99,19 @@ Use a **development store**, never the live one.
 
 1. Shopify admin, Settings, Payments: turn on Shopify's **test payment gateway**. Settings, Shipping: make sure there is a rate for the United States.
 2. In the store, add **2** of one product to the cart and check out with a made-up name, a real US address format and an email you own. Pay with the test card details Shopify shows for the gateway. Expect the order confirmation page.
-3. Alankara, **Orders**. Expect exactly **one** new order for 2 units, paid. If it is missing after a minute: **Shopify, Setup**, "Import orders from the last 3 days".
+3. Alankaar, **Orders**. Expect exactly **one** new order for 2 units, paid. If it is missing after a minute: **Shopify, Setup**, "Import orders from the last 3 days".
 4. **Inventory, Stock**. Expect Free 8 for that product. The Shopify stock for it is 8 too.
 5. Open the order: "Start picking", "Picked, start packing", "Pack a parcel", "Parcel is packed".
 6. "Ship this parcel": carrier `USPS`, tracking number `TEST-0001`, label cost `5`, "Mark as shipped".
 7. Shopify admin, the same order. Expect it fulfilled with tracking `TEST-0001`.
-8. Alankara, "Mark delivered". Expect On hand 8.
+8. Alankaar, "Mark delivered". Expect On hand 8.
 
 ## 5. Prompt for Claude in Chrome
 
-Do parts A and C and step E3 yourself first, and sign in to Alankara and Shopify in that browser. Fill in the product list, then paste this:
+Do parts A and C and step E3 yourself first, and sign in to Alankaar and Shopify in that browser. Fill in the product list, then paste this:
 
 ```text
-Test my Alankara website in this browser. I am already signed in.
+Test my Alankaar website in this browser. I am already signed in.
 App: https://alankara-app.vercel.app   Development store admin: https://admin.shopify.com/store/MY-DEV-STORE
 
 Rules:
@@ -133,9 +133,9 @@ Steps:
 4. Shopify > check that it says Connected and the warehouse is linked > "Publish" for each product > refresh and check that it says Published.
 5. Open the online store. Ask me to type the store password. Compare photo, name, description and price of each product with the list.
 6. Put 2 of product 1 in the cart and go to checkout. Ask me to fill in the contact and payment page and place the test order.
-7. Alankara > Orders. Check there is exactly one new order for 2 units. Inventory: Free must be 2 lower.
+7. Alankaar > Orders. Check there is exactly one new order for 2 units. Inventory: Free must be 2 lower.
 8. Open the order > "Start picking" > "Picked, start packing" > "Pack a parcel" > "Parcel is packed" > "Ship this parcel" with carrier USPS, tracking TEST-0001, label cost 5 > "Mark as shipped".
-9. Shopify admin > the same order. Check it is fulfilled with tracking TEST-0001. Then Alankara > "Mark delivered".
+9. Shopify admin > the same order. Check it is fulfilled with tracking TEST-0001. Then Alankaar > "Mark delivered".
 
 At the end give me a table: step, what you expected, what you saw, pass or fail.
 ```
@@ -155,7 +155,7 @@ A failed step gets a fix with a test that fails without it, then the part is run
 
 ## 7. The test copy
 
-A second Alankara for trying Shopify without touching real records. It has its own free database, its own two Vercel projects and the Shopify development store. Everything in it is practice.
+A second Alankaar for trying Shopify without touching real records. It has its own free database, its own two Vercel projects and the Shopify development store. Everything in it is practice.
 
 | Part        | Where                                                                    |
 | ----------- | ------------------------------------------------------------------------ |
@@ -172,8 +172,8 @@ Fill in these secrets yourself, in Vercel, project `alankara-test-api`, Settings
 | `SUPABASE_SECRET_KEY`      | Supabase, project `alankara-test`, Project Settings, API Keys, secret key                                                                                       |
 | `DATABASE_URL`             | Supabase, project `alankara-test`: reset the database password under Database, Settings, then Connect, Transaction pooler (port 6543), with that password in it |
 | `CRON_SECRET`              | Any 32 random letters and digits you make up. Not the one of the live copy                                                                                      |
-| `SHOPIFY_CLIENT_ID`        | Shopify Dev Dashboard, app `Alankara test`, Settings                                                                                                            |
+| `SHOPIFY_CLIENT_ID`        | Shopify Dev Dashboard, app `Alankaar test`, Settings                                                                                                            |
 | `SHOPIFY_CLIENT_SECRET`    | The same page                                                                                                                                                   |
-| `SHOPIFY_STOREFRONT_TOKEN` | Shopify admin of `alankara-test`, Headless, `Alankara Test Headless`, Storefront API, Manage, private access token                                              |
+| `SHOPIFY_STOREFRONT_TOKEN` | Shopify admin of `alankara-test`, Headless, `Alankaar Test Headless`, Storefront API, Manage, private access token                                              |
 
 A new value counts after the next deployment: GitHub, Actions, Test copy, open the last run, Re-run all jobs.

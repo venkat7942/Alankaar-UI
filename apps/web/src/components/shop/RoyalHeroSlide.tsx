@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Fragment, type CSSProperties } from "react";
 import type { HousePicture } from "./pictures";
 import TempleArch from "./TempleArch";
 
@@ -26,7 +27,16 @@ export default function RoyalHeroSlide({ s, main, first }: { s: Slide; main?: bo
       )}
       <div className="s-words">
         {s.eyebrow && <p className="s-eyebrow">{s.eyebrow}</p>}
-        <Title>{s.title}</Title>
+        <Title>
+          {s.title.split(" ").map((w, i) => (
+            <Fragment key={i}>
+              {i > 0 && " "}
+              <span className="s-w" style={{ "--i": i } as CSSProperties}>
+                {w}
+              </span>
+            </Fragment>
+          ))}
+        </Title>
         {s.text && <p className="pre">{s.text}</p>}
         {s.button && s.link && (
           <Link className="btn" href={s.link}>

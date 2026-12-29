@@ -51,7 +51,7 @@ export function Negotiation({
               )}
               {m.offered_moq && <p className="strong">Minimum order: {m.offered_moq}</p>}
               <p className="soft small">
-                {m.side === side ? "You" : side === "supplier" ? "Alankara" : "Supplier"}, {time(m.created_at)}
+                {m.side === side ? "You" : side === "supplier" ? "Alankaar" : "Supplier"}, {time(m.created_at)}
               </p>
             </div>
           ))}

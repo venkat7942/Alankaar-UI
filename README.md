@@ -1,4 +1,4 @@
-# Alankara
+# Alankaar
 
 Buying from Indian suppliers, US warehouse, landed cost, Shopify sales and hand-off to Druthion Books. Two apps in one repository: the screens (`apps/web`) and the API (`apps/api`). Read `docs/STATUS.md` first: it says what is tested and what still needs real accounts.
 

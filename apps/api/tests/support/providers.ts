@@ -320,7 +320,7 @@ export class Providers {
       switch (name) {
         case "Check":
           return {
-            shop: { name: "Alankara test store" },
+            shop: { name: "Alankaar test store" },
             locations: { nodes: [{ id: LOCATION, name: "Phoenix", isActive: true }] },
           };
         case "Collection": {
@@ -337,7 +337,7 @@ export class Providers {
             publications: {
               nodes: [
                 { id: "gid://shopify/Publication/1", channels: { nodes: [channel("Online Store", "online_store")] } },
-                { id: "gid://shopify/Publication/2", channels: { nodes: [channel("Alankara website", "headless")] } },
+                { id: "gid://shopify/Publication/2", channels: { nodes: [channel("Alankaar website", "headless")] } },
               ],
             },
           };
@@ -366,7 +366,7 @@ export class Providers {
         case "Product": {
           const p = this.products.get(v.id);
           return {
-            shop: { name: "Alankara test store", myshopifyDomain: SHOP, currencyCode: this.currency },
+            shop: { name: "Alankaar test store", myshopifyDomain: SHOP, currencyCode: this.currency },
             product: p ? this.productNode(p) : null,
           };
         }

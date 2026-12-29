@@ -1,0 +1,7 @@
+{% comment %} Accepts: products, limit {Number}, first {Boolean} {% endcomment %}
+<ul class="s-cards s-snap" role="list">
+  {%- assign most = limit | default: 50 -%}
+  {%- for product in products limit: most -%}
+    {% render 'card', product: product, first: first %}
+  {%- endfor -%}
+</ul>

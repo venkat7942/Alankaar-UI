@@ -1,0 +1,43 @@
+<section class="s-part s-story">
+  <div class="s-in s-center">
+    {% render 'heading', eyebrow: section.settings.eyebrow, title: section.settings.title %}
+    <p class="s-say">{{ section.settings.text | escape }}</p>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Our story",
+  "settings": [
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Small line above",
+      "default": "Where it all comes from"
+    },
+    {
+      "type": "text",
+      "id": "title",
+      "label": "Heading",
+      "default": "The Alankaar Heritage Story"
+    },
+    {
+      "type": "textarea",
+      "id": "text",
+      "label": "Text",
+      "default": "For centuries, goldsmiths in South India made jewellery for temples and royal courts: Lakshmi on a lotus, peacocks, elephants, rubies and rows of pearls. Those motifs still travel from one generation to the next. Alankaar brings pieces made in that tradition to homes far from India."
+    }
+  ],
+  "presets": [
+    {
+      "name": "Our story"
+    }
+  ],
+  "disabled_on": {
+    "groups": [
+      "header",
+      "footer"
+    ]
+  }
+}
+{% endschema %}

@@ -1,0 +1,108 @@
+{%- liquid
+  assign parent = null
+  assign children = null
+  for l in linklists[section.settings.menu].links
+    if l.url == collection.url
+      assign children = l.links
+    endif
+    for x in l.links
+      if x.url == collection.url
+        assign parent = l
+      endif
+    endfor
+  endfor
+  assign soon = true
+  for product in collection.products
+    unless product.tags contains 'coming-soon'
+      assign soon = false
+      break
+    endunless
+  endfor
+  assign filtered = false
+  for f in collection.filters
+    if f.active_values.size > 0 or f.min_value.value or f.max_value.value
+      assign filtered = true
+      assign soon = false
+    endif
+  endfor
+-%}
+<div class="s-in s-page">
+  <nav aria-label="Breadcrumb" class="s-crumbs">
+    <a href="{{ routes.root_url }}">Home</a>
+    {%- if parent -%}<a href="{{ parent.url }}">{{ parent.title | escape }}</a>{%- endif -%}
+  </nav>
+  <div class="s-center">
+    <span class="s-divider" aria-hidden="true"></span>
+    <p class="s-eyebrow">{% if soon %}Coming soon{% else %}Made in India{% endif %}</p>
+    <h1>{{ collection.title | escape }}</h1>
+    {%- if soon -%}<p class="s-muted">Our first pieces are being added now.</p>{%- elsif collection.description != blank -%}<div class="s-muted">{{ collection.description }}</div>{%- endif -%}
+  </div>
+  {%- if children.size > 0 -%}
+    <ul class="s-kinds s-snap of{{ children.size }}" role="list">
+      {%- for x in children -%}{%- if x.type == 'collection_link' -%}{% render 'kind', collection: x.object, title: x.title %}{%- endif -%}{%- endfor -%}
+    </ul>
+  {%- endif -%}
+  {%- paginate collection.products by 24 -%}
+    {%- if soon -%}
+      {%- if collection.products.size > 0 -%}
+        <h2 class="s-center s-next">What is on its way</h2>
+        {% render 'cards', products: collection.products, first: true %}
+        <p class="s-fine s-center">These pictures show designs and examples, not the pieces you will buy.</p>
+      {%- endif -%}
+    {%- else -%}
+      <form class="s-list" data-filters>
+        <div class="s-tools">
+          <button type="button" class="btn s-toggle" aria-expanded="false" aria-controls="Filters">Filter</button>
+          <select name="sort_by" aria-label="Sort">
+            {%- assign sort = collection.sort_by | default: collection.default_sort_by -%}
+            {%- for o in collection.sort_options -%}<option value="{{ o.value }}"{% if o.value == sort %} selected{% endif %}>{{ o.name | escape }}</option>{%- endfor -%}
+          </select>
+        </div>
+        <aside id="Filters" aria-label="Filters">
+          <div class="s-filters">
+            {%- for f in collection.filters -%}
+              <fieldset>
+                <legend>{{ f.label | escape }}</legend>
+                {%- if f.type == 'price_range' -%}
+                  <div class="s-range">
+                    <label>From <input name="{{ f.min_value.param_name }}" inputmode="decimal" value="{% if f.min_value.value %}{{ f.min_value.value | divided_by: 100 }}{% endif %}"></label>
+                    <label>To <input name="{{ f.max_value.param_name }}" inputmode="decimal" value="{% if f.max_value.value %}{{ f.max_value.value | divided_by: 100 }}{% endif %}"></label>
+                    <button class="btn plain">Apply</button>
+                  </div>
+                {%- else -%}
+                  {%- for v in f.values -%}
+                    <label><input type="checkbox" name="{{ v.param_name }}" value="{{ v.value | escape }}"{% if v.active %} checked{% endif %}{% if v.count == 0 and v.active == false %} disabled{% endif %}><span>{{ v.label | escape }}</span> <span class="soft num">{{ v.count }}</span></label>
+                  {%- endfor -%}
+                {%- endif -%}
+              </fieldset>
+            {%- endfor -%}
+          </div>
+        </aside>
+        <div class="s-found">
+          <p role="status" class="s-muted"><b>{{ collection.products_count }} {% if collection.products_count == 1 %}product{% else %}products{% endif %}</b></p>
+          {%- if filtered -%}<div class="s-chips"><a href="{{ collection.url }}" class="s-clear">Clear all</a></div>{%- endif -%}
+          {%- if collection.products.size > 0 -%}
+            {% render 'cards', products: collection.products, first: true %}
+          {%- else -%}
+            <div class="s-none"><p>Nothing here yet.</p><a href="{{ routes.all_products_collection_url }}">See everything</a></div>
+          {%- endif -%}
+        </div>
+      </form>
+    {%- endif -%}
+    {% render 'pages', paginate: paginate %}
+  {%- endpaginate -%}
+</div>
+
+{% schema %}
+{
+  "name": "Collection",
+  "settings": [
+    {
+      "type": "link_list",
+      "id": "menu",
+      "label": "Menu with the sub-categories",
+      "default": "main-menu"
+    }
+  ]
+}
+{% endschema %}

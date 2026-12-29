@@ -16,9 +16,10 @@ export default function AddButton({ p }: { p: Pick<SiteCard, "name" | "slug" | "
     <>
       <button
         type="button"
-        className="btn"
-        onClick={() => {
+        className={`btn ${said ? "did" : ""}`}
+        onClick={(e) => {
           const { total, added } = addToCart(p.variant_id!, 1, p.most);
+          if (added) e.currentTarget.dispatchEvent(new CustomEvent("alankar:added", { bubbles: true }));
           setSaid(
             added ? (total === 1 ? "Added to your bag" : `In your bag: ${total}`) : `All ${p.most} are in your bag`,
           );

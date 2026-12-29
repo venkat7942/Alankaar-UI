@@ -15,7 +15,7 @@ import { unpublish } from "./publishing";
 import { priceNow } from "./site-search";
 
 /**
- * Shopify to Alankara, for products. Each link remembers what Shopify said last time, so a change can be told from an
+ * Shopify to Alankaar, for products. Each link remembers what Shopify said last time, so a change can be told from an
  * echo of our own, and three rules follow:
  * - changed there only: it is taken over here. On a published product it waits in the draft for Publish Changes;
  * - changed here only: nothing to do, the next publish sends it;
@@ -115,7 +115,7 @@ async function firstTime(tx: Tx, theirs: ChannelProduct): Promise<Pulled> {
   }
   const owners = [...new Set([...bySku.values()].map((v) => v.product_id))];
   if (owners.length > 1)
-    return { id: null, result: "skipped", note: "Its SKUs belong to different products in Alankara." };
+    return { id: null, result: "skipped", note: "Its SKUs belong to different products in Alankaar." };
   if (owners[0] && (await link(tx, "product", { internal_id: owners[0] })))
     return { id: owners[0], result: "skipped", note: "Another Shopify product already has this SKU." };
   const mine = owners[0]
@@ -290,7 +290,7 @@ export async function importProduct(externalId: string, quiet = false): Promise<
     const known = await link(tx, "product", { external_id: externalId });
     if (known) return update(tx, known, theirs, quiet);
     if (theirs.currency !== "USD")
-      throw new ProviderError(`Shopify's prices are in ${theirs.currency}. Alankara sells in USD.`, false);
+      throw new ProviderError(`Shopify's prices are in ${theirs.currency}. Alankaar sells in USD.`, false);
     return { ...(await firstTime(tx, theirs)), takenOff: false };
   });
   const { takenOff, ...result } = done;

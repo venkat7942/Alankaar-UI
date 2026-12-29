@@ -1,0 +1,11 @@
+{% comment %} The lotus, the name letter by letter, and the line below. Accepts: line {String} {% endcomment %}
+{%- assign name = settings.brand_name | default: shop.name -%}
+{%- assign letters = name | split: '' -%}
+{% render 'lotus' %}
+<span class="s-word" aria-hidden="true">
+  {%- for x in letters -%}
+    <span style="--i:{{ forloop.index0 }}">{% if x == ' ' %}&nbsp;{% else %}{{ x | escape }}{% endif %}</span>
+  {%- endfor -%}
+</span>
+<span class="s-unseen">{{ name | escape }}</span>
+{%- if line != blank -%}<small>{{ line | escape }}</small>{%- endif -%}

@@ -4,7 +4,7 @@ Open this folder in a terminal, run `claude`, sign in to both servers with `/mcp
 
 ---
 
-You are taking Alankara from "tested on one computer" to "running on real accounts". The code is written and its local tests pass. Your job is to connect it, prove it against the real services, and fix what the real services reveal. Do not rebuild what exists.
+You are taking Alankaar from "tested on one computer" to "running on real accounts". The code is written and its local tests pass. Your job is to connect it, prove it against the real services, and fix what the real services reveal. Do not rebuild what exists.
 
 Read `CLAUDE.md`, `docs/STATUS.md` and `docs/DEFINITION_OF_DONE.md` first. The "Never" and "Ask the owner first" lists in `CLAUDE.md` apply to every stage.
 

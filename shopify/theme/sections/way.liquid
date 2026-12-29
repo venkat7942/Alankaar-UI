@@ -1,0 +1,90 @@
+<section class="s-part s-ivory">
+  <div class="s-in s-center">
+    {% render 'heading', eyebrow: section.settings.eyebrow, title: section.settings.title %}
+    <ol class="s-journey" role="list">
+      <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3C7 8 7 13 12 20C17 13 17 8 12 3ZM5 9C3 14 6 19 12 20C18 19 21 14 19 9"/></svg><h3>{{ section.settings.t1 | escape }}</h3><p>{{ section.settings.p1 | escape }}</p></li>
+      <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4a6 6 0 1 0 0 12a6 6 0 0 0 0-12M14.5 14.5L20 20M7.5 10l2 2l3.5-4"/></svg><h3>{{ section.settings.t2 | escape }}</h3><p>{{ section.settings.p2 | escape }}</p></li>
+      <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 13l18-8l-6 15l-3-6zM12 14l9-9"/></svg><h3>{{ section.settings.t3 | escape }}</h3><p>{{ section.settings.p3 | escape }}</p></li>
+      <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7l8 7v9H4zM10 20v-6h4v6"/></svg><h3>{{ section.settings.t4 | escape }}</h3><p>{{ section.settings.p4 | escape }}</p></li>
+    </ol>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "From India to your door",
+  "settings": [
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Small line above",
+      "default": "Never miss India"
+    },
+    {
+      "type": "text",
+      "id": "title",
+      "label": "Heading",
+      "default": "From India to Your Door"
+    },
+    {
+      "type": "text",
+      "id": "t1",
+      "label": "Step 1",
+      "default": "Chosen in India"
+    },
+    {
+      "type": "text",
+      "id": "p1",
+      "label": "Step 1, text",
+      "default": "Our buyer picks each piece at the maker's shop."
+    },
+    {
+      "type": "text",
+      "id": "t2",
+      "label": "Step 2",
+      "default": "Checked by hand"
+    },
+    {
+      "type": "text",
+      "id": "p2",
+      "label": "Step 2, text",
+      "default": "Stones, clasps and finish are looked at before packing."
+    },
+    {
+      "type": "text",
+      "id": "t3",
+      "label": "Step 3",
+      "default": "Flown to the US"
+    },
+    {
+      "type": "text",
+      "id": "p3",
+      "label": "Step 3, text",
+      "default": "One shared box, with its customs papers."
+    },
+    {
+      "type": "text",
+      "id": "t4",
+      "label": "Step 4",
+      "default": "At your door"
+    },
+    {
+      "type": "text",
+      "id": "p4",
+      "label": "Step 4, text",
+      "default": "Sent from the US with a tracking number."
+    }
+  ],
+  "presets": [
+    {
+      "name": "From India to your door"
+    }
+  ],
+  "disabled_on": {
+    "groups": [
+      "header",
+      "footer"
+    ]
+  }
+}
+{% endschema %}

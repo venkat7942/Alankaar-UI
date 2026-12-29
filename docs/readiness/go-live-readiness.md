@@ -45,7 +45,7 @@ The defects are in the [defect register](defect-register.md), every single check
 | Customer Website      | The website at its public address                                | Blocked    |
 | Customer Website      | Real product photos                                              | Blocked    |
 | Customer Website      | Text of the policy pages                                         | Blocked    |
-| Inventory             | Stock equal in Alankara and a real Shopify store                 | Blocked    |
+| Inventory             | Stock equal in Alankaar and a real Shopify store                 | Blocked    |
 | Purchase and Supplier | Invitation email reaches a real supplier                         | Blocked    |
 | Shipment              | A label from the real Shippo account                             | Blocked    |
 | Checkout              | Redirect to the real Shopify checkout                            | Blocked    |

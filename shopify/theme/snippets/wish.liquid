@@ -1,0 +1,12 @@
+{% comment %} The heart. The wishlist lives in this browser. Accepts: product, words {Boolean} {% endcomment %}
+<button
+  type="button"
+  class="{% if words %}btn plain{% else %}s-wish{% endif %}"
+  data-wish="{{ product.handle }}"
+  data-name="{{ product.title | escape }}"
+  aria-pressed="false"
+  {% unless words %}aria-label="Save {{ product.title | escape }} to your wishlist"{% endunless %}
+>
+  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20 C4 14 3 10 4.5 7 C6.5 3.5 10.5 4.5 12 8 C13.5 4.5 17.5 3.5 19.5 7 C21 10 20 14 12 20 Z"/></svg>
+  {%- if words %}<span data-words>Save to wishlist</span>{% endif -%}
+</button>

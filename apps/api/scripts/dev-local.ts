@@ -1,5 +1,5 @@
 /**
- * npm run dev: Alankara on this computer with its own database, sign-in and files, all inside the folder .local.
+ * npm run dev: Alankaar on this computer with its own database, sign-in and files, all inside the folder .local.
  * It never reads the address of a hosted project. `npm run dev -- --reset` starts again from nothing.
  */
 import { spawn } from "node:child_process";

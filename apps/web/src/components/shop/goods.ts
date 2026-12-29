@@ -13,13 +13,18 @@ export type Kind = {
 const go = (c: { name: string; slug: string }) => ({ label: c.name, link: `/shop/${c.slug}` });
 const without = <T extends { slug: string }>(all: T[], these: { slug: string }[]) =>
   all.filter((x) => !these.some((y) => y.slug === x.slug));
+/** The shop's own picture once a category has goods, or else the design picture of the house. */
+const pictureOf = (s: Shop, slug: string) => {
+  const real = s.categories.find((x) => x.slug === slug && x.products > 0);
+  return real ? real.image : (KIND_PICTURES[slug] ?? "");
+};
 /** A category of the house. The shop's own name, picture and goods come first. */
 const kindOf = (s: Shop, c: { name: string; slug: string }): Kind => {
   const real = s.categories.find((x) => x.slug === c.slug && x.products > 0);
   return {
     slug: c.slug,
     name: real?.name ?? c.name,
-    image: real ? real.image : (KIND_PICTURES[c.slug] ?? ""),
+    image: pictureOf(s, c.slug),
     soon: !real,
   };
 };
@@ -31,7 +36,7 @@ export function menuOf(s: Shop): Go[] {
       const main = s.categories.find((c) => c.slug === slug),
         mine = house ? HOUSE_CATEGORIES.filter((c) => c.parent === slug) : [],
         real = full.filter((c) => main && c.parent_id === main.id);
-      return [...without(real, mine), ...mine].map(go);
+      return [...without(real, mine), ...mine].map((c) => ({ ...go(c), image: pictureOf(s, c.slug) }));
     };
   if (s.navigation.length)
     return s.navigation.map((l) => ({ ...l, inside: inside(l.link.replace("/shop/", ""), false) }));

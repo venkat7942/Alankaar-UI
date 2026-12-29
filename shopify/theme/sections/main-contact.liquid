@@ -1,0 +1,19 @@
+<div class="s-in s-page">
+  <h1>{{ page.title | escape }}</h1>
+  <div class="s-text">{{ page.content }}</div>
+  {%- form 'contact', class: 's-form s-write' -%}
+    {%- if form.posted_successfully? -%}<p class="good" role="status">Thank you. We will write back.</p>{%- endif -%}
+    {%- if form.errors -%}<p class="error" role="alert">{{ form.errors | default_errors }}</p>{%- endif -%}
+    <label>Name <input name="contact[name]" autocomplete="name"></label>
+    <label>Email <input type="email" name="contact[email]" autocomplete="email" required></label>
+    <label>Message <textarea name="contact[body]" rows="6" required></textarea></label>
+    <button class="btn">Send</button>
+  {%- endform -%}
+</div>
+
+{% schema %}
+{
+  "name": "Contact",
+  "settings": []
+}
+{% endschema %}

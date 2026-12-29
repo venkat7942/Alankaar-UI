@@ -1,0 +1,5 @@
+{% comment %} Lotus between vines, small line, heading and text. Accepts: eyebrow, title, text {% endcomment %}
+<span class="s-divider" aria-hidden="true"></span>
+{%- if eyebrow != blank -%}<p class="s-eyebrow">{{ eyebrow | escape }}</p>{%- endif -%}
+<h2>{{ title | escape }}</h2>
+{%- if text != blank -%}<p class="s-muted">{{ text | escape }}</p>{%- endif -%}

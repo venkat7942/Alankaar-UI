@@ -94,8 +94,8 @@ export async function inviteStaff(actor: Actor, input: { email: string; full_nam
       tx,
       `staff:${userId}:${Date.now()}`,
       input.email,
-      "Your Alankara account",
-      [`${actor.label} gave you access to Alankara.`],
+      "Your Alankaar account",
+      [`${actor.label} gave you access to Alankaar.`],
       { label: "Choose a password", url: link },
     );
     await audit(tx, actor, "staff.invited", "user", userId, { email: input.email, roles: input.roles });

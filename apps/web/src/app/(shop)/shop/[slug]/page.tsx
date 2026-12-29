@@ -3,8 +3,9 @@ import { HOUSE_CATEGORIES } from "@alankara/shared/utilities/house";
 import { list, listMeta, queryOf } from "@/client/listing";
 import { origin, shop } from "@/client/site";
 import Data from "@/components/shop/Data";
-import { kindsOf, soonOf } from "@/components/shop/goods";
+import { insideOf, soonOf } from "@/components/shop/goods";
 import Listing from "@/components/shop/Listing";
+import { coming } from "@/components/shop/showcase";
 import Soon from "@/components/shop/Soon";
 import type { Search } from "@/components/ui";
 type Props = { params: Promise<{ slug: string }>; searchParams: Promise<Search> };
@@ -21,16 +22,16 @@ export default async function CategoryPage({ params, searchParams }: Props) {
   const { slug } = await params,
     s = await shop(),
     soon = soonOf(s, slug);
-  if (soon) {
-    const house = HOUSE_CATEGORIES.filter((c) => c.parent === slug);
+  if (soon)
     return (
       <Soon
         title={soon.name}
+        slug={slug}
         back={HOUSE_CATEGORIES.find((c) => c.slug === soon.parent)}
-        kinds={kindsOf(s, true).filter((k) => house.some((c) => c.slug === k.slug))}
+        kinds={insideOf(s, slug)}
+        products={s.categories.some((c) => c.products > 0) ? [] : coming(slug)}
       />
     );
-  }
   const query = queryOf(await searchParams),
     [d, url] = await Promise.all([list(query, { category: slug }), origin()]);
   return (

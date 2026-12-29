@@ -1,0 +1,55 @@
+<section class="s-letter">
+  <div>
+    <p class="s-eyebrow">{{ section.settings.eyebrow | escape }}</p>
+    <h2>{{ section.settings.title | escape }}</h2>
+    <p>{{ section.settings.text | escape }}</p>
+    {%- form 'customer', class: 's-join' -%}
+      <input type="hidden" name="contact[tags]" value="newsletter">
+      {%- if form.posted_successfully? -%}
+        <p class="good" role="status">Thank you. You are on the list.</p>
+      {%- else -%}
+        <label class="s-unseen" for="Join-{{ section.id }}">Email</label>
+        <input id="Join-{{ section.id }}" type="email" name="contact[email]" placeholder="Your email" autocomplete="email" required>
+        <button class="btn">Join by email</button>
+        {%- if form.errors -%}<p class="error" role="alert">{{ form.errors.translated_fields.email }} {{ form.errors.messages.email }}</p>{%- endif -%}
+      {%- endif -%}
+    {%- endform -%}
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Newsletter",
+  "settings": [
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Small line above",
+      "default": "Letters from India"
+    },
+    {
+      "type": "text",
+      "id": "title",
+      "label": "Heading",
+      "default": "Hear from us first"
+    },
+    {
+      "type": "text",
+      "id": "text",
+      "label": "Text",
+      "default": "New pieces, festival dates and early access."
+    }
+  ],
+  "presets": [
+    {
+      "name": "Newsletter"
+    }
+  ],
+  "disabled_on": {
+    "groups": [
+      "header",
+      "footer"
+    ]
+  }
+}
+{% endschema %}

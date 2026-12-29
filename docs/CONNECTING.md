@@ -31,14 +31,14 @@ Move or approve money (refunds, payments, bills, credits, labels, approving or c
 
 ServiceNow calls us with its own REST Message feature. These steps have not been tried on a real ServiceNow system yet.
 
-1. System Web Services, Outbound, REST Message, New. Name: `Alankara`. Endpoint: `https://YOUR-ADDRESS/api/v1`.
+1. System Web Services, Outbound, REST Message, New. Name: `Alankaar`. Endpoint: `https://YOUR-ADDRESS/api/v1`.
 2. HTTP Method, New. Name: `List orders`. Method: `GET`. Endpoint: `https://YOUR-ADDRESS/api/v1/orders`.
 3. HTTP Request, HTTP Headers: `Authorization` = `Bearer ak_...`. Limit who can read this record, because it holds the key.
 4. HTTP Query Parameters: `status` = `${status}`, `page` = `${page}`.
 5. Test. The answer has status 200.
 
 ```js
-var r = new sn_ws.RESTMessageV2("Alankara", "List orders");
+var r = new sn_ws.RESTMessageV2("Alankaar", "List orders");
 r.setStringParameterNoEscape("status", "picking");
 r.setStringParameterNoEscape("page", "1");
 var orders = JSON.parse(r.execute().getBody()).data.rows;

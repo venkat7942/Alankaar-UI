@@ -1,0 +1,8 @@
+{% comment %} Accepts: product, variant {% endcomment %}
+{%- if variant.price == 0 -%}
+  Price coming soon
+{%- elsif variant.compare_at_price > variant.price -%}
+  <span class="s-sale">{{ variant.price | money }}</span> <s><span class="s-unseen">Before </span>{{ variant.compare_at_price | money }}</s>
+{%- else -%}
+  {{ variant.price | money }}
+{%- endif -%}

@@ -8,8 +8,12 @@ import { Cards } from "@/components/shop/Card";
 import Data from "@/components/shop/Data";
 import Kept from "@/components/shop/Kept";
 import ProductView from "@/components/shop/ProductView";
+import { comingPiece } from "@/components/shop/showcase";
 type Props = { params: Promise<{ slug: string }> };
 const load = cache(async (slug: string): Promise<SiteProduct> => {
+  // Until the first real product, the page of a coming piece can be opened too.
+  const soon = comingPiece(slug);
+  if (soon && !(await shop()).categories.some((c) => c.products > 0)) return soon;
   const p = await site("/site/products/:slug", slug);
   if ("moved_to" in p) permanentRedirect(p.moved_to);
   return p;
@@ -19,6 +23,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return {
     title: p.meta_title,
     description: p.meta_description,
+    ...(!p.published_at && { robots: { index: false, follow: true } }),
     alternates: { canonical: `/products/${p.slug}` },
     openGraph: {
       title: p.meta_title,

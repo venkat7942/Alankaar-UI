@@ -78,7 +78,7 @@ export default function Listing({
         ))}
       </nav>
       <div className="s-center">
-        <p className="s-eyebrow">The Alankara Collection</p>
+        <p className="s-eyebrow">Made in India</p>
         <h1>{title}</h1>
         {d.description && <p className="s-muted pre">{d.description}</p>}
       </div>

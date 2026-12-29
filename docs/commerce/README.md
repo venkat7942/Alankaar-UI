@@ -1,4 +1,4 @@
-# Alankara: from purchase to customer website
+# Alankaar: from purchase to customer website
 
 You approved the direction on December 25, 2026, with corrections. They are in [Decisions](00-decisions.md) and worked into every document here. What is built and proven is in [STATUS](../STATUS.md).
 

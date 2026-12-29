@@ -1,0 +1,8 @@
+<div class="s-in s-page"><h1>{{ blog.title | escape }}</h1>{%- paginate blog.articles by 12 -%}<ul class="arrange-plain">{%- for a in blog.articles -%}<li><h2><a href="{{ a.url }}">{{ a.title | escape }}</a></h2><p class="soft">{{ a.excerpt_or_content | strip_html | truncatewords: 30 }}</p></li>{%- endfor -%}</ul>{% render 'pages', paginate: paginate %}{%- endpaginate -%}</div>
+
+{% schema %}
+{
+  "name": "Blog",
+  "settings": []
+}
+{% endschema %}

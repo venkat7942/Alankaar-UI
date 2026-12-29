@@ -64,7 +64,7 @@ export function openapi(routes: Route[], server: string) {
   return {
     openapi: "3.1.0",
     info: {
-      title: "Alankara API",
+      title: "Alankaar API",
       version: "1",
       description:
         "Money is a whole number of minor units (`_minor`: cents or paise). Percentages are basis points (`_bp`: 100 is 1%). See docs/CONNECTING.md.",

@@ -99,7 +99,7 @@ A **preview** for this project means the test copy: pushing to the branch `test`
 
 So gold is a line, an edge and a light. It is not a text color on ivory, and a gold button carries charcoal text.
 
-**Shopify has no categories inside categories.** Collections are flat, and a menu holds three levels at most ([menuCreate](https://shopify.dev/docs/api/admin-graphql/2026-07/mutations/menuCreate)). The tree stays in Alankara, and Shopify gets a copy as collections, menu and fields.
+**Shopify has no categories inside categories.** Collections are flat, and a menu holds three levels at most ([menuCreate](https://shopify.dev/docs/api/admin-graphql/2026-07/mutations/menuCreate)). The tree stays in Alankaar, and Shopify gets a copy as collections, menu and fields.
 
 **The payment page is Shopify's.** Own building blocks on its information, shipping and payment steps need Shopify Plus ([checkout extensions](https://shopify.dev/docs/api/checkout-ui-extensions/2026-04)). The paid store is on Advanced, so our look there is limited to what its checkout settings offer.
 
@@ -124,12 +124,12 @@ The brief is newer, so it wins, except where the table says that the owner has t
 
 | Subject              | Earlier                                | Brief                              | Now                                                                                                                    |
 | -------------------- | -------------------------------------- | ---------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
-| Name                 | ALANKAAR planned, Alankara in the code | ALANKARA                           | ALANKARA                                                                                                               |
+| Name                 | ALANKAAR planned, Alankaar in the code | ALANKARA                           | ALANKARA                                                                                                               |
 | Look of the shop     | Brinjal, drawn lines, no movement      | Temple architecture, movement      | The brief, for the shop only. Admin and supplier screens keep their look. `DESIGN.md` changes in the same pull request |
 | Languages            | Telugu beside English                  | Not mentioned                      | English. The Telugu names stay stored                                                                                  |
 | Accounts             | Guests only                            | Shopify accounts                   | Both: guests may still buy                                                                                             |
 | Shopify theme        | None                                   | Consider one                       | None. See `ARCHITECTURE.md`                                                                                            |
-| Owner of the catalog | Alankara, Shopify gets a copy          | Shopify, unless approved otherwise | **The owner chooses.** See `ARCHITECTURE.md`                                                                           |
+| Owner of the catalog | Alankaar, Shopify gets a copy          | Shopify, unless approved otherwise | **The owner chooses.** See `ARCHITECTURE.md`                                                                           |
 | Museum photos        | A "Heritage" page (PR 2)               | Not mentioned                      | Left alone                                                                                                             |
 
 ## 9. Plan

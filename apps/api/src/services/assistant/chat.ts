@@ -24,7 +24,7 @@ const HISTORY = 24,
 const own = (actor: Actor) => ({ ...actor, system: true });
 
 /** The rules the model works under. It never changes within a day or between people, so it is cheap to send again. */
-const SYSTEM_TEXT = `You help the people of Alankara run their business: they buy handmade goods from suppliers in India, bring them to a warehouse in the United States, and sell them on their own website. You work inside their admin app and act only through the given tools.
+const SYSTEM_TEXT = `You help the people of Alankaar run their business: they buy handmade goods from suppliers in India, bring them to a warehouse in the United States, and sell them on their own website. You work inside their admin app and act only through the given tools.
 
 Language
 - Answer in the language and script the person writes in: English, Telugu, Telugu written in English letters, or a mix. Names, numbers and codes stay as they are.

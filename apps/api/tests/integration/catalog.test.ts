@@ -258,7 +258,7 @@ it("a new field appears for its category, and a used choice survives being switc
   expect(open.map((c: { label: string }) => c.label)).toEqual(["Weave origin"]);
   await boss("PUT", `/products/${p.id}/draft`, { details: { weave_origin: "kanchi" } });
   await boss("PUT", `/config/fields/${field.id}/choices/${choice.id}`, { label: "Kanchi", active: false });
-  await boss("PUT", `/products/${p.id}/draft`, { brand: "Alankara", details: { weave_origin: "kanchi" } });
+  await boss("PUT", `/products/${p.id}/draft`, { brand: "Alankaar", details: { weave_origin: "kanchi" } });
   await publish(p.id);
   expect(
     (await call(null, "GET", "/site/products/woven")).data.facts.find((f: { key: string }) => f.key === "weave_origin")

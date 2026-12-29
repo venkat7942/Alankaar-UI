@@ -1,4 +1,4 @@
-# Alankara: rules for Claude Code
+# Alankaar: rules for Claude Code
 
 Indian suppliers, purchase orders, US warehouse, landed cost, Shopify sales, hand-off to Druthion Books. Two Next.js apps on Supabase and Vercel: `apps/api` (the API) and `apps/web` (the screens), with `packages/shared` between them.
 

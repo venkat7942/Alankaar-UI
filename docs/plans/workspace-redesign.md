@@ -65,7 +65,7 @@ Old addresses keep working and open the right tab.
 
 Each record shows its line as a stepper, with one main button for the next step.
 
-## 4. Zoho Inventory compared with Alankara
+## 4. Zoho Inventory compared with Alankaar
 
 Zoho's files describe requests and answers. They do not contain the logic behind them, so each missing function is written and tested in our own API. We take the functions and the flow, with our own code, wording, icons and brand.
 
@@ -98,14 +98,14 @@ The demo data starts small in phase 1 and grows with each phase, so no screen is
 ## 6. Decisions for the owner
 
 1. **Demo data place.** Recommended: a second, separate Supabase project for the demo. Our rule is never to load samples into the real database, and stock history there cannot simply be deleted.
-2. **Look.** Recommended: the layout of the demo (icon sidebar, tiles, tabs) in Alankara's brinjal and gold, not the demo's navy and green. `DESIGN.md` changes to match.
+2. **Look.** Recommended: the layout of the demo (icon sidebar, tiles, tabs) in Alankaar's brinjal and gold, not the demo's navy and green. `DESIGN.md` changes to match.
 3. **Orders by phone or WhatsApp.** Recommended: Shopify only at first, so stock has one source.
 4. **Supplier portal.** Recommended: keep it, unused. You do the supplier's steps yourself until you invite one.
 5. **Product ideas.** No free official source gives "best sellers in the US" that we found. Recommended start: your own ideas list, each with ready search links to Indian marketplaces. A paid data source can come later.
 
 ## 7. What only the owner can provide
 
-- Outlook: approve Alankara once on Microsoft's own sign-in page. Alankara never gets the password.
+- Outlook: approve Alankaar once on Microsoft's own sign-in page. Alankaar never gets the password.
 - Mapbox: a free account and a public token. Customer addresses are then sent to Mapbox to place the pin.
 - Shopify: the development store and app (`GO_LIVE.md`, part E).
 - Your real list of jewellery types, and the first supplier's items and prices.

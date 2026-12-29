@@ -58,8 +58,12 @@ it("a practice shop sells them as samples", async () => {
   expect((await call(null, "GET", "/site/catalog")).data.total).toBe(29);
   expect(shop.navigation.map((l: { label: string }) => l.label)).toEqual([
     "Home",
+    "Temple Jewellery",
     "Traditional Wear",
     "Divine Essentials",
+    "Royal Watches",
+    "Bracelets & Bangles",
+    "Festive Gifts",
     "Clearance",
     "Shop All",
   ]);
@@ -67,7 +71,7 @@ it("a practice shop sells them as samples", async () => {
   expect(wear.products).toBe(6);
   expect(
     shop.categories.filter((c: { parent_id: string }) => c.parent_id === wear.id).map((c: { name: string }) => c.name),
-  ).toEqual(["Men", "Boys", "Girls", "Traditional Sarees"]);
+  ).toEqual(["Women", "Men", "Boys", "Girls"]);
   const sale = (await call(null, "GET", "/site/catalog?collection=clearance")).data;
   expect(sale.total).toBe(5);
   expect(shop.collections.slice(0, 3).map((c: { name: string }) => c.name)).toEqual([
@@ -78,12 +82,16 @@ it("a practice shop sells them as samples", async () => {
   expect(list.products[0]).toMatchObject({ badge: "Sample", buy: "ok", most: 12 });
   expect(home.map((s: { kind: string }) => s.kind)).toEqual([
     "banner",
+    "banner",
+    "banner",
+    "banner",
+    "banner",
     "categories",
     "text",
     "featured",
     "collections",
   ]);
-  expect(home[3].products).toHaveLength(4);
+  expect(home[7].products).toHaveLength(4);
 });
 it("only the starter list may publish without a photo", async () => {
   const { id } = await boss("POST", "/products/drafts", { name: "No photo" });

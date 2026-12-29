@@ -143,7 +143,7 @@ export default async function Rules() {
           required: true,
           options: [
             { value: "shopify", label: "Shopify" },
-            { value: "alankara", label: "Alankara" },
+            { value: "alankara", label: "Alankaar" },
           ],
         },
       ],

@@ -1,0 +1,48 @@
+/* What only the Shopify theme needs. */
+.shopify-section.s-top {
+  display: contents;
+}
+.shop [hidden] {
+  display: none !important;
+}
+.shop .s-form {
+  display: grid;
+  gap: 1rem;
+  justify-items: start;
+}
+.s-qty input {
+  width: 5rem;
+}
+.s-write {
+  max-width: 34rem;
+}
+.s-write label,
+.s-write :is(input, textarea) {
+  width: 100%;
+}
+.s-join {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-top: 1rem;
+}
+.s-join input {
+  flex: 1 1 14rem;
+  max-width: 22rem;
+}
+/* A list of products stands beside its filters also where a form holds both. */
+.s-list > .s-found {
+  min-width: 0;
+}
+.shop .s-text > * + * {
+  margin-top: 0.8rem;
+}
+/* Shopify's own pages for policies */
+.shop .shopify-policy__container {
+  max-width: 48rem;
+  padding: 2.5rem 5%;
+}
+/* Shopify writes a height into every picture. */
+.s-thumbs img {
+  height: auto;
+}

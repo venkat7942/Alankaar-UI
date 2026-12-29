@@ -1,9 +1,9 @@
 "use client";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import type { SiteProduct } from "@alankara/shared/dto/site";
-import { STATES, usd } from "./Card";
+import { State, usd } from "./Card";
 import Pending from "./Pending";
 import { addToCart, saw } from "./saved";
 import WishButton from "./WishButton";
@@ -12,10 +12,14 @@ const COUNTRIES = typeof Intl === "undefined" ? null : new Intl.DisplayNames(["e
 /** One product: photos, choices and the buttons. In a preview the buttons say why they do nothing. */
 export default function ProductView({ p, pages, preview }: { p: SiteProduct; pages: string[]; preview?: boolean }) {
   const router = useRouter(),
+    // Two products can be open at once, one of them in a quick view.
+    group = useId(),
     open = p.variants.find((v) => v.buy === "ok") ?? p.variants[0],
     [chosen, setChosen] = useState<Record<string, string>>(open?.options ?? {}),
     [quantity, setQuantity] = useState(1),
-    [shot, setShot] = useState(0),
+    [shot, show] = useState(0),
+    // The last photo stays below while the next one is drawn over it.
+    [last, setLast] = useState(""),
     [said, setSaid] = useState<{ ok: boolean; text: string } | null>(null);
   useEffect(() => {
     if (!preview) saw(p.id);
@@ -37,12 +41,17 @@ export default function ProductView({ p, pages, preview }: { p: SiteProduct; pag
     const photo = p.images.findIndex((i) => i.variant_id && i.variant_id === fits?.id);
     if (photo >= 0) setShot(photo);
   }
-  function add(now: boolean) {
+  function setShot(i: number) {
+    if (i !== shot) setLast(image?.medium ?? "");
+    show(i);
+  }
+  function add(now: boolean, from: Element) {
     if (preview)
       return setSaid({ ok: false, text: "This is a preview. Customers can use this button after you publish." });
     if (!v || !can) return;
     const { total, added } = addToCart(v.id, quantity, most);
     if (now) return router.push("/cart");
+    if (added) from.dispatchEvent(new CustomEvent("alankar:added", { bubbles: true }));
     setSaid(
       added
         ? { ok: true, text: total === 1 ? "Added to your bag." : `In your bag: ${total}.` }
@@ -52,7 +61,10 @@ export default function ProductView({ p, pages, preview }: { p: SiteProduct; pag
   return (
     <div className="s-product">
       <div className="s-gallery">
-        <div className="s-photo">
+        <div
+          className={`s-photo ${image ? "s-lens" : ""}`}
+          style={last ? { backgroundImage: `url("${last}")` } : undefined}
+        >
           {image ? (
             <img
               key={image.large}
@@ -66,6 +78,11 @@ export default function ProductView({ p, pages, preview }: { p: SiteProduct; pag
             />
           ) : (
             <Pending />
+          )}
+          {image && (
+            <span className="s-hint" aria-hidden>
+              Hover or tap to zoom
+            </span>
           )}
         </div>
         {p.images.length > 1 && (
@@ -85,9 +102,10 @@ export default function ProductView({ p, pages, preview }: { p: SiteProduct; pag
         )}
       </div>
       <div className="s-buy">
-        <p className="s-eyebrow">Alankara Heritage</p>
+        <p className="s-eyebrow">Heritage piece</p>
         <h1>{p.name}</h1>
         <p className="s-cost" aria-live="polite">
+          {v?.price_minor == null && v?.buy === "coming_soon" && "Price coming soon"}
           {v?.price_minor != null && (
             <>
               <span className={v.was_minor ? "s-sale" : ""}>{usd(v.price_minor)}</span>{" "}
@@ -100,15 +118,8 @@ export default function ProductView({ p, pages, preview }: { p: SiteProduct; pag
             </>
           )}
         </p>
-        <p className={can ? "s-muted" : "error"} aria-live="polite">
-          {p.badge && `${p.badge} · `}
-          {!v
-            ? "This combination does not exist."
-            : !can
-              ? STATES[v.buy]
-              : v.left !== null
-                ? `Only ${v.left} left`
-                : "In stock"}
+        <p className={v ? "s-muted" : "error"} aria-live="polite">
+          {!v ? "This combination does not exist." : <State buy={v.buy} left={v.left} />} {p.badge}
         </p>
         {p.options.map((o) => (
           <fieldset key={o.key} className="s-option">
@@ -123,7 +134,7 @@ export default function ProductView({ p, pages, preview }: { p: SiteProduct; pag
                 <label key={c.value} className={out ? "out" : ""}>
                   <input
                     type="radio"
-                    name={o.key}
+                    name={`${group}${o.key}`}
                     checked={chosen[o.key] === c.value}
                     onChange={() => choose(o.key, c.value)}
                   />
@@ -148,10 +159,10 @@ export default function ProductView({ p, pages, preview }: { p: SiteProduct; pag
         <div className="row">
           {can && (
             <>
-              <button type="button" className="btn" onClick={() => add(false)}>
+              <button type="button" className="btn" onClick={(e) => add(false, e.currentTarget)}>
                 Add to shopping bag
               </button>
-              <button type="button" className="btn plain" onClick={() => add(true)}>
+              <button type="button" className="btn plain" onClick={(e) => add(true, e.currentTarget)}>
                 Buy now
               </button>
             </>
@@ -181,7 +192,7 @@ export default function ProductView({ p, pages, preview }: { p: SiteProduct; pag
             <dt>Made in</dt>
             <dd>{COUNTRIES?.of(p.origin) ?? p.origin}</dd>
           </div>
-          {v && (
+          {v?.sku && (
             <div>
               <dt>Product code</dt>
               <dd>{v.sku}</dd>

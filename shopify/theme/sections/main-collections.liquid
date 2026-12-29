@@ -1,0 +1,11 @@
+<div class="s-in s-page">
+  <div class="s-center"><span class="s-divider" aria-hidden="true"></span><h1>Collections</h1></div>
+  <ul class="s-kinds" role="list">{%- for c in collections -%}{%- unless c.handle == 'frontpage' or c.handle == 'all' -%}{% render 'kind', collection: c %}{%- endunless -%}{%- endfor -%}</ul>
+</div>
+
+{% schema %}
+{
+  "name": "All collections",
+  "settings": []
+}
+{% endschema %}

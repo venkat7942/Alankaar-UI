@@ -2,7 +2,7 @@
 
 ## What I understood
 
-You buy sarees, kurtis, jewellery, bags and home décor in India, bring them to the United States and sell them. Today Alankara covers the buying side and the warehouse. You want the whole business in one place, and you want it to be easy enough to run alone.
+You buy sarees, kurtis, jewellery, bags and home décor in India, bring them to the United States and sell them. Today Alankaar covers the buying side and the warehouse. You want the whole business in one place, and you want it to be easy enough to run alone.
 
 Your own sentence is the test for all of this:
 
@@ -67,7 +67,7 @@ The later instruction wins.
 | Saree stock       | SAR-001 has 12 units                        | Test A starts with 10          | The test makes its own product, so both are true                                              |
 | Checkout          | Five steps on your site                     | Do not build a second checkout | Shopify's page does those steps for real sales. The practice checkout shows them on your site |
 
-**Fields, choices, forms and lists.** They do not exist in Alankara today and will be built as Settings, Configurations. You decided this on December 25. A workflow or access designer stays out.
+**Fields, choices, forms and lists.** They do not exist in Alankaar today and will be built as Settings, Configurations. You decided this on December 25. A workflow or access designer stays out.
 
 I checked your sums. 100 units for ₹52,500 averages ₹525. 98 received is 95 good and 3 damaged, with 2 missing. After ₹75,000 paid and a ₹10,000 credit, ₹15,000 remains. The sample cart is $132.96. The category list has 33 subcategories. All are correct.
 

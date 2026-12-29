@@ -12,9 +12,11 @@ On the branch `goods-and-warehouse` (27 December 2026; 305 automated tests and 2
 
 On the branch `royal-website` (28 December 2026; 310 automated tests and 202 browser checks passed): the website in the look of the owner's design page, and the starter list of 29 products in a menu with sub-categories (**Inventory, Catalog, Add the starter list**). A practice shop gets them as samples on sale, a real one as drafts with example prices. The photos of that page are not in the repository, because the right to publish them is not confirmed (`apps/api/starter-photos/README.md`).
 
-On the branch `shopify-two-way` (27 December 2026): products, prices, parcels and returns go both ways between Shopify and Alankara (`SHOPIFY.md`), and the plan for separate services is in `MICROSERVICES.md`. It needs no database file of its own. It does need the scope `write_returns` in the Shopify app. Tested with the simulated Shopify only.
+On the branch `shopify-two-way` (27 December 2026): products, prices, parcels and returns go both ways between Shopify and Alankaar (`SHOPIFY.md`), and the plan for separate services is in `MICROSERVICES.md`. It needs no database file of its own. It does need the scope `write_returns` in the Shopify app. Tested with the simulated Shopify only.
 
 On the branch `jewellery-gallery`, joined with the three branches above (28 December 2026; 343 automated tests and 203 browser checks passed): the page `/gallery` with 115 free photos, in the royal look.
+
+On the branch `royal-heritage-redesign` (28 December 2026; 343 automated tests and 219 browser checks passed): the website in maroon and antique gold, with the moving hero, the new home page, categories and quick view (`DESIGN.md`, Storefront). It needs no database file. Not built: a list for the newsletter, which needs a table and the owner's yes; until then the section opens an email, or says that sign-up starts soon.
 
 ## Verified against provider test environments
 

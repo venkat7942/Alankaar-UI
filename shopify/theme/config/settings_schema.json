@@ -1,0 +1,21 @@
+[
+  {
+    "name": "theme_info",
+    "theme_name": "Alankaar Royal",
+    "theme_version": "2.0.0",
+    "theme_author": "Alankaar",
+    "theme_documentation_url": "https://github.com/venkat7942/Alankaar-UI",
+    "theme_support_url": "https://github.com/venkat7942/Alankaar-UI/issues"
+  },
+  {
+    "name": "Name",
+    "settings": [
+      {
+        "type": "text",
+        "id": "brand_name",
+        "label": "Name in the shop",
+        "default": "Alankaar"
+      }
+    ]
+  }
+]

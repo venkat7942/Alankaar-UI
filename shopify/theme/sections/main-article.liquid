@@ -1,0 +1,8 @@
+<article class="s-in s-page"><h1>{{ article.title | escape }}</h1><p class="soft">{{ article.published_at | date: '%B %d, %Y' }}</p><div class="s-text">{{ article.content }}</div></article>
+
+{% schema %}
+{
+  "name": "Article",
+  "settings": []
+}
+{% endschema %}

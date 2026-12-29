@@ -2,14 +2,18 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import type { Answer } from "@alankara/shared/dto/answers";
 import { HOUSE_LINE } from "@alankara/shared/utilities/house";
+import Effects from "./Effects";
 import Header from "./Header";
 import { menuOf } from "./goods";
-import Lotus from "./Lotus";
+import RoyalFooter from "./RoyalFooter";
 import Ticker from "./Ticker";
 import "./shop.css";
+import "./royal.css";
+import "./motion.css";
 
 /** The website around a page. The admin's previews use the same one. */
 export default function Frame({ shop: s, children }: { shop: Answer<"/site/shop">; children: ReactNode }) {
+  const menu = menuOf(s);
   return (
     <div className={`shop ${s.practice ? "s-sample" : ""}`}>
       <a href="#content" className="s-skip">
@@ -22,36 +26,10 @@ export default function Frame({ shop: s, children }: { shop: Answer<"/site/shop"
       ) : (
         <Ticker text={HOUSE_LINE} />
       )}
-      <Header name={s.name} links={menuOf(s)} />
+      <Effects />
+      <Header name={s.name} links={menu} />
       <main id="content">{children}</main>
-      <footer className="s-foot">
-        <Link href="/" className="s-brand">
-          <Lotus />
-          {s.name}
-        </Link>
-        <p className="pre">{s.footer.text || "Rooted in heritage. Adorned with elegance."}</p>
-        <nav aria-label="Shop and help">
-          <Link href="/collections">Collections</Link>
-          <Link href="/gallery">Jewellery gallery</Link>
-          <Link href="/cart">Shopping Bag</Link>
-          {s.footer.links.map((l) => (
-            <Link key={l.link + l.label} href={l.link}>
-              {l.label}
-            </Link>
-          ))}
-          {!s.footer.links.some((l) => l.link === "/track") && <Link href="/track">Track an order</Link>}
-        </nav>
-        <nav aria-label="Contact and sign in">
-          {s.email && <a href={`mailto:${s.email}`}>{s.email}</a>}
-          {s.phone && <a href={`tel:${s.phone.replace(/[^+\d]/g, "")}`}>{s.phone}</a>}
-          {s.footer.social.map((l) => (
-            <a key={l.link} href={l.link} rel="noopener">
-              {l.label}
-            </a>
-          ))}
-          <Link href="/login">Sign in for staff and suppliers</Link>
-        </nav>
-      </footer>
+      <RoyalFooter shop={s} menu={menu} />
       {s.practice && (
         <p className="s-practice">
           Practice shop · Sample products and prices · Photos show the style, not the exact piece · No real money,

@@ -1,0 +1,65 @@
+{%- if section.settings.line != blank -%}
+  <div class="s-ticker">
+    <p><span>{{ section.settings.line | escape }}</span><span aria-hidden="true"> ✦ {{ section.settings.line | escape }}</span></p>
+    <button type="button" aria-pressed="false" aria-label="Stop the moving line" data-ticker><span aria-hidden="true">❚❚</span></button>
+  </div>
+{%- endif -%}
+{%- assign menu = section.settings.menu -%}
+<header class="s-head">
+  <div class="s-bar">
+    <div class="s-side">
+      <button type="button" class="s-tool s-menu" data-drawer>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg><span>Menu</span>
+      </button>
+      <a href="{{ routes.search_url }}" class="s-tool" aria-label="Search">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4a7 7 0 1 0 0 14a7 7 0 0 0 0-14M16.2 16.2L21 21"/></svg><span aria-hidden="true">Search</span>
+      </a>
+      <span class="s-land" title="We ship within the United States. Prices are in US dollars.">US · USD $</span>
+    </div>
+    <a href="{{ routes.root_url }}" class="s-brand">{% render 'brand', line: section.settings.tagline %}</a>
+    <nav aria-label="Yours" class="s-side s-mine">
+      <a href="{{ routes.account_url }}" class="s-tool" aria-label="Orders" data-orders>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9zM4 7.5l8 4.5l8-4.5M12 12v9"/></svg><span aria-hidden="true">Orders</span>
+      </a>
+      <a href="{{ routes.search_url }}?view=wishlist" class="s-tool" aria-label="Wishlist" data-wishlist>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20C4 14 3 10 4.5 7C6.5 3.5 10.5 4.5 12 8C13.5 4.5 17.5 3.5 19.5 7C21 10 20 14 12 20Z"/></svg><span aria-hidden="true">Wishlist</span>
+      </a>
+      <a href="{{ routes.cart_url }}" class="s-tool" aria-label="Bag ({{ cart.item_count }})" data-bag>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l1 13H4zM8.5 8V7a3.5 3.5 0 0 1 7 0v1"/></svg><span aria-hidden="true">Bag</span>{% render 'bag-count' %}
+      </a>
+    </nav>
+  </div>
+</header>
+<nav aria-label="Shop" class="s-nav">{% render 'menu', links: menu.links %}</nav>
+<dialog class="s-drawer" aria-label="Menu">
+  <div class="row between"><span class="s-brand">{{ settings.brand_name | default: shop.name | escape }}</span><button type="button" class="btn plain" data-close>Close</button></div>
+  <nav aria-label="Menu">{% render 'menu', links: menu.links %}<a href="{{ routes.account_url }}">Your orders</a></nav>
+</dialog>
+
+{% schema %}
+{
+  "name": "Header",
+  "tag": "div",
+  "class": "s-top",
+  "settings": [
+    {
+      "type": "text",
+      "id": "line",
+      "label": "Moving line at the top",
+      "default": "Never Miss India, Wherever You Are. ✦ Bringing Indian Heritage to Your Doorstep."
+    },
+    {
+      "type": "text",
+      "id": "tagline",
+      "label": "Line below the name",
+      "default": "India's Timeless Elegance"
+    },
+    {
+      "type": "link_list",
+      "id": "menu",
+      "label": "Menu",
+      "default": "main-menu"
+    }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,30 @@
+{%- assign home = collection | default: product.collections.first -%}
+<div class="s-in s-page">
+  <nav aria-label="Breadcrumb" class="s-crumbs">
+    <a href="{{ routes.root_url }}">Home</a>
+    {%- if home -%}<a href="{{ home.url }}">{{ home.title | escape }}</a>{%- endif -%}
+  </nav>
+  {% render 'product-view', product: product %}
+</div>
+{%- if home.products.size > 1 -%}
+  <section class="s-in s-part">
+    <h2 class="s-center">Goes well with it</h2>
+    <ul class="s-cards s-snap" role="list">
+      {%- assign left = 4 -%}
+      {%- for x in home.products limit: 5 -%}
+        {%- if x.id != product.id and left > 0 -%}
+          {%- assign left = left | minus: 1 -%}
+          {% render 'card', product: x %}
+        {%- endif -%}
+      {%- endfor -%}
+    </ul>
+  </section>
+{%- endif -%}
+{%- unless product.tags contains 'coming-soon' -%}<script type="application/ld+json">{{ product | structured_data }}</script>{%- endunless -%}
+
+{% schema %}
+{
+  "name": "Product",
+  "settings": []
+}
+{% endschema %}

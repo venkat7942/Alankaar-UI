@@ -291,7 +291,7 @@ type ProductNode = {
 type Shop = { name: string; myshopifyDomain: string; currencyCode: string };
 const GRAMS = { GRAMS: 1, KILOGRAMS: 1000, OUNCES: 28.349523125, POUNDS: 453.59237 };
 const ENTITIES: Record<string, string> = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: " " };
-/** Shopify keeps descriptions as HTML. Alankara keeps plain lines, and escapes them again on the way back. */
+/** Shopify keeps descriptions as HTML. Alankaar keeps plain lines, and escapes them again on the way back. */
 export const plainText = (html: string) =>
   html
     .replace(/<(script|style)\b[\s\S]*?<\/\1>/gi, "")

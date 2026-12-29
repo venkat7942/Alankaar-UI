@@ -1,0 +1,65 @@
+{% comment %} One product. Accepts: product, first {Boolean} {% endcomment %}
+{%- liquid
+  assign variant = product.selected_or_first_available_variant
+  assign coming = false
+  if product.tags contains 'coming-soon' or product.price == 0
+    assign coming = true
+  endif
+  assign note = product.metafields.alankaar.picture_note.value
+  assign colors = null
+  for option in product.options_with_values
+    assign word = option.name | downcase
+    if word == 'color' or word == 'colour'
+      assign colors = option.values
+    endif
+  endfor
+-%}
+<li class="s-card">
+  <a href="{{ product.url }}">
+    <span class="s-photo">
+      {%- if product.featured_image -%}
+        {%- assign loading = 'lazy' -%}
+        {%- if first -%}{%- assign loading = 'eager' -%}{%- endif -%}
+        {{ product.featured_image | image_url: width: 960 | image_tag: loading: loading, widths: '320, 480, 720, 960', sizes: '(min-width: 1000px) 25vw, (min-width: 640px) 33vw, 50vw' }}
+        {%- if product.images[1] and coming == false -%}
+          {{ product.images[1] | image_url: width: 720 | image_tag: loading: 'lazy', class: 's-turn', alt: '' }}
+        {%- endif -%}
+      {%- else -%}
+        <span class="s-pending">Photography pending</span>
+      {%- endif -%}
+      {% render 'state', product: product, variant: variant %}
+    </span>
+    <span class="s-name">{{ product.title | escape }}</span>
+  </a>
+  <span class="s-price">
+    {%- if product.price == 0 -%}
+      Price coming soon
+    {%- else -%}
+      {%- if product.price_varies %}From {% endif -%}
+      {%- if product.compare_at_price > product.price -%}
+        <b class="s-sale">{{ product.price | money }}</b> <s>{{ product.compare_at_price | money }}</s>
+      {%- else -%}
+        {{ product.price | money }}
+      {%- endif -%}
+    {%- endif -%}
+  </span>
+  <span class="s-note">{{ note | escape }}</span>
+  {%- if colors.size > 1 -%}
+    <span class="s-dots">
+      {%- for c in colors limit: 6 -%}
+        <i style="background:{% render 'swatch', value: c %}" title="{{ c.name | escape }}"></i>
+      {%- endfor -%}
+      {{ colors.size }} colors
+    </span>
+  {%- endif -%}
+  {%- if product.available and coming == false -%}
+    {%- if product.variants.size > 1 -%}
+      <a class="btn" href="{{ product.url }}">Choose options<span class="s-unseen"> of {{ product.title | escape }}</span></a>
+    {%- else -%}
+      <button type="button" class="btn" data-add="{{ variant.id }}">Add to bag<span class="s-unseen">: {{ product.title | escape }}</span></button>
+      <span role="status" class="s-note"></span>
+    {%- endif -%}
+  {%- endif -%}
+  <button type="button" class="s-quick" data-quick="{{ product.url }}" data-name="{{ product.title | escape }}">Quick view<span class="s-unseen">: {{ product.title | escape }}</span></button>
+  {% render 'wish', product: product %}
+</li>

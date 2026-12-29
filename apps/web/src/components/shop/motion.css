@@ -37,6 +37,11 @@
   stroke-linejoin: round;
   transform-origin: 50px 47px;
 }
+.s-lotus path.s-shine {
+  stroke: #fffaf1;
+  stroke-width: 1.6;
+  filter: drop-shadow(0 0 1px #fff);
+}
 
 /* The bar: tools at both sides, the name in the middle */
 .s-head {
@@ -44,6 +49,29 @@
   top: 0;
   z-index: 20;
   background: var(--dark-maroon);
+}
+.s-social {
+  display: flex;
+  justify-content: center;
+  gap: 0.4rem;
+  padding: 0 0 0.4rem;
+}
+.s-social a {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border: 1px solid var(--antique-gold);
+  border-radius: 50%;
+  color: var(--royal-gold);
+}
+.s-social a:hover {
+  color: var(--royal-ivory);
+  background: rgb(212 175 55 / 0.16);
+}
+.s-social svg {
+  width: 15px;
+  height: 15px;
 }
 .s-bar {
   display: grid;
@@ -593,7 +621,7 @@ a:hover > .s-photo .s-turn {
   width: 26px;
   height: 15px;
 }
-.s-reel .s-lotus path {
+.s-reel .s-lotus path:not(.s-shine) {
   stroke-width: 3;
 }
 
@@ -670,7 +698,7 @@ a:hover > .s-photo .s-turn {
 
 @media (prefers-reduced-motion: no-preference) {
   /* The mark draws itself, the letters rise, and a light runs over the name. Under the pointer the lotus opens. */
-  .s-bar .s-lotus path {
+  .s-bar .s-lotus path:not(.s-shine) {
     stroke-dasharray: 1;
     animation: draw 1.5s 0.15s var(--out) both;
     transition: transform 0.7s var(--out);
@@ -963,5 +991,10 @@ a:hover > .s-photo .s-turn {
 @keyframes along {
   from {
     transform: scaleX(0);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .s-shine {
+    display: none;
   }
 }

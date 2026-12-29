@@ -1,0 +1,81 @@
+{% comment %} One product: photos, choices and buttons. Accepts: product, quick {Boolean} {% endcomment %}
+{%- liquid
+  assign v = product.selected_or_first_available_variant
+  assign coming = false
+  if product.tags contains 'coming-soon' or product.price == 0
+    assign coming = true
+  endif
+  assign photo = v.featured_image | default: product.featured_image
+  assign note = product.metafields.alankaar.picture_note.value
+  assign group = section.id | append: '-' | append: product.id
+-%}
+<div class="s-product" data-product>
+  <div class="s-gallery">
+    <div class="s-photo{% if photo %} s-lens{% endif %}">
+      {%- if photo -%}
+        {{ photo | image_url: width: 1600 | image_tag: loading: 'eager', fetchpriority: 'high', widths: '480, 960, 1600', sizes: '(min-width: 900px) 50vw, 100vw' }}
+        <span class="s-hint" aria-hidden="true">Hover or tap to zoom</span>
+      {%- else -%}
+        <span class="s-pending">Photography pending</span>
+      {%- endif -%}
+    </div>
+    {%- if product.images.size > 1 -%}
+      <div class="s-thumbs" role="group" aria-label="Photos">
+        {%- for x in product.images -%}
+          <button type="button" aria-label="Photo {{ forloop.index }}: {{ x.alt | escape }}" aria-pressed="{% if x.id == photo.id %}true{% else %}false{% endif %}" data-photo="{{ x | image_url: width: 1600 }}" data-alt="{{ x.alt | escape }}" data-id="{{ x.id }}">{{ x | image_url: width: 200 | image_tag: loading: 'lazy', alt: '' }}</button>
+        {%- endfor -%}
+      </div>
+    {%- endif -%}
+  </div>
+  <div class="s-buy">
+    <p class="s-eyebrow">Heritage piece</p>
+    <{% if quick %}h2{% else %}h1{% endif %}>{{ product.title | escape }}</{% if quick %}h2{% else %}h1{% endif %}>
+    <p class="s-cost" aria-live="polite" data-cost>{% render 'price', product: product, variant: v %}</p>
+    <p class="s-muted" aria-live="polite"><span data-state>{% render 'state', product: product, variant: v %}</span> {{ note | escape }}</p>
+    {%- form 'product', product, class: 's-form' -%}
+      <input type="hidden" name="id" value="{{ v.id }}">
+      {%- unless product.has_only_default_variant -%}
+        {%- for option in product.options_with_values -%}
+          {%- assign word = option.name | downcase -%}
+          {%- assign position = forloop.index -%}
+          <fieldset class="s-option">
+            <legend>{{ option.name | escape }}: <span data-chosen>{{ option.selected_value | escape }}</span></legend>
+            {%- for value in option.values -%}
+              {%- unless value.available or coming %}{% assign out = true %}{% else %}{% assign out = false %}{% endunless -%}
+              <label{% if out %} class="out"{% endif %}>
+                <input type="radio" name="o{{ position }}-{{ group }}" value="{{ value.name | escape }}" data-option="{{ position }}"{% if value.selected %} checked{% endif %}>
+                {%- if word == 'color' or word == 'colour' -%}<i style="background:{% render 'swatch', value: value %}"></i>{%- endif -%}
+                {{ value.name | escape }}{% if out %}<span class="s-unseen">, sold out</span>{% endif %}
+              </label>
+            {%- endfor -%}
+          </fieldset>
+        {%- endfor -%}
+      {%- endunless -%}
+      {%- unless coming -%}
+        <div class="s-form" data-buy{% unless v.available %} hidden{% endunless %}>
+          <label class="s-qty">Quantity <input type="number" name="quantity" value="1" min="1" inputmode="numeric"></label>
+          <div class="row">
+            <button type="submit" class="btn">Add to shopping bag</button>
+            <button type="submit" class="btn plain" data-now>Buy now</button>
+          </div>
+        </div>
+      {%- endunless -%}
+      <p role="status" data-said></p>
+    {%- endform -%}
+    <div class="row">{% render 'wish', product: product, words: true %}</div>
+    <div class="s-text">{{ product.description }}</div>
+    <dl class="s-facts">
+      <div><dt>Made in</dt><dd>India</dd></div>
+      {%- if v.sku != blank and coming == false -%}<div><dt>Product code</dt><dd data-sku>{{ v.sku | escape }}</dd></div>{%- endif -%}
+    </dl>
+  </div>
+  <script type="application/json" data-variants>
+    [
+      {%- for x in product.variants -%}
+        {%- capture cost %}{% render 'price', product: product, variant: x %}{% endcapture -%}
+        {%- capture state %}{% render 'state', product: product, variant: x %}{% endcapture -%}
+        {"id": {{ x.id }}, "options": {{ x.options | json }}, "can": {{ x.available | json }}, "sku": {{ x.sku | json }}, "image": {{ x.featured_image.id | json }}, "cost": {{ cost | strip | json }}, "state": {{ state | strip | json }}}{% unless forloop.last %},{% endunless %}
+      {%- endfor -%}
+    ]
+  </script>
+</div>

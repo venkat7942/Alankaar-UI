@@ -1,0 +1,25 @@
+{% comment %} One collection in an arch. Accepts: collection, title {% endcomment %}
+{%- liquid
+  assign soon = true
+  for product in collection.products
+    if product.available and product.price > 0
+      unless product.tags contains 'coming-soon'
+        assign soon = false
+        break
+      endunless
+    endif
+  endfor
+-%}
+<li>
+  <a href="{{ collection.url }}" class="s-glow">
+    <span class="s-photo">
+      {%- if collection.featured_image -%}
+        {{ collection.featured_image | image_url: width: 600 | image_tag: loading: 'lazy', widths: '200, 400, 600', sizes: '(min-width: 1000px) 17vw, 45vw', alt: '' }}
+      {%- else -%}
+        <span class="s-soon">{% render 'lotus' %}</span>
+      {%- endif -%}
+      {%- if soon -%}<span class="s-flag">Coming soon</span>{%- endif -%}
+    </span>
+    <span class="s-kind">{{ title | default: collection.title | escape }}</span>
+  </a>
+</li>

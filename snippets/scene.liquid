@@ -1,0 +1,64 @@
+{% comment %}
+  A picture under a temple arch. An own picture from the editor comes first.
+  Accepts: image {Object}, key {String} picture of the house, first {Boolean}
+{% endcomment %}
+{%- assign load = 'loading="lazy"' -%}
+{%- if first -%}{%- assign load = 'loading="eager" fetchpriority="high"' -%}{%- endif -%}
+<figure class="s-scene">
+  {%- if image != blank -%}
+    {%- assign loading = 'lazy' -%}
+    {%- if first -%}{%- assign loading = 'eager' -%}{%- endif -%}
+    <span class="s-arch">{{ image | image_url: width: 1800 | image_tag: loading: loading, widths: '480, 800, 1200, 1800', sizes: '(min-width: 1000px) 60vw, 100vw' }}<i class="s-glint"></i></span>
+  {%- else -%}
+    {%- case key -%}
+      {%- when 'maharani' -%}
+        <span class="s-arch">
+          <img src="{{ 'hero-maharani-collection.webp' | asset_url }}" alt="Temple jewellery in antique gold on maroon velvet: harams, a choker, jhumkas, bangles and a vaddanam between carved pillars" width="1321" height="732" style="object-position:58% 60%" draggable="false" {{ load }}>
+          <i class="s-flame" style="--x:17.4%;--y:22.5%"></i>
+          <i class="s-flame" style="--x:81.6%;--y:22.5%"></i>
+          <i class="s-flame" style="--x:83.3%;--y:50.5%"></i>
+          <i class="s-glint"></i>
+        </span>
+      {%- when 'harams' -%}
+        <span class="s-arch">
+          <img src="{{ 'hero-temple-haram.webp' | asset_url }}" alt="Long antique gold haram with Lakshmi, two elephants and pearls, on a maroon velvet stand before a temple tower" width="1007" height="668" style="object-position:56% 50%" draggable="false" {{ load }}>
+          <i class="s-flame" style="--x:89.3%;--y:32%"></i>
+          <i class="s-flame" style="--x:98.6%;--y:32%"></i>
+          <i class="s-glint"></i>
+        </span>
+        <span class="s-float f1" aria-hidden="true"><img src="{{ 'kinds-necklaces-chokers.webp' | asset_url }}" alt="" width="300" height="375" loading="lazy" draggable="false"></span>
+        <span class="s-float f2" aria-hidden="true"><img src="{{ 'kinds-bridal-jewellery.webp' | asset_url }}" alt="" width="300" height="375" loading="lazy" draggable="false"></span>
+      {%- when 'jhumkas' -%}
+        <span class="s-arch">
+          <img src="{{ 'hero-temple-jhumkas.webp' | asset_url }}" alt="Woman in a maroon silk saree wearing gold temple jhumkas, a haram and jasmine, with a temple tower at sunset" width="755" height="500" style="object-position:38% 30%" draggable="false" {{ load }}>
+          <i class="s-glint"></i>
+        </span>
+        <span class="s-float f1" aria-hidden="true"><img src="{{ 'kinds-harams.webp' | asset_url }}" alt="" width="300" height="375" loading="lazy" draggable="false"></span>
+        <span class="s-float f2" aria-hidden="true"><img src="{{ 'kinds-bracelets-bangles.webp' | asset_url }}" alt="" width="300" height="375" loading="lazy" draggable="false"></span>
+      {%- when 'bangles' -%}
+        <span class="s-arch">
+          <img src="{{ 'hero-royal-bangles.webp' | asset_url }}" alt="Two carved antique gold bangles with Lakshmi and elephants on maroon velvet, a brass lamp behind them" width="1009" height="668" style="object-position:50% 60%" draggable="false" {{ load }}>
+          <i class="s-flame" style="--x:84.3%;--y:28%"></i>
+          <i class="s-flame" style="--x:98%;--y:28%"></i>
+          <i class="s-glint"></i>
+        </span>
+        <span class="s-float f1" aria-hidden="true"><img src="{{ 'kinds-jhumkas-earrings.webp' | asset_url }}" alt="" width="300" height="375" loading="lazy" draggable="false"></span>
+        <span class="s-float f2" aria-hidden="true"><img src="{{ 'kinds-harams.webp' | asset_url }}" alt="" width="300" height="375" loading="lazy" draggable="false"></span>
+      {%- when 'bridal' -%}
+        <span class="s-arch">
+          <img src="{{ 'hero-bridal-collection.webp' | asset_url }}" alt="Bridal set in antique gold: two harams, a waist belt with elephants and bangles, in a carved mandapam" width="1002" height="662" style="object-position:24% 60%" draggable="false" {{ load }}>
+          <i class="s-flame" style="--x:76%;--y:14.5%"></i>
+          <i class="s-flame" style="--x:78%;--y:45.5%"></i>
+          <i class="s-glint"></i>
+        </span>
+        <span class="s-float f1" aria-hidden="true"><img src="{{ 'kinds-women.webp' | asset_url }}" alt="" width="300" height="375" loading="lazy" draggable="false"></span>
+        <span class="s-float f2" aria-hidden="true"><img src="{{ 'kinds-jhumkas-earrings.webp' | asset_url }}" alt="" width="300" height="375" loading="lazy" draggable="false"></span>
+      {%- when 'portrait' -%}
+        <span class="s-arch">
+          <img src="{{ 'hero-maharani-portrait.webp' | asset_url }}" alt="Woman in a maroon silk saree with gold temple jewellery, resting her arm on a temple wall at sunset" width="1118" height="693" style="object-position:50% 50%" draggable="false" {{ load }}>
+          <i class="s-glint"></i>
+        </span>
+    {%- endcase -%}
+    <figcaption>Design picture. Not a product for sale.</figcaption>
+  {%- endif -%}
+</figure>

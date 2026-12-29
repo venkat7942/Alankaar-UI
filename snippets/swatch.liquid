@@ -1,0 +1,20 @@
+{% comment %} The color of a choice: Shopify's own swatch, or else a color of the house by its name. Accepts: value {% endcomment %}
+{%- if value.swatch.image -%}
+  url({{ value.swatch.image | image_url: width: 80 }}) center / cover
+{%- elsif value.swatch.color -%}
+  {{ value.swatch.color }}
+{%- else -%}
+  {%- assign name = value.name | handleize -%}
+  {%- case name -%}
+    {%- when 'maroon' -%}#7a0f1c
+    {%- when 'emerald' -%}#0c5a41
+    {%- when 'royal-blue' -%}#1c3a8c
+    {%- when 'brinjal' -%}#4a1660
+    {%- when 'mustard' -%}#c98a12
+    {%- when 'green' -%}#0f5a3c
+    {%- when 'blue' -%}#1f3f8f
+    {%- when 'antique-gold', 'gold' -%}#d4af37
+    {%- when 'rose-gold' -%}#b76e79
+    {%- else -%}{{ name | remove: '-' }}
+  {%- endcase -%}
+{%- endif -%}

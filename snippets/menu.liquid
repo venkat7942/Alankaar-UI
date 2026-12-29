@@ -1,0 +1,27 @@
+{% comment %} The links of the shop. Accepts: links {% endcomment %}
+<div class="s-links">
+  {%- for l in links -%}
+    {%- if l.links.size > 0 -%}
+      <details>
+        <summary{% if l.active or l.child_active %} class="here"{% endif %}><span>{{ l.title | escape }}</span></summary>
+        <div class="s-panel">
+          <a href="{{ l.url }}" class="s-whole"{% if l.current %} aria-current="page"{% endif %}>All {{ l.title | escape }}</a>
+          {%- for x in l.links -%}
+            <a href="{{ x.url }}"{% if x.current %} aria-current="page"{% endif %}>
+              <span class="s-mini" aria-hidden="true">
+                {%- if x.type == 'collection_link' and x.object.featured_image -%}
+                  {{ x.object.featured_image | image_url: width: 240 | image_tag: loading: 'lazy', alt: '' }}
+                {%- else -%}
+                  {% render 'lotus' %}
+                {%- endif -%}
+              </span>
+              <span>{{ x.title | escape }}</span>
+            </a>
+          {%- endfor -%}
+        </div>
+      </details>
+    {%- else -%}
+      <a href="{{ l.url }}"{% if l.current %} aria-current="page"{% endif %}><span>{{ l.title | escape }}</span></a>
+    {%- endif -%}
+  {%- endfor -%}
+</div>

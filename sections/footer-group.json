@@ -1,17 +1,10 @@
 {
-  "name": "t:sections.footer.name",
   "type": "footer",
+  "name": "Footer",
   "sections": {
     "footer": {
-      "type": "royal-footer",
-      "settings": {
-        "text": "Rooted in heritage. Adorned with elegance.",
-        "menu": "footer",
-        "staff_link": "",
-        "newsletter": false,
-        "newsletter_heading": "News from Alankara",
-        "payment": true
-      }
+      "type": "footer",
+      "settings": {}
     }
   },
   "order": [

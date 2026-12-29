@@ -1,0 +1,18 @@
+<div class="s-in s-page">
+  <h1 class="s-center">Your Wishlist</h1>
+  <div class="s-found" data-kept>
+    <p role="status">Loading</p>
+    <div class="s-none" hidden>
+      <p>Nothing saved yet. Press the heart on a product and it waits for you here, in this browser.</p>
+      <a href="{{ routes.all_products_collection_url }}">Look around</a>
+    </div>
+    <ul class="s-cards" role="list"></ul>
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Wishlist",
+  "settings": []
+}
+{% endschema %}

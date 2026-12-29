@@ -1,36 +1,13 @@
 {
-  "name": "t:sections.header.name",
   "type": "header",
+  "name": "Header",
   "sections": {
-    "line": {
-      "type": "royal-ticker",
-      "settings": {
-        "text": "Never Miss India, Wherever You Are. ✦ Bringing Indian Heritage to Your Doorstep.",
-        "moving": true
-      }
-    },
     "header": {
       "type": "header",
-      "settings": {
-        "logo_position": "top-left",
-        "tagline": "India's Timeless Elegance",
-        "menu": "main-menu",
-        "wishlist_page": "wishlist",
-        "menu_type_desktop": "dropdown",
-        "sticky_header_type": "on-scroll-up",
-        "show_line_separator": false,
-        "color_scheme": "background-1",
-        "enable_country_selector": false,
-        "enable_language_selector": false,
-        "mobile_logo_position": "center",
-        "margin_bottom": 0,
-        "padding_top": 20,
-        "padding_bottom": 0
-      }
+      "settings": {}
     }
   },
   "order": [
-    "line",
     "header"
   ]
 }

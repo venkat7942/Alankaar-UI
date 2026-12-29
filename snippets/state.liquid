@@ -1,0 +1,10 @@
+{% comment %} In stock, few left, sold out or coming soon, in words. Accepts: product, variant {% endcomment %}
+{%- if product.tags contains 'coming-soon' or variant.price == 0 -%}
+  <span class="s-state soon">Coming soon</span>
+{%- elsif variant.available == false -%}
+  <span class="s-state out">Sold out</span>
+{%- elsif variant.inventory_management == 'shopify' and variant.inventory_policy == 'deny' and variant.inventory_quantity <= 5 -%}
+  <span class="s-state few">Only {{ variant.inventory_quantity }} left</span>
+{%- else -%}
+  <span class="s-state in">In stock</span>
+{%- endif -%}

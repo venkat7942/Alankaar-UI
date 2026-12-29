@@ -1,0 +1,41 @@
+<nav class="s-reel" aria-label="Browse everything">
+  {%- for row in (0..1) -%}
+    <div>
+      {%- for copy in (0..1) -%}
+        <ul role="list"{% if copy == 1 %} aria-hidden="true"{% endif %}>
+          {%- for c in section.settings.list -%}
+            {%- assign turn = forloop.index0 | modulo: 2 -%}
+            {%- if turn == row -%}
+              <li><a href="{{ c.url }}"{% if copy == 1 %} tabindex="-1"{% endif %}>{% render 'lotus' %}{{ c.title | escape }}</a></li>
+            {%- endif -%}
+          {%- endfor -%}
+        </ul>
+      {%- endfor -%}
+    </div>
+  {%- endfor -%}
+</nav>
+
+{% schema %}
+{
+  "name": "Moving categories",
+  "settings": [
+    {
+      "type": "collection_list",
+      "id": "list",
+      "label": "Collections",
+      "limit": 30
+    }
+  ],
+  "presets": [
+    {
+      "name": "Moving categories"
+    }
+  ],
+  "disabled_on": {
+    "groups": [
+      "header",
+      "footer"
+    ]
+  }
+}
+{% endschema %}

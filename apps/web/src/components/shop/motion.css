@@ -125,7 +125,7 @@
 }
 @container (max-width: 699.98px) {
   /* On a phone the menu holds the way to an order. */
-  .s-mine [href="/track"] {
+  .s-mine :is([href="/track"], [data-orders]) {
     display: none;
   }
   .s-bar {
@@ -147,6 +147,21 @@
     height: 26px;
   }
 }
+@container (max-width: 359.98px) {
+  .s-bar {
+    gap: 0.1rem;
+    padding-inline: 0.1rem;
+  }
+  .s-side {
+    gap: 0;
+  }
+  .s-bar .s-brand {
+    font-size: 1.15rem;
+  }
+  .s-bar .s-brand small {
+    display: none;
+  }
+}
 
 /* The menu */
 .s-nav {
@@ -158,7 +173,8 @@
   border-block: 1px solid rgb(212 175 55 / 0.55);
   box-shadow: 0 10px 24px rgb(20 1 2 / 0.25);
 }
-@container (min-width: 1000px) {
+/* All nine items need this width. Below it the menu opens from the side. */
+@container (min-width: 1160px) {
   .s-menu {
     display: none;
   }

@@ -140,6 +140,21 @@ export async function look(p: Page, app: string, check: Check) {
     "home: coming pieces say Coming soon and cannot be bought",
     (await g.locator(".s-card .s-state.soon").count()) > 10 && !(await g.getByRole("button", { name: /^Add/ }).count()),
   );
+  const wide: number[] = [];
+  for (const width of [320, 390, 768, 1000, 1025, 1159, 1160, 1175, 1220, 1920]) {
+    await g.setViewportSize({ width, height: 850 });
+    await g.waitForTimeout(150);
+    const ends = await g.locator(".s-nav .s-links").evaluate((x) => {
+      const r = x.getBoundingClientRect(),
+        all = [...x.children].map((c) => c.getBoundingClientRect());
+      return r.width
+        ? Math.min(...all.map((c) => c.left)) >= 0 && Math.max(...all.map((c) => c.right)) <= innerWidth
+        : true;
+    });
+    if (!ends || (await g.evaluate(() => document.documentElement.scrollWidth > innerWidth))) wide.push(width);
+  }
+  check(`header: it fits every width${wide.length ? `, but not ${wide}` : ""}`, !wide.length);
+  await g.setViewportSize({ width: 1280, height: 850 });
   await g.goto(`${app}/products/kanchipuram-heritage-saree`);
   const photo = g.locator(".s-lens"),
     src = () => photo.locator("img").first().getAttribute("src");

@@ -42,3 +42,7 @@
   max-width: 48rem;
   padding: 2.5rem 5%;
 }
+/* Shopify writes a height into every picture. */
+.s-thumbs img {
+  height: auto;
+}

@@ -13,9 +13,12 @@ import { formatMoney } from "@alankara/shared/utilities/money";
 import { business, requireRole } from "./common";
 
 type Column = { label: string; width: number; right?: boolean };
-const INK = rgb(0.13, 0.08, 0.16),
-  SOFT = rgb(0.42, 0.36, 0.44),
-  LINE = rgb(0.82, 0.84, 0.8);
+const INK = rgb(0.25, 0.04, 0.08),
+  SOFT = rgb(0.42, 0.28, 0.3),
+  LINE = rgb(0.83, 0.69, 0.22),
+  MAROON = rgb(0.25, 0.04, 0.08),
+  GOLD = rgb(0.83, 0.69, 0.22),
+  IVORY = rgb(1, 0.97, 0.91);
 export async function embedFonts(pdf: PDFDocument) {
   pdf.registerFontkit(fontkit);
   const font = async (n: string) =>
@@ -30,18 +33,29 @@ export class Sheet {
     private plain: PDFFont,
     private bold: PDFFont,
     private known: Set<number>,
+    private brand: string,
+    private docTitle: string,
   ) {
     this.add();
   }
-  static async open(title: string) {
+  static async open(title: string, brand = "Alankara") {
     const pdf = await PDFDocument.create();
     pdf.setTitle(title);
     const { plain, bold } = await embedFonts(pdf);
-    return new Sheet(pdf, plain, bold, new Set(plain.getCharacterSet()));
+    return new Sheet(pdf, plain, bold, new Set(plain.getCharacterSet()), brand, title);
   }
   private add() {
     this.page = this.pdf.addPage([612, 792]);
-    this.y = 738;
+    this.page.drawRectangle({ x: 0, y: 748, width: 612, height: 44, color: MAROON });
+    this.page.drawRectangle({ x: 0, y: 744, width: 612, height: 4, color: GOLD });
+    this.page.drawText(this.safe(this.brand), { x: 54, y: 766, size: 13, font: this.bold, color: IVORY });
+    this.page.drawText("India's Timeless Elegance", { x: 54, y: 752, size: 8, font: this.plain, color: GOLD });
+    const title = this.safe(this.docTitle);
+    const wide = this.bold.widthOfTextAtSize(title, 9);
+    this.page.drawText(title, { x: Math.max(280, 558 - wide), y: 760, size: 9, font: this.bold, color: IVORY });
+    this.page.drawRectangle({ x: 54, y: 40, width: 504, height: 0.8, color: GOLD });
+    this.page.drawText(this.safe(this.brand), { x: 54, y: 24, size: 8, font: this.plain, color: MAROON });
+    this.y = 724;
   }
   private room(h: number) {
     if (this.y - h < 54) this.add();
@@ -168,7 +182,7 @@ export function purchaseOrderPdf(actor: Actor, id: string): Promise<Pdf> {
       b: await business(tx),
       w: (await base.find(tx, "warehouses", { id: po.warehouse_id }))!,
     }));
-    const s = await Sheet.open(`Purchase order ${po.number}`),
+    const s = await Sheet.open(`Purchase order ${po.number}`, b.name),
       m = (n: number) => formatMoney(n, po.currency);
     s.text(b.name, { size: 12, bold: true, gap: 8 });
     s.text(`Purchase order ${po.number}`, { size: 18, bold: true, gap: 8 });
@@ -233,7 +247,7 @@ export async function invoicePdf(actor: Actor, id: string): Promise<Pdf> {
   requireRole(actor, "sales", "fulfillment", "finance", "auditor");
   const { order, items, customer, b } = await orderData(actor, id);
   if (!order.invoice_number) throw conflict("An invoice is made when the payment is confirmed.");
-  const s = await Sheet.open(`Invoice ${order.invoice_number}`),
+  const s = await Sheet.open(`Invoice ${order.invoice_number}`, b.legal_name || b.name),
     m = (n: number) => formatMoney(n, order.currency);
   s.text(b.legal_name || b.name, { size: 12, bold: true, gap: 8 });
   s.text(`Invoice ${order.invoice_number}`, { size: 18, bold: true, gap: 8 });
@@ -276,7 +290,7 @@ export async function packingSlipPdf(actor: Actor, orderId: string, fulfillmentI
   const { order, b, parcels } = await orderData(actor, orderId);
   const p = parcels.find((x) => x.id === fulfillmentId);
   if (!p) throw notFound("Parcel");
-  const s = await Sheet.open(`Packing slip ${p.number}`);
+  const s = await Sheet.open(`Packing slip ${p.number}`, b.name);
   s.text(b.name, { size: 12, bold: true, gap: 8 });
   s.text(`Packing slip ${p.number}`, { size: 18, bold: true, gap: 8 });
   s.columns([

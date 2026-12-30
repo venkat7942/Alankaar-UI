@@ -40,7 +40,6 @@
 .s-lotus path.s-shine {
   stroke: #fffaf1;
   stroke-width: 1.6;
-  filter: drop-shadow(0 0 1px #fff);
 }
 
 /* The bar: tools at both sides, the name in the middle */

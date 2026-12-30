@@ -27,7 +27,7 @@ export default function Frame({ shop: s, children }: { shop: Answer<"/site/shop"
         <Ticker text={HOUSE_LINE} />
       )}
       <Effects />
-      <Header name={s.name} links={menu} />
+      <Header name={s.name} links={menu} social={s.footer.social} phone={s.phone} />
       <main id="content">{children}</main>
       <RoyalFooter shop={s} menu={menu} />
       {s.practice && (
